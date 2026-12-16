@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfterDev · Inspect the app before you pay for it</title>
+<meta name="description" content="AfterDev runs your delivered app twice, once with the agency connected and once with only your own accounts, and tells you whether it survives the handover. Interactive sandbox, synthetic data.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#071413">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="startup.css">
+<script>(function (d) { d.classList.add('js'); setTimeout(function () { if (!d.classList.contains('sx-ready')) d.classList.remove('js'); }, 4000); })(document.documentElement);</script>
+<script src="startup.js" defer></script>
+</head>
+<body class="sx-body" data-page="home">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="sx-nav" data-sx-nav>
+  <div class="sx-wrap">
+    <a class="sx-brand" href="index.html" aria-label="AfterDev home">AfterDev</a>
+    <div class="sx-nav-panel" id="sx-nav-panel">
+      <nav aria-label="Primary">
+        <ul class="sx-links">
+          <li><a href="#threat">The Threat</a></li>
+          <li><a href="#stage">How It Works</a></li>
+          <li><a href="#trap">Live UPI Trap</a></li>
+          <li><a href="#suite">Product Suite</a></li>
+          <li><a href="05-evidence-detail.html">Open Inspector</a></li>
+        </ul>
+      </nav>
+    </div>
+    <a class="sx-btn sx-btn--lime sx-btn--sm sx-nav-cta" href="04-handover-report.html"><span class="long">Inspect a Build</span><span class="short">Inspect</span> <span aria-hidden="true">→</span></a>
+    <button class="sx-menu-btn" type="button" aria-expanded="false" aria-controls="sx-nav-panel">Menu</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <p class="visually-hidden">AfterDev opens with a scroll-driven 3D story in four chapters. Chapter 1: the demo always looks perfect. Chapter 2: then your developer leaves, and the payee and the receipts quietly stay with the agency. Chapter 3: an independent verifier watches both copies from the outside and counts what actually arrives. Chapter 4: proof before you pay, with both copies in parity and every run sealed in an append-only hash chain. Use the chapter buttons or the scrubber to jump to any chapter.</p>
+
+  <!-- ===== 1 · Pinned 3D cinema stage ================================== -->
+  <section class="sx-cinema" id="stage" aria-label="AfterDev handover story" data-engine>
+    <div class="sx-stage">
+      <canvas class="sx-canvas" aria-hidden="true"></canvas>
+      <div class="sx-glow sx-glow--warn" aria-hidden="true"></div>
+      <div class="sx-glow sx-glow--ok" aria-hidden="true"></div>
+      <div class="sx-scrim" aria-hidden="true"></div>
+
+      <div class="sx-copy">
+        <div class="sx-copy-inner">
+          <article class="sx-beat" data-beat="0" aria-labelledby="sx-bt-0">
+            <p class="sx-eyebrow">AfterDev · independent handover inspection</p>
+            <h1 class="sx-h1" id="sx-bt-0">The demo always looks perfect.</h1>
+            <p class="sx-lede">Your agency's storefront takes the UPI payment, flashes a green tick and emails a receipt. Everyone applauds. Nobody asks whose accounts it is really running on.</p>
+            <div class="sx-cta-row">
+              <a class="sx-btn sx-btn--lime" href="04-handover-report.html">Inspect a Build <span aria-hidden="true">→</span></a>
+              <button class="sx-btn sx-btn--ghost" type="button" data-seek="1">See what breaks <span aria-hidden="true">↓</span></button>
+            </div>
+            <p class="sx-cue" aria-hidden="true"><i></i>Scroll to hand it over</p>
+          </article>
+
+          <article class="sx-beat" data-beat="1" aria-labelledby="sx-bt-1">
+            <p class="sx-eyebrow sx-eyebrow--warn">Chapter 2 · the morning after</p>
+            <h2 class="sx-h2" id="sx-bt-1">Then your developer leaves.</h2>
+            <p class="sx-lede">Same build, same checkout, same green tick. But the UPI payee is still <code>dev-agency@testupi</code>, receipts rode on the agency's mail key, and Copy B, the copy running on your accounts only, goes quiet.</p>
+            <ul class="sx-chips" aria-label="What breaks">
+              <li class="sx-chip sx-chip--bad"><span aria-hidden="true">✕</span> pa=dev-agency@testupi</li>
+              <li class="sx-chip sx-chip--bad"><span aria-hidden="true">✕</span> Copy B receipts: 0</li>
+            </ul>
+            <p class="sx-fine">Synthetic test VPAs only. No real money, no personal UPI IDs.</p>
+          </article>
+
+          <article class="sx-beat" data-beat="2" aria-labelledby="sx-bt-2">
+            <p class="sx-eyebrow">Chapter 3 · the independent check</p>
+            <h2 class="sx-h2" id="sx-bt-2">Never trust an app to grade itself.</h2>
+            <p class="sx-lede">AfterDev watches from the outside. Two isolated copies, Copy A with the agency connected and Copy B with only your accounts, each wired to its own independent sink. We count what actually arrives, not what the screen claims.</p>
+            <ul class="sx-chips" aria-label="Signals raised">
+              <li class="sx-chip sx-chip--bad"><span aria-hidden="true">✕</span> CLIENT_GAP</li>
+              <li class="sx-chip sx-chip--bad"><span aria-hidden="true">✕</span> PAYEE_MISMATCH</li>
+              <li class="sx-chip sx-chip--bad"><span aria-hidden="true">✕</span> 0 RECEIPTS</li>
+            </ul>
+          </article>
+
+          <article class="sx-beat" data-beat="3" aria-labelledby="sx-bt-3">
+            <p class="sx-eyebrow">Chapter 4 · the proof</p>
+            <h2 class="sx-h2" id="sx-bt-3">Proof before you pay.</h2>
+            <p class="sx-lede">Connect your own credentials, rerun, and both copies reach parity. Every run is sealed into an append-only hash chain. Acceptance stays a human decision: AfterDev never moves your money.</p>
+            <ul class="sx-chips" aria-label="Outcome">
+              <li class="sx-chip sx-chip--ok"><span aria-hidden="true">✓</span> BOTH_PASS</li>
+              <li class="sx-chip sx-chip--ok"><span aria-hidden="true">✓</span> Append-only</li>
+              <li class="sx-chip sx-chip--ok"><span aria-hidden="true">✓</span> Human-only release</li>
+            </ul>
+            <div class="sx-cta-row">
+              <a class="sx-btn sx-btn--lime" href="04-handover-report.html">Open the handover report <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="sx-corner">
+        <details class="sx-pipe" data-pipe data-mode="procedural">
+          <summary><span class="sx-pipe-dot" aria-hidden="true"></span><span data-pipe-label>3D Pipeline Ready<span class="long"> · Meshy AI + Google Flow</span></span></summary>
+          <div class="sx-pipe-body">
+            <p>This stage swaps to your own cinematic video with zero code changes.</p>
+            <ol>
+              <li>Export an MP4 from Meshy AI or Google Flow.</li>
+              <li>Run <code>python Tools/extract_frames.py video.mp4</code></li>
+              <li>Serve this folder over http and reload. <code>frames/manifest.json</code> is detected automatically.</li>
+            </ol>
+            <p class="sx-pipe-state" data-pipe-state>Mode B · procedural 3D engine active</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="sx-controls">
+        <ol class="sx-chapters" aria-label="Story chapters">
+          <li><button class="sx-chap" type="button" data-seek="0" aria-label="Chapter 1: the demo looks perfect" aria-current="step"><b>01</b><span>The demo</span></button></li>
+          <li><button class="sx-chap" type="button" data-seek="1" aria-label="Chapter 2: then your developer leaves"><b>02</b><span>Dev leaves</span></button></li>
+          <li><button class="sx-chap" type="button" data-seek="2" aria-label="Chapter 3: the independent check"><b>03</b><span>Independent check</span></button></li>
+          <li><button class="sx-chap" type="button" data-seek="3" aria-label="Chapter 4: proof before you pay"><b>04</b><span>Proof</span></button></li>
+        </ol>
+        <div class="sx-scrub">
+          <span class="sx-ticks" aria-hidden="true"><i class="t1"></i><i class="t2"></i><i class="t3"></i></span>
+          <input type="range" min="0" max="1000" step="5" value="0" aria-label="Scrub the 3D handover story">
+        </div>
+        <p class="sx-hud" data-hud data-mode="procedural" aria-hidden="true">Live 3D · chapter 1 / 4</p>
+      </div>
+    </div>
+    <noscript><p class="sx-nojs">This story is scroll-driven and needs JavaScript. In short: the demo looks perfect, then the developer leaves and the payee and receipts quietly stay with the agency. AfterDev checks both copies from the outside, and proof comes before payment.</p></noscript>
+  </section>
+
+  <!-- ===== 2 · The threat (published, cited figures) ==================== -->
+  <section class="sx-band sx-band--ink" id="threat" aria-labelledby="threat-h">
+    <div class="sx-wrap">
+      <header class="sx-head" data-reveal>
+        <p class="sx-eyebrow sx-eyebrow--warn">The threat · published risk, not hype</p>
+        <h2 class="sx-h2 sx-h2--xl" id="threat-h">What if you paid before running this?</h2>
+        <p class="sx-lede">Four published reports and one uncomfortable question every founder should ask before wiring the final milestone: <em>what if I never checked the app first?</em></p>
+      </header>
+
+      <ul class="sx-stats">
+        <li class="sx-stat" data-reveal>
+          <p class="sx-stat-k">Payment redirection · fraud</p>
+          <p class="sx-stat-n"><span class="sx-count" data-count="3.04" data-prefix="$" data-suffix="B" data-decimals="2" aria-hidden="true">$3.04B</span><span class="visually-hidden">3.04 billion US dollars</span></p>
+          <p class="sx-stat-d">Lost in 2025 to Business Email Compromise and vendor payment redirection across <b>24,768</b> reported cases, about <b>$123,000</b> per incident, inside <b>$20.8B</b> of total reported cybercrime losses.</p>
+          <p class="sx-stat-s"><cite>Source: FBI IC3 2025 Annual Report</cite></p>
+        </li>
+        <li class="sx-stat" data-reveal>
+          <p class="sx-stat-k">Software delivery · missed targets</p>
+          <p class="sx-stat-n"><span class="sx-count" data-count="69" data-suffix="%" aria-hidden="true">69%</span><span class="visually-hidden">69 percent</span></p>
+          <p class="sx-stat-d">Of software projects miss their original target: <b>50%</b> challenged and <b>19%</b> failed outright. Only <b>31%</b> succeed on time, on budget and on scope.</p>
+          <p class="sx-stat-s"><cite>Source: Standish Group CHAOS Report</cite></p>
+        </li>
+        <li class="sx-stat" data-reveal>
+          <p class="sx-stat-k">India · digital payment fraud</p>
+          <p class="sx-stat-n"><span class="sx-count" data-count="13516" data-group="true" aria-hidden="true">13,516</span><span class="visually-hidden">13,516 cases</span></p>
+          <p class="sx-stat-d">Reported card and internet (digital) payment fraud cases in FY 2024–25: <b>56.5%</b> of all banking fraud cases by volume, worth <b>₹520 crore</b>. The year before: <b>29,082 cases</b> and <b>₹1,457 crore</b> in FY 2023–24.</p>
+          <p class="sx-stat-s"><cite>Source: Reserve Bank of India (RBI) Annual Report FY 2024–25</cite></p>
+        </li>
+        <li class="sx-stat" data-reveal>
+          <p class="sx-stat-k">Large IT builds · budget and value</p>
+          <p class="sx-stat-n"><span class="sx-count" data-count="45" data-suffix="%" aria-hidden="true">45%</span><span class="sx-stat-sep" aria-hidden="true">/</span><span class="sx-count" data-count="56" data-suffix="%" aria-hidden="true">56%</span><span class="visually-hidden">45 percent over budget, 56 percent less value</span></p>
+          <p class="sx-stat-d">Large IT builds average <b>45% over budget</b> and deliver <b>56% less value</b> than promised, with <b>17%</b> threatening the company's survival.</p>
+          <p class="sx-stat-s"><cite>Source: McKinsey &amp; Company</cite></p>
+        </li>
+      </ul>
+
+      <p class="sx-footnote" data-reveal><b>About these numbers.</b> Figures are quoted from the published reports named on each card. They describe industry-wide risk. They are not measured AfterDev customer results or savings, and this page carries no customer testimonials.</p>
+    </div>
+  </section>
+
+  <!-- ===== 3 · Anatomy of a handover nightmare ========================== -->
+  <section class="sx-band sx-band--paper" id="anatomy" aria-labelledby="anat-h">
+    <div class="sx-wrap">
+      <header class="sx-head" data-reveal>
+        <p class="sx-eyebrow">Anatomy of a handover nightmare</p>
+        <h2 class="sx-h2" id="anat-h">Four traps that pass every demo.</h2>
+        <p class="sx-lede">None of these look broken on launch day. Each one is a real way a delivered app can depend on the agency without a single visible clue.</p>
+      </header>
+
+      <ol class="sx-traps">
+        <li class="sx-trap" data-reveal>
+          <div class="sx-trap-top"><span class="sx-trap-n">TRAP 01</span>
+            <svg class="sx-trap-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="16" height="16" rx="2"/><rect x="10" y="10" width="6" height="6"/><rect x="27" y="5" width="16" height="16" rx="2"/><rect x="5" y="27" width="16" height="16" rx="2"/><path d="M27 33h6m4 0h6M27 40h16"/></svg></div>
+          <h3>The Hardcoded Dev UPI / Payment Hijack</h3>
+          <p class="sx-trap-demo"><b>In the demo</b>The QR scans fine and the payment lands.</p>
+          <p class="sx-trap-real"><b>After handover</b>The money still routes to the developer's account, not yours.</p>
+          <p class="sx-trap-catch"><span class="sx-tag">PAYEE_MISMATCH</span>AfterDev decodes the UPI URI and checks which payee the independent sink says was paid.</p>
+        </li>
+        <li class="sx-trap" data-reveal>
+          <div class="sx-trap-top"><span class="sx-trap-n">TRAP 02</span>
+            <svg class="sx-trap-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="30" r="8"/><path d="M21 25l16-16m-5 5l5 5m-9-1l4 4"/><rect x="26" y="30" width="16" height="11" rx="2"/><path d="M26 32l8 5 8-5"/></svg></div>
+          <h3>The Invisible Agency Account Fallback</h3>
+          <p class="sx-trap-demo"><b>In the demo</b>Receipts arrive like clockwork.</p>
+          <p class="sx-trap-real"><b>After handover</b>The app was secretly sending through the agency's SMTP or API key. It breaks the day they leave, without a single code change.</p>
+          <p class="sx-trap-catch"><span class="sx-tag">CLIENT_GAP</span>Copy B runs with the agency removed. If the receipt only arrives in Copy A, the gap is on the record.</p>
+        </li>
+        <li class="sx-trap" data-reveal>
+          <div class="sx-trap-top"><span class="sx-trap-n">TRAP 03</span>
+            <svg class="sx-trap-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M15 24.5l6 6 12-13"/><path d="M8 40l32-32" stroke-dasharray="3 5"/></svg></div>
+          <h3>The Smoke-and-Mirrors “Success!” Screen</h3>
+          <p class="sx-trap-demo"><b>In the demo</b>A confident green confirmation.</p>
+          <p class="sx-trap-real"><b>After handover</b>The frontend flashes green while sending 0 emails and settling ₹0.</p>
+          <p class="sx-trap-catch"><span class="sx-tag">FAKE_SUCCESS</span>What the screen says is compared with what the independent sink received. Tag refs <span class="mono">L03 · E05</span>.</p>
+        </li>
+        <li class="sx-trap" data-reveal>
+          <div class="sx-trap-top"><span class="sx-trap-n">TRAP 04</span>
+            <svg class="sx-trap-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="24" cy="11" rx="14" ry="5"/><path d="M10 11v12c0 2.8 6.3 5 14 5s14-2.2 14-5V11"/><path d="M10 23v12c0 2.8 6.3 5 14 5s14-2.2 14-5V23" stroke-dasharray="3 4"/></svg></div>
+          <h3>The Vanishing Restart Database</h3>
+          <p class="sx-trap-demo"><b>In the demo</b>Orders appear and stay on screen.</p>
+          <p class="sx-trap-real"><b>After handover</b>Orders live in temporary memory. One server reboot wipes the entire store.</p>
+          <p class="sx-trap-catch"><span class="sx-tag">VOLATILE_STORE</span>AfterDev kills and restarts the process, then asks for the order again. Tag refs <span class="mono">L10 · E09</span>.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== 4 · Live UPI QR + trap X-Ray simulator ====================== -->
+  <section class="sx-band sx-band--dark" id="trap" aria-labelledby="trap-h">
+    <div class="sx-wrap">
+      <header class="sx-head" data-reveal>
+        <p class="sx-eyebrow">Live UPI trap · interactive</p>
+        <h2 class="sx-h2 sx-h2--xl" id="trap-h">The morning after handover.</h2>
+        <p class="sx-lede">Flip the switch. The checkout screen never changes. The truth underneath does.</p>
+      </header>
+
+      <div class="sx-sim" data-sim data-reveal>
+        <div class="sx-sim-ctl">
+          <fieldset class="sx-fieldset">
+            <legend>Moment in time</legend>
+            <div class="sx-seg">
+              <label class="sx-opt"><input type="radio" name="sim-mode" value="demo" checked><span class="sx-opt-body"><b>During agency demo</b><small>Dev connected · everything works</small></span></label>
+              <label class="sx-opt"><input type="radio" name="sim-mode" value="after"><span class="sx-opt-body"><b>The morning after payment</b><small>Dev leaves · AfterDev inspects</small></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="sx-fieldset" data-sim-trap disabled>
+            <legend>Which hidden trap was inside the build?</legend>
+            <div class="sx-pick">
+              <label class="sx-opt"><input type="radio" name="sim-trap" value="t1" checked><span class="sx-opt-body"><b>Trap 1: Hardcoded Dev UPI VPA</b><small>Payee hijack</small></span></label>
+              <label class="sx-opt"><input type="radio" name="sim-trap" value="t2"><span class="sx-opt-body"><b>Trap 2: Hidden Agency Mail Fallback</b><small>Receipts need the agency</small></span></label>
+              <label class="sx-opt"><input type="radio" name="sim-trap" value="t3"><span class="sx-opt-body"><b>Trap 3: Fake Success Screen</b><small>Green screen, empty sink</small></span></label>
+              <label class="sx-opt"><input type="radio" name="sim-trap" value="t4"><span class="sx-opt-body"><b>Trap 4: RAM-Only Storage</b><small>Orders vanish on restart</small></span></label>
+              <label class="sx-opt"><input type="radio" name="sim-trap" value="clean"><span class="sx-opt-body"><b>Clean Handover-Ready Build</b><small>Buyer-owned end to end</small></span></label>
+            </div>
+            <p class="sx-hint" data-sim-hint>Switch to “The morning after payment” to choose a trap.</p>
+          </fieldset>
+        </div>
+
+        <div class="sx-shop" data-sim-shop>
+          <div class="sx-shop-bar">
+            <span class="sx-shop-brand"><i aria-hidden="true"></i>UrbanCraft</span>
+            <span class="sx-agency" data-sim-agency data-state="here"><i aria-hidden="true"></i><span data-sim-agency-text>Agency connected</span></span>
+          </div>
+          <div class="sx-shop-item">
+            <div class="sx-swatch" aria-hidden="true"></div>
+            <div><p class="sx-shop-name">Hand-stitched linen tote</p><p class="sx-shop-sub">ord-20261216-abc123 · qty 1</p></div>
+            <p class="sx-shop-amt">₹49.00</p>
+          </div>
+          <div class="sx-qr-wrap">
+            <div class="sx-qr" data-sim-qr role="img" aria-label="Illustrative UPI QR code, not scannable"><span class="sx-qr-scan" data-sim-scan aria-hidden="true"></span></div>
+            <div class="sx-qr-meta">
+              <p class="sx-qr-title">Pay ₹49.00 with any UPI app</p>
+              <p class="mono">pn=UrbanCraft · cu=INR</p>
+              <p class="sx-qr-note">Illustrative QR · not scannable · synthetic test VPA</p>
+            </div>
+          </div>
+          <div class="sx-banner" role="status"><span aria-hidden="true">✓</span><span>Payment Confirmed · Receipt Sent!</span></div>
+          <p class="sx-shop-foot" data-sim-foot>Agency demo, Copy A: <b>everything works</b> and the screen is all green.</p>
+        </div>
+
+        <div class="sx-xray" data-sim-xray data-live="false">
+          <div class="sx-xray-head">
+            <span class="sx-xray-t"><i aria-hidden="true"></i>AfterDev X-Ray</span>
+            <span class="sx-xray-state" data-xray-state>Standby</span>
+          </div>
+          <div class="sx-xray-standby" data-xray-standby>
+            <p class="sx-big">From the buyer's seat, everything is green.</p>
+            <p>AfterDev has not inspected this build yet. Nothing on the checkout screen can tell you whose account the money lands in, or whether the receipt will survive the agency leaving.</p>
+            <div class="sx-skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p>Switch to <b>The morning after payment</b> to switch the X-Ray on.</p>
+          </div>
+          <div class="sx-xray-body" data-xray-body hidden>
+            <section aria-labelledby="x-uri-h">
+              <h3 class="sx-x-h" id="x-uri-h">Decoded UPI URI</h3>
+              <p class="sx-uri" data-x-uri></p>
+              <p class="sx-payee" data-x-payee></p>
+            </section>
+            <section aria-labelledby="x-cmp-h">
+              <h3 class="sx-x-h" id="x-cmp-h">Copy A vs Copy B · independent sinks</h3>
+              <table class="sx-xtable">
+                <caption class="visually-hidden">Checks per copy, read from independent sinks</caption>
+                <thead><tr><th scope="col"><span class="visually-hidden">Check</span></th><th scope="col">Copy A<small>Baseline · agency connected</small></th><th scope="col">Copy B<small>Buyer-only · agency removed</small></th></tr></thead>
+                <tbody data-x-rows></tbody>
+              </table>
+            </section>
+            <section class="sx-verdict" data-x-verdict data-tone="bad" aria-labelledby="x-v-h">
+              <h3 class="sx-x-h" id="x-v-h">Milestone verdict</h3>
+              <p class="sx-verdict-t" data-x-vt></p>
+              <p data-x-vd></p>
+              <ul class="sx-chips" data-x-chips aria-label="Signals"></ul>
+            </section>
+            <section aria-labelledby="x-log-h">
+              <h3 class="sx-x-h" id="x-log-h">Event log</h3>
+              <ol class="sx-log" data-x-log></ol>
+            </section>
+            <div class="sx-cta-row">
+              <a class="sx-btn sx-btn--lime" href="04-handover-report.html" data-x-cta-report>Open the handover report <span aria-hidden="true">→</span></a>
+              <a class="sx-btn sx-btn--ghost" href="03-paired-run.html" data-x-cta-run>Try the paired run <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
+
+        <p class="sx-synth"><b>Synthetic by design.</b> <code>buyer-store@testupi</code> and <code>dev-agency@testupi</code> are synthetic test VPAs. No real funds move, no personal UPI IDs are used, and the QR is an illustration you cannot scan.</p>
+      </div>
+      <div id="sim-live" class="visually-hidden" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== 5 · Product suite bento + guardrails ========================= -->
+  <section class="sx-band sx-band--paper" id="suite" aria-labelledby="suite-h">
+    <div class="sx-wrap">
+      <header class="sx-head" data-reveal>
+        <p class="sx-eyebrow">Product suite · six workspaces</p>
+        <h2 class="sx-h2" id="suite-h">One workflow, from setup to an unerasable record.</h2>
+        <p class="sx-lede">Every workspace below is a working page of the interactive sandbox. Open any of them. All data is synthetic.</p>
+      </header>
+
+      <ul class="sx-bento">
+        <li class="sx-tile sx-tile--hero" data-reveal>
+          <p class="sx-tile-n"><b>04</b><span class="sx-badge">M1 hero</span></p>
+          <h3><a class="sx-tile-link" href="04-handover-report.html">Milestone Handover Report</a></h3>
+          <p>The buyer's question comes first: <em>will it still work after the agency leaves?</em> Then both copies side by side, what remains untested, and a decision only a human can make.</p>
+          <div class="sx-mini" aria-hidden="true">
+            <p class="sx-mini-serif">Not in this rehearsal.</p>
+            <span class="sx-mini-verdict">✕ NOT READY FOR HANDOVER</span>
+            <div class="sx-mini-cols"><div><b>COPY A · PASS</b>1 receipt</div><div class="bad"><b>COPY B · FAIL</b>0 receipts</div></div>
+          </div>
+          <span class="sx-tile-go" aria-hidden="true">Open the report →</span>
+        </li>
+        <li class="sx-tile" data-reveal>
+          <p class="sx-tile-n"><b>01</b><span>Setup</span></p>
+          <h3><a class="sx-tile-link" href="01-overview-setup.html">Overview &amp; Setup</a></h3>
+          <p>Pin the exact release build, list the test environments you authorise, and see what is still missing and who owns it. No credentials are ever accepted.</p>
+          <div class="sx-mini" aria-hidden="true"><div class="sx-mini-bar"><i class="w80"></i></div><div class="sx-mini-bar"><i class="w55"></i></div><div class="sx-mini-bar"><i class="w30"></i></div></div>
+          <span class="sx-tile-go" aria-hidden="true">Open →</span>
+        </li>
+        <li class="sx-tile" data-reveal>
+          <p class="sx-tile-n"><b>02</b><span>Agree</span></p>
+          <h3><a class="sx-tile-link" href="02-agreement.html">Acceptance Agreement</a></h3>
+          <p>Turn “it should keep working after you leave” into four testable criteria, R-01 to R-04, with dual sign-off from client and agency.</p>
+          <div class="sx-mini" aria-hidden="true"><div class="sx-mini-row"><i class="sx-mini-box on"></i>R-01 Persistence</div><div class="sx-mini-row"><i class="sx-mini-box on"></i>R-02 Receipt</div><div class="sx-mini-row"><i class="sx-mini-box"></i>R-03 Export</div></div>
+          <span class="sx-tile-go" aria-hidden="true">Open →</span>
+        </li>
+        <li class="sx-tile" data-reveal>
+          <p class="sx-tile-n"><b>03</b><span>Run</span></p>
+          <h3><a class="sx-tile-link" href="03-paired-run.html">Paired Run Monitor</a></h3>
+          <p>Two isolated lanes on one shared build. Disconnect a sender, take a reader down, fake a success screen and watch the clock run.</p>
+          <div class="sx-mini sx-mini-lanes" aria-hidden="true"><div class="sx-mini-lane">COPY A<span><i class="sx-led"></i><i class="sx-led"></i><i class="sx-led"></i></span></div><div class="sx-mini-lane">COPY B<span><i class="sx-led"></i><i class="sx-led bad"></i><i class="sx-led off"></i></span></div></div>
+          <span class="sx-tile-go" aria-hidden="true">Open →</span>
+        </li>
+        <li class="sx-tile" data-reveal>
+          <p class="sx-tile-n"><b>05</b><span>Proof</span></p>
+          <h3><a class="sx-tile-link" href="05-evidence-detail.html">Evidence Detail Inspector</a></h3>
+          <p>Correlation IDs, window arithmetic, manifest diffs, sealed segments and copyable commands, for developers and reviewers who want to check the work.</p>
+          <div class="sx-mini" aria-hidden="true"><div class="sx-axis"><i></i><b></b></div></div>
+          <span class="sx-tile-go" aria-hidden="true">Open →</span>
+        </li>
+        <li class="sx-tile sx-tile--wide" data-reveal>
+          <div class="sx-tile-body">
+            <p class="sx-tile-n"><b>06</b><span>Record</span></p>
+            <h3><a class="sx-tile-link" href="06-history-inventory.html">History, Disputes &amp; Resource Inventory</a></h3>
+            <p>An append-only, hash-chained timeline that never erases the original failure, plus a plain table of who really owns, operates, pays for and can recover each service behind the app.</p>
+            <span class="sx-tile-go" aria-hidden="true">Open →</span>
+          </div>
+          <div class="sx-mini" aria-hidden="true">
+            <div class="sx-chain"><i></i><u></u><i></i><u></u><i></i><u></u><i></i></div>
+            <p class="sx-chain-hash">genesis → #1 original adverse record · preserved → #2 retest → #3 …</p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="sx-proof" data-reveal>
+        <div>
+          <p class="sx-eyebrow">Built on proof, not hype</p>
+          <h2 class="sx-h2">The guardrails are the product.</h2>
+          <p class="sx-lede">AfterDev will never show you a confident green badge it cannot defend. Provenance climbs four tiers, and the last one needs a named human.</p>
+          <ul class="sx-rules">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span><b>Never an automated <span class="sx-strike">VERIFIED</span>.</b> The highest tier a machine can reach is LEDGER-CONSISTENT.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span><b>Human-only payment release.</b> AfterDev does not approve, withhold or move money.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b>No automated fraud accusations.</b> A fragile integration is a repair request, never a verdict on anyone's honesty.</span></li>
+          </ul>
+        </div>
+        <ol class="sx-ladder" aria-label="Provenance ladder, four tiers">
+          <li><div><b>SIMULATION</b><span>Synthetic or rehearsed data. Nothing real was observed.</span></div></li>
+          <li><div><b>SUMMARY ONLY</b><span>A local fixture pair with no linked ledger. Digests are unverified.</span></div></li>
+          <li><div><b>LEDGER-CONSISTENT</b><span>Pair, ledger and raw segment hashes agree. Same-producer consistency only.</span></div></li>
+          <li><div><b>REVIEWED</b><span>A named human reviewer recorded identity, scope and a review record.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6 · Final CTA ================================================ -->
+  <section class="sx-band sx-band--dark sx-final" id="start" aria-labelledby="final-h">
+    <div class="sx-wrap">
+      <p class="sx-eyebrow" data-reveal>Before the final wire</p>
+      <h2 class="sx-h2" id="final-h" data-reveal>Inspect before you wire the final milestone.</h2>
+      <p class="sx-lede" data-reveal>Open the sandbox, break a build on purpose, and read the report a non-technical buyer can understand in five seconds.</p>
+      <div class="sx-cta-row" data-reveal>
+        <a class="sx-btn sx-btn--lime" href="04-handover-report.html">Milestone Handover Report <span aria-hidden="true">→</span></a>
+        <a class="sx-btn sx-btn--ghost" href="03-paired-run.html">Try Paired Run Simulator</a>
+        <a class="sx-btn sx-btn--ghost" href="01-overview-setup.html">Read Handover Setup</a>
+      </div>
+      <p class="sx-fine sx-fine--center" data-reveal>Interactive sandbox · synthetic data · nothing leaves your browser tab.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="sx-footer">
+  <div class="sx-wrap">
+    <div>
+      <p><b>AfterDev interactive sandbox.</b> Static HTML, CSS and JavaScript. All data is synthetic. Nothing leaves this browser tab: there are no network requests apart from an optional local <code>frames/manifest.json</code> probe for the 3D frame sequence.</p>
+      <p>Industry figures are quoted from published reports (FBI IC3, Standish Group, RBI, McKinsey &amp; Company) and are not AfterDev customer results.</p>
+      <p class="mono">Dispatch 20261216-004-STARTUP3D-Claude · Design: Claude · Review: Antigravity</p>
+    </div>
+    <ul aria-label="All workspaces">
+      <li><a href="01-overview-setup.html">01 Overview &amp; Setup</a></li>
+      <li><a href="02-agreement.html">02 Acceptance Agreement</a></li>
+      <li><a href="03-paired-run.html">03 Paired Run Monitor</a></li>
+      <li><a href="04-handover-report.html">04 Handover Report</a></li>
+      <li><a href="05-evidence-detail.html">05 Evidence Inspector</a></li>
+      <li><a href="06-history-inventory.html">06 History &amp; Inventory</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

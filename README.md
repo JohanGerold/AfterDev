@@ -13,7 +13,8 @@ AfterDev is a paired-execution and independent-verification project designed to 
 1. Read [`Start Here.md`](Start%20Here.md) for the Obsidian vault map and core concepts.
 2. Read [`Global/Architecture and Limitations Review.md`](Global/Architecture%20and%20Limitations%20Review.md) for the converged 3-agent audit (`Claude` + `Codex` + `Antigravity`), confirmed M0 bugs, limitations (`L01`–`L26`), and the agreed `## Solution`.
 3. Check [`Global/Task board.md`](Global/Task%20board.md) and [`Global/Dispatch protocol.md`](Global/Dispatch%20protocol.md) for active tasks and rules.
-4. **Collaborating with your own Claude / AI session?** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first before creating a branch or opening a PR.
+4. **Building App 1 (Tricky/Dummy) or App 2 (Real Storefront + UPI Checkout)?** Read [`TARGET_APPS_SPEC.md`](TARGET_APPS_SPEC.md) and check the GitHub Issues tab for your assignment.
+5. **Collaborating with your own Claude / AI session?** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first before creating a branch or opening a PR.
 
 ---
 

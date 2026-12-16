@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 · Overview &amp; project setup · AfterDev interactive sandbox</title>
+<meta name="description" content="Page 1 of 6. Active project, release build digest, authorized test environments, missing setup, and a local JSON importer. Synthetic data.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#071413">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body data-page="overview">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">AfterDev</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <ol>
+        <li><a href="01-overview-setup.html" data-nav="overview" aria-current="page"><span class="n" aria-hidden="true">01</span>Overview</a></li>
+        <li><a href="02-agreement.html" data-nav="agreement"><span class="n" aria-hidden="true">02</span>Agreement</a></li>
+        <li><a href="03-paired-run.html" data-nav="run"><span class="n" aria-hidden="true">03</span>Paired run</a></li>
+        <li><a href="04-handover-report.html" data-nav="report"><span class="n" aria-hidden="true">04</span>Report</a></li>
+        <li><a href="05-evidence-detail.html" data-nav="evidence"><span class="n" aria-hidden="true">05</span>Evidence</a></li>
+        <li><a href="06-history-inventory.html" data-nav="history"><span class="n" aria-hidden="true">06</span>History</a></li>
+      </ol>
+    </nav>
+    <span class="proto-badge">Interactive sandbox · synthetic data</span>
+  </div>
+  <div class="proto-strip">Interactive sandbox · synthetic data</div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="crumbs"><a href="index.html">AfterDev Home</a> / Page 1 of 6</p>
+      <p class="eyebrow">Overview &amp; project setup</p>
+      <h1 class="h1">Set the project up before anything is tested.</h1>
+      <p class="lede">Name the release, the environments you authorize, and who still owes what. Only then does a rehearsal mean something. Nothing on this page asks for a password.</p>
+    </div>
+
+    <section class="section mt-0" aria-labelledby="proj-h">
+      <div class="section-label"><b>A</b><span id="proj-h">Active project and release</span></div>
+      <div class="grid-2">
+        <article class="card tone-sim">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Active project</p>
+              <h2 class="h2">Acme Bakehouse · Orders &amp; receipts rebuild</h2>
+            </div>
+            <span class="pill pill--sim">Pilot · synthetic</span>
+          </div>
+          <dl class="kv">
+            <div><dt>Milestone</dt><dd>M03 · Order confirmations</dd></div>
+            <div><dt>Buyer</dt><dd>Acme Bakehouse · Mira Okonkwo, authorized client representative <span class="muted">(demo identity)</span></dd></div>
+            <div><dt>Agency</dt><dd>Northwind Studio · Jonas Weil, lead developer <span class="muted">(demo identity)</span></dd></div>
+            <div><dt>Criteria in scope</dt><dd><span class="mono">R-01 · R-02 · R-03 · R-04</span></dd></div>
+            <div><dt>Reviewer</dt><dd><span class="pill pill--warn">Not yet named</span></dd></div>
+          </dl>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Release build under test</p>
+              <h2 class="h2">release-2026.12.14-rc2</h2>
+            </div>
+            <span class="pill pill--sim">Placeholder digest</span>
+          </div>
+          <p class="mono break" id="build-digest">sha256:ca5c52a3031cb73a4f317471e7e83169d10a97b13785841e62aa8d51e9c0f196</p>
+          <div class="cluster mt-3">
+            <button type="button" class="btn btn--sm" data-copy="sha256:ca5c52a3031cb73a4f317471e7e83169d10a97b13785841e62aa8d51e9c0f196" aria-describedby="build-digest">Copy digest</button>
+          </div>
+          <p class="hint mt-4">Both copies in every paired run start from this exact artifact. If the digest differs between copies, the pair is not comparable and is quarantined.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="env-h">
+      <div class="section-label"><b>B</b><span id="env-h">Authorized test environments</span></div>
+      <div class="table-wrap">
+        <table>
+          <caption>Only these environments may be exercised. Each has an owner, allowed data, an account scope, an expiry and a deletion date.</caption>
+          <thead><tr><th scope="col">Environment</th><th scope="col">Owner</th><th scope="col">Allowed data</th><th scope="col">Account scope</th><th scope="col">Expires · deleted</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">rehearsal-copy-a<br><span class="mono muted">sink :7101</span></th><td>Northwind Studio</td><td>Synthetic orders only · recipients @receipts.test</td><td>Agency sender allowed</td><td class="mono nowrap">2027-01-15<br><span class="muted">del 2027-01-22</span></td><td><span class="pill pill--pass">Authorized</span></td></tr>
+            <tr><th scope="row">rehearsal-copy-b<br><span class="mono muted">sink :7102</span></th><td>Acme Bakehouse</td><td>Synthetic orders only · recipients @receipts.test</td><td>Client sender only</td><td class="mono nowrap">2027-01-15<br><span class="muted">del 2027-01-22</span></td><td><span class="pill pill--pass">Authorized</span></td></tr>
+            <tr><th scope="row">handover-staging<br><span class="mono muted">proposed</span></th><td>Acme Bakehouse</td><td>Not yet agreed</td><td>Not yet agreed</td><td class="mono nowrap muted">not set</td><td><span class="pill pill--warn">Awaiting approval</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="miss-h">
+      <div class="section-label"><b>C</b><span id="miss-h">Missing setup · who owes what, and by when</span></div>
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="h3">Setup checklist</h2>
+            <span class="mono" id="setup-count" aria-live="off">0 of 6 done</span>
+          </div>
+          <div class="progress" id="setup-progress" aria-hidden="true"><i></i></div>
+          <ul class="checklist" id="setup-list">
+            <li>
+              <label class="check">
+                <input type="checkbox" checked>
+                <span><span class="item-title">Name the authorized test environments</span>
+                <span class="item-meta"><span>Owner · Client product owner</span><span class="mono">due 2026-12-14</span></span></span>
+              </label>
+            </li>
+            <li>
+              <label class="check">
+                <input type="checkbox">
+                <span><span class="item-title">Confirm the release build digest with the agency</span>
+                <span class="item-meta"><span>Owner · Northwind Studio</span><span class="mono">due 2026-12-15</span><span class="pill pill--fail">Overdue · 1 day</span></span></span>
+              </label>
+            </li>
+            <li>
+              <label class="check">
+                <input type="checkbox">
+                <span><span class="item-title">Name the QA or domain reviewer</span>
+                <span class="item-meta"><span>Owner · Human project lead</span><span class="mono">due 2026-12-18</span></span></span>
+              </label>
+            </li>
+            <li>
+              <label class="check">
+                <input type="checkbox">
+                <span><span class="item-title">Agree allowed data and account scopes</span>
+                <span class="item-meta"><span>Owner · Client and agency</span><span class="mono">due 2026-12-19</span></span></span>
+              </label>
+            </li>
+            <li>
+              <label class="check">
+                <input type="checkbox">
+                <span><span class="item-title">Provide isolated test recipients</span>
+                <span class="item-meta"><span>Owner · Client administrator</span><span class="mono">due 2026-12-19</span></span></span>
+              </label>
+            </li>
+            <li>
+              <label class="check">
+                <input type="checkbox">
+                <span><span class="item-title">Show administration and recovery of the mail sender (redacted evidence)</span>
+                <span class="item-meta"><span>Owner · Client administrator</span><span class="mono">due 2026-12-22</span></span></span>
+              </label>
+            </li>
+          </ul>
+        </div>
+
+        <aside class="card card--paper" aria-labelledby="guard-h">
+          <p class="eyebrow">Guardrail</p>
+          <h2 class="h3" id="guard-h">No pasted production credentials</h2>
+          <p class="small">Setup needs names, owners and scopes, never secrets. Test access is provisioned separately. If a field looks like a key or a password, it is refused.</p>
+          <div class="field">
+            <label for="notes-input" class="field-label">Try it: add a setup note</label>
+            <textarea id="notes-input" rows="3" autocomplete="off" spellcheck="false" aria-describedby="notes-feedback"></textarea>
+          </div>
+          <div class="cred-feedback small" id="notes-feedback" role="status"></div>
+          <button type="button" class="btn btn--sm" id="notes-clear" hidden>Clear the field</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="imp-h">
+      <div class="section-label"><b>D</b><span id="imp-h">Import a pair file for the M1 report</span></div>
+      <div class="card" id="importer">
+        <p class="small muted">Drop one or more v1.0 pair files. Each is read locally, parsed strictly (duplicate keys, a trailing line break in an ID, NaN, unsafe integers and BOMs are all refused), validated against the contract, and its comparison is recomputed. Nothing is uploaded.</p>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept=".json,application/json" multiple>
+          <label class="dz-label" for="file-input">
+            <span class="dz-ico" aria-hidden="true">↥</span>
+            <strong>Drop pair JSON files here, or choose files</strong>
+            <span>Up to 20 files · 256 KB each · UTF-8 without BOM</span>
+          </label>
+        </div>
+        <div class="cluster mt-4">
+          <span class="field-label">No file handy?</span>
+          <button type="button" class="btn btn--sm" data-sample="valid">Check a valid sample</button>
+          <button type="button" class="btn btn--sm" data-sample="bad">Check a malformed sample</button>
+          <button type="button" class="btn btn--sm btn--ghost" id="import-clear">Clear results</button>
+        </div>
+        <p class="hint mt-3" id="import-summary" role="status"></p>
+        <div class="import-results" id="import-results"></div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="index.html"><small>Back to</small><span>AfterDev Home</span></a>
+      <a class="next" href="02-agreement.html"><small>Next · page 2</small><span>Acceptance agreement →</span></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><b>AfterDev interactive sandbox.</b> Static HTML, CSS and JavaScript. All data is synthetic. Nothing leaves this browser tab: there are no network requests, and the only thing kept is a small tab-session note of your last scenario and import.</p>
+    <p class="mono">Dispatch 20261216-003-DESIGN-Claude · Design: Claude · Review: Antigravity</p>
+  </div>
+</footer>
+<div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

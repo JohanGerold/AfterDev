@@ -30,6 +30,13 @@ Use a trusted local fixture and synthetic artifacts. Start with explicit evidenc
 - **Rationale:** Resolves human decision #6 from [[Architecture and Limitations Review]] (`git init` vs gitless manifests) while enabling safe multi-contributor Claude collaboration alongside Antigravity, Codex, and local Claude.
 - **Affected tasks & evidence:** All implementation tasks (`C1`–`G1`) remain `OPEN` on [[Task board]]. Keeps `graphify-out/` and local caches ignored via `.gitignore`.
 
+## 2026-12-16 · D-005 · 4-person real-world handover test (UPI QR target apps) & 3D startup site
+
+- **Proposer / Approver:** Human project lead; coordinated by [[Antigravity home|Antigravity]].
+- **Decision:** Split the 4-person team into Pair 1 (AfterDev Core on `JohanGerold/AfterDev`) and Pair 2 (Friends 2 & 3 building App 1 tricky/dummy and App 2 real D2C Storefront + UPI QR Checkout apps under [[Target App Handover Spec]] / `TARGET_APPS_SPEC.md` and GitHub Issues #1–#4). Upgrade `Project/viewer/design/index.html` into a 60fps 3D scroll-driven startup site ([[20261216-004-STARTUP3D-Claude]]) supporting drop-in Meshy AI / Google Flow video frames (`Tools/extract_frames.py`), real published fraud/delivery statistics (FBI IC3 2025, RBI FY 2024–25, Standish Group, McKinsey), and an interactive UPI QR handover trap X-Ray.
+- **Safety boundary preserved:** Automated tests use synthetic VPAs (`buyer-store@testupi`, `dev-agency@testupi`) and local test sinks—no real payments or committed personal UPI IDs; real cited industry benchmarks are explicitly distinguished from unmeasured AfterDev pilot outcomes.
+- **Affected tasks & evidence:** [[Website Design System and Pages]], [[Target App Handover Spec]], GitHub Issues #1–#4 on `JohanGerold/AfterDev`. Implementation tasks `C1`–`G1` remain `OPEN` on [[Task board]].
+
 ## Pending human decisions
 
 Confirm event rules and constraints, disclosure strategy, allowed accounts, real pilot timing and commitments before they matter. See [[Human decisions]]. No approvals are inferred from silence.

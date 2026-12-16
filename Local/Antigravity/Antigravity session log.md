@@ -19,3 +19,17 @@ No assistant execution recorded at initialization.
 - **Files Created / Updated:** `Global/Architecture and Limitations Review.md`, `Global/Dispatches/20261216-001-AUDIT-Claude.md`, `Global/Dispatches/20261216-002-AUDIT-Codex.md`, `Global/Handoff index.md`, `Global/Decision log.md` (`D-003`), `Local/Antigravity/Antigravity session log.md`, and `graphify-out/` via `Tools/refresh_graph.py`.
 - **Work Still Simulated / Pending:** All M0 examples remain synthetic; no M1 runner, oracle, or viewer implementation has begun.
 - **Global Link & Next Action:** [[Architecture and Limitations Review]] — awaiting human project lead review of the `Solution` section and the 9 open human decisions before launching `C1`, `D1`, and `A1`.
+
+## 2026-12-16 · Private GitHub Repo (`D-004`) & 6-Page Website UI Design + Critique
+
+- **Run ID:** [[20261216-003-DESIGN-Claude]] (`claude-sonnet-5-5`, High, `frontend-design` plugin + local design skills, session `76dd613f-a400-4504-8dc6-5b79f359f25e`, exit `0`).
+- **GitHub Setup (`D-004`):** Initialized `main` at `C:\WoxHack`, pushed private repo `https://github.com/JohanGerold/AfterDev` (`9f5b0d1`), added `README.md`, `CONTRIBUTING.md`, updated `CLAUDE.md`, and created 10 `.gitkeep` placeholders.
+- **Design & Visual QA:** Claude generated all 9 prototype files in `Project/viewer/design/` (`index.html`, `01`–`06`, `styles.css`, `app.js`, zero `innerHTML`/unsafe sinks, `node --check` exit `0`). Antigravity rendered live desktop (`1440px`, `1260px`) and mobile screenshots in headless Chrome, identified and fixed 7 visual/layout defects, re-verified all updated screenshots, and published [[Website Design System and Pages]] with embedded screenshots in `Global/Design Assets/`.
+- **Next Action:** Awaiting human review of [[Website Design System and Pages]] and push confirmation if the user wants these design updates pushed to GitHub.
+
+## 2026-12-16 · Target App Spec (UPI QR), GitHub Issues #1–#4 & 3D Startup Site (`D-005`)
+
+- **Run ID:** [[20261216-004-STARTUP3D-Claude]] (`claude-sonnet-5-5`, `--effort xhigh`, session `38499e05-14d9-4c85-8202-c827d54d0655`).
+- **Real-World Test & GitHub Onboarding:** Published `TARGET_APPS_SPEC.md`, [[Target App Handover Spec]], `Tools/extract_frames.py`, and created GitHub Issues #1–#4 on `JohanGerold/AfterDev` for Friends 1, 2, and 3 (D2C Storefront + UPI QR checkout contract with synthetic VPAs).
+- **3D Startup Redesign & CDP QA:** Verified `node --check` exit `0` and zero unsafe DOM sinks across `index.html`, `startup.js`, and `app.js`. Caught and fixed 4 live rendering/interaction bugs via headless Chrome CDP (reveal on `#hash` jump + `--sx-vh` cap, dark `.sx-xtable thead` override preventing white-bar overlap, unbroken red VPA highlight pill, mobile `cam.cy` + Chapter 4 seek target `0.92`). Confirmed `0px` horizontal overflow at `1440px` (`1425/1440`) and `390px` (`390/390`).
+- **Next Action:** Refresh Graphify, validate Obsidian vault, commit & push all updates to `JohanGerold/AfterDev`.
