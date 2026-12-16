@@ -23,6 +23,7 @@ project: AfterDev
 | Agree on what happened | [[Result semantics]] · [[Shared interface]] |
 | Decisions and human approval | [[Decision log]] · [[Human decisions]] |
 | Demo and pilot | [[Demo checklist]] · [[Pilot strategy]] |
+| Website designs (Claude & Codex) | [[Website Design System and Pages]] · [[Codex Web Design]] |
 | Explore the graph | [[Graphify guide]] · [[Setup record]] |
 
 ## Local · one writer per notebook

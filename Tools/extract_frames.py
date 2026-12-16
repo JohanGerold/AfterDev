@@ -22,6 +22,7 @@ def main() -> int:
     parser.add_argument("--frames", type=int, default=96, help="Target frame count (recommended 72–120 for 60fps)")
     parser.add_argument("--width", type=int, default=1280, help="Output width in pixels (keeps file size fast)")
     parser.add_argument("--quality", type=int, default=82, help="WebP quality (0–100)")
+    parser.add_argument("--out", type=Path, default=None, help="Output frames directory (defaults to Project/viewer/design/frames; also supports Project/viewer/codex-design/frames)")
     args = parser.parse_args()
 
     if not args.video.is_file():
@@ -32,7 +33,7 @@ def main() -> int:
         sys.exit("ffmpeg and ffprobe are required on PATH. Install via `winget install Gyan.FFmpeg`.")
 
     root = Path(__file__).resolve().parents[1]
-    out_dir = root / "Project" / "viewer" / "design" / "frames"
+    out_dir = args.out.resolve() if args.out else (root / "Project" / "viewer" / "design" / "frames")
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("frame_*.webp"):
         old.unlink()

@@ -194,3 +194,11 @@ Claude's initial prototype (`claude-sonnet-5-5`, High) ran with **zero JavaScrip
 - **Target App Handover Contract for Friends 2 & 3:** `TARGET_APPS_SPEC.md` and [[Target App Handover Spec]]
 - **Obsidian Visual Snapshots:** `Global/Design Assets/` (`00-startup-beat1-hero.png`–`00-startup-product-suite.png` plus `01-overview-setup-desktop.png`–`06-history-inventory-desktop.png`)
 - **Next step:** Friends 1, 2, and 3 can start immediately from the 4 GitHub Issues on `JohanGerold/AfterDev` + `TARGET_APPS_SPEC.md`. Drop your Meshy AI / Google Flow MP4 into `Tools/extract_frames.py` whenever ready, and review the remaining open policy decisions in [[Architecture and Limitations Review]] before starting `C1` / `D1` / `A1`.
+
+---
+
+## 5. Codex Web Design (Video-Driven WebGL2 Alternative)
+
+Following the human project lead's request to explore a darker, hardware-WebGL2 obsidian + molten-orange direction inspired by 4 uploaded reference videos, [[Codex home|Codex]] (`gpt-6.3-astra` High, [[20261216-005-CODEXWEB-Codex]]) built a standalone flagship landing page at `Project/viewer/codex-design/index.html` that links cleanly into Pages `01`–`06` above while leaving `Project/viewer/design/` untouched for comparison.
+
+- **Full documentation, frame-by-frame video analysis, live WebGL2 screenshots, and side-by-side comparison:** [[Codex Web Design]]

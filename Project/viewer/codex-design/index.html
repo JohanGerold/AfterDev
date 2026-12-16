@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#040406">
+  <meta name="referrer" content="no-referrer">
+  <title>AfterDev — Independent handover verification</title>
+  <link rel="stylesheet" href="codex-startup.css">
+  <link id="fonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <script defer src="codex-startup.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="logo" viewBox="0 0 36 32"><path fill="#ff5500" d="M0 30 16 2h8L8 30z"/><path fill="#ff913c" d="m15 30 11-19 4 7-7 12z"/><path fill="#ffd3a5" d="m27 30 5-8 4 8z"/></symbol>
+  <symbol id="spark" viewBox="0 0 320 48"><path d="M0 39H24L33 32L40 37H55L66 19L72 40L80 35H100L110 17L118 29L128 26L140 39L148 36H162L175 23L185 27L197 6L204 25L214 23L225 39L236 34L240 20L248 15L260 32H274L283 24L292 27L302 9L310 19H320"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+  <symbol id="pay" viewBox="0 0 24 24"><path d="M6 4h13M6 9h13M6 4c11 0 11 10 0 10l8 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+</svg>
+<header>
+  <a href="#top" class="brand"><svg><use href="#logo"/></svg>AfterDev</a>
+  <nav id="links" aria-label="Main">
+    <a href="#risk">The Risk</a><a href="#split">3D Split</a><a href="#upi-trap">UPI Trap</a><a href="#workspaces">Workspaces</a>
+  </nav>
+  <a class="btn white" href="../design/04-handover-report.html">Inspect a Build <span>→</span></a>
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+</header>
+<main>
+  <section id="top">
+    <div class="rays"></div>
+    <div class="intro">
+      <div class="status"><i></i>Independent handover verification <b>·</b> Zero trust in demos</div>
+      <h1>Your agency demo passed.<br> Will your app survive <em>tomorrow?</em></h1>
+      <p>Before you wire the final milestone, AfterDev runs your exact build twice—with agency access vs. buyer-only—and proves whether your UPI payments, emails, and database actually belong to you.</p>
+      <div class="actions">
+        <a class="btn hot" href="../design/04-handover-report.html">Inspect a Build <span>→</span></a>
+        <a class="btn" href="#upi-trap">Test the UPI Trap <span>↓</span></a>
+      </div>
+    </div>
+    <div class="cinema">
+      <canvas id="solar" aria-label="Five metal emblems pass through an orange beam above a solar eclipse"></canvas>
+      <canvas id="flow" hidden aria-label="Imported video frames"></canvas>
+      <div class="controls"><button id="mode">3D Live Shader</button><button id="pause" aria-label="Pause motion" aria-pressed="false">Ⅱ</button></div>
+    </div>
+    <div class="deck">
+      <article class="dashboard">
+        <div class="bar"><div class="brand"><svg><use href="#logo"/></svg>AfterDev</div><span> / </span> Live Handover Dashboard <small class="live">Simulation</small></div>
+        <div class="dashbody">
+          <div class="run"><strong>UrbanCraft <span> / Checkout</span></strong><a href="../design/03-paired-run.html">View paired run ↗</a></div>
+          <div class="pair">
+            <div><small>Copy A · Agency connected</small><strong id="dash-a">PASS</strong><svg class="spark"><use href="#spark"/></svg><code id="dash-baseline">Agency VPA · 1 receipt</code></div>
+            <div><small>Copy B · Buyer only</small><strong id="dash-b" class="bad">CLIENT_GAP</strong><svg class="spark"><use href="#spark"/></svg><code id="dash-buyer">pa=dev-agency@testupi · ₹0 to buyer</code></div>
+          </div>
+          <div class="alert"><svg class="icon"><use id="dash-icon" href="#pay"/></svg><b id="dash-code">PAYEE_MISMATCH</b><span id="dash-detail">The checkout still pays the agency.</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="risk">
+    <div class="wrap">
+      <h2>What if you paid the agency—and never checked who controls your app?</h2>
+      <div class="reports">
+        <div class="planet"><canvas id="earth" aria-label="A dotted globe in an orange solar corona"></canvas></div>
+        <div class="stats">
+          <article><strong>$3.04B+</strong><p>Business email compromise, including diverted vendor payments, drew 24,768 complaints in 2025. Losses averaged about $123,000 each, part of over $20.8B across all complaints.</p><a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=7">FBI IC3 · 2025 Annual Report ↗</a></article>
+          <article><strong>69%</strong><p>Of software projects fell short in the CHAOS study. It classified 50% as challenged, 19% as failed and 31% as successful on timing, budget and satisfaction.</p><a href="https://hennyportman.wordpress.com/wp-content/uploads/2021/01/project-success-qrc-standish-group-chaos-report-2020.pdf">Standish · CHAOS 2020 summary ↗</a></article>
+          <article><strong>13,516</strong><p>Card and internet fraud cases in India in FY 2024–25 accounted for 56.5% of reported bank fraud cases and ₹520 crore, down from 29,082 cases involving ₹1,457 crore in FY 2023–24.</p><a href="https://rbi.org.in/scripts/AnnualReportPublications.aspx?Id=1436">RBI · Annual Report, Table VI.3 ↗</a></article>
+          <article><strong>45% / 56%</strong><p>Large IT projects averaged 45% above budget and delivered 56% less value than planned. The overruns in 17% of projects could threaten the company’s survival.</p><a href="https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/delivering-large-scale-it-projects-on-time-on-budget-and-on-value">McKinsey &amp; Company · 2012 ↗</a></article>
+        </div>
+      </div>
+      <p class="note">These studies cover different industries and time periods. They describe wider risks. AfterDev has no measured pilot savings to report.</p>
+    </div>
+  </section>
+  <section id="split">
+    <div class="stage wrap">
+      <div>
+        <h2>One build.<br>Two isolated realities.</h2>
+        <div class="chapters" aria-label="Split walkthrough">
+          <button aria-pressed="true"><span>01</span>Demo passes</button>
+          <button aria-pressed="false"><span>02</span>Developer leaves</button>
+          <button aria-pressed="false"><span>03</span>Independent sinks</button>
+          <button aria-pressed="false"><span>04</span>Proof locked</button>
+        </div>
+        <p id="story" aria-live="polite"></p>
+      </div>
+      <div class="vault"><canvas id="stack" aria-label="Corrugated metal service vaults split apart, orbit independently and lock together"></canvas><output id="signal"></output></div>
+    </div>
+  </section>
+  <section id="integrity" class="lit">
+    <div class="wrap">
+      <h2>A success screen can lie.<br>Check the evidence.</h2>
+      <div class="features">
+        <article class="glass">
+          <div class="visual"><div id="belt" aria-hidden="true"></div><canvas id="cube" aria-label="Amber verification prism illuminating each protocol"></canvas></div>
+          <h3>Independent observations</h3><p>Read the payee inside the QR code. Count receipts in a test inbox. Restart the app and look up the same order.</p>
+          <p>Each check ties back to the same build and order ID. An unavailable observer leaves a gap in the evidence.</p>
+        </article>
+        <article class="glass">
+          <div class="visual"><canvas id="shield" aria-label="Silver shield in concentric amber rings"></canvas></div>
+          <h3>Four rules for trust</h3>
+          <ol><li>Show the evidence level <small>Simulation → Summary only → Ledger-consistent → Reviewed</small></li><li>Never assign VERIFIED automatically.</li><li>Only a human can approve payment.</li><li>Keep an append-only hash chain.</li></ol>
+        </article>
+      </div>
+      <div class="traps">
+        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#pay"/></svg><h3>Hardcoded Dev UPI VPA</h3><p>The QR code still points at the developer’s account.</p></a>
+        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#mail"/></svg><h3>Invisible Agency Mail Fallback</h3><p>Receipts stop when the agency disconnects its sender.</p></a>
+        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#check"/></svg><h3>Fake “Success!” Screen</h3><p>The store celebrates an order it never recorded.</p></a>
+        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#data"/></svg><h3>RAM-Only Storage</h3><p>One restart wipes the order history.</p></a>
+      </div>
+    </div>
+  </section>
+  <section id="upi-trap">
+    <div class="wrap">
+      <h2>The Morning After Handover</h2>
+      <div class="switch">
+        <button aria-pressed="false">During Agency Demo <span>(Dev Connected)</span></button>
+        <button aria-pressed="true">The Morning After Payment <span>(Dev Leaves)</span></button>
+      </div>
+      <label class="select">Build
+        <select id="build">
+          <option>Trap 1: Hardcoded Dev UPI VPA</option><option>Trap 2: Agency Mail Fallback</option><option>Trap 3: Fake Success Screen</option><option>Trap 4: RAM-Only Store</option><option>Clean Handover-Ready Build</option>
+        </select>
+      </label>
+      <div class="sim">
+        <article class="glass store">
+          <div class="bar"><svg class="icon"><use href="#lock"/></svg>UrbanCraft <small>Test checkout</small></div>
+          <strong>₹49.00</strong>
+          <svg id="qr" viewBox="-3 -3 31 31" aria-label="Illustrative QR pattern, no payment link"></svg>
+          <small>Illustrative UPI QR</small>
+          <div class="success"><svg class="icon"><use href="#check"/></svg>Payment Confirmed · Receipt Sent!</div>
+        </article>
+        <article class="glass xray">
+          <div class="bar"><div class="brand"><svg><use href="#logo"/></svg>AfterDev X-Ray</div><small id="profile"></small></div>
+          <div class="inspection" aria-live="polite">
+            <code>upi://pay?pa=<b id="vpa"></b></code>
+            <div class="expected">Expected buyer <code>buyer-store@testupi</code></div>
+            <table><thead><tr><th>Independent check</th><th>Copy A</th><th>Copy B</th></tr></thead><tbody id="checks"></tbody></table>
+            <div class="trace"><svg class="spark"><use href="#spark"/></svg><code id="reason"></code></div>
+            <strong id="verdict"></strong><p id="explain"></p>
+          </div>
+        </article>
+      </div>
+      <p class="note">Simulation only. buyer-store@testupi and dev-agency@testupi are synthetic test VPAs. No real money moves.</p>
+      <div class="actions"><a class="btn hot" href="../design/04-handover-report.html">Inspect a Build <span>→</span></a><a class="btn" href="../design/03-paired-run.html">Launch Paired Run</a></div>
+    </div>
+  </section>
+  <section id="workspaces" class="lit">
+    <div class="wrap">
+      <h2>Handover workspaces</h2>
+      <div class="spaces">
+        <a class="glass" href="../design/01-overview-setup.html"><div class="mini"><span>UrbanCraft</span><span>Build selected</span></div><h3>Overview &amp; setup</h3><p>Choose the build and prepare both copies.</p></a>
+        <a class="glass" href="../design/02-agreement.html"><div class="mini"><span>R-01 · Order saved</span><span>R-02 · Receipt sent</span></div><h3>Agreement</h3><p>Define what the buyer needs to keep working.</p></a>
+        <a class="glass" href="../design/03-paired-run.html"><div class="mini"><span>Copy A</span><span>Copy B</span><svg class="spark"><use href="#spark"/></svg></div><h3>Paired run</h3><p>Compare agency access with buyer access.</p></a>
+        <a class="glass" href="../design/04-handover-report.html"><div class="mini"><span>Client gap</span><span>0 receipts</span></div><h3>Handover report</h3><p>See what broke before signing off.</p></a>
+        <a class="glass" href="../design/05-evidence-detail.html"><div class="mini"><span>QR · pa=dev-agency@testupi</span><span>PAYEE_MISMATCH</span></div><h3>Evidence detail</h3><p>Trace a finding to the original observation.</p></a>
+        <a class="glass" href="../design/06-history-inventory.html"><div class="mini"><span>Latest run</span><span>Previous run</span></div><h3>History &amp; inventory</h3><p>Review earlier results and open disputes.</p></a>
+      </div>
+      <div class="horizon"><h2>Inspect your build before you wire the final milestone.</h2><div class="actions"><a class="btn white" href="../design/04-handover-report.html">Open Handover Report <span>→</span></a><a class="btn" href="../design/03-paired-run.html">Launch Paired Run</a></div></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><svg><use href="#logo"/></svg>AfterDev</a><p>Synthetic sandbox · Payment approval stays with you.</p><code>20261216-005-CODEXWEB-Codex</code></footer>
+<dialog aria-labelledby="modal-title">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <h3 id="modal-title">Meshy AI / Google Flow</h3>
+  <p>From the project root, extract your video with FFmpeg installed. This replaces the original design’s frame sequence.</p>
+  <code>python Tools/extract_frames.py video.mp4</code>
+  <p>Reload to use the frames. You can also place the generated frames folder beside this page. For a custom local sequence, choose its manifest and WebPs together.</p>
+  <input type="file" multiple accept=".json,.webp" aria-label="Choose manifest and WebP files">
+  <p role="status"></p>
+</dialog>
+</body>
+</html>

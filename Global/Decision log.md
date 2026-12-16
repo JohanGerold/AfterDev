@@ -37,6 +37,14 @@ Use a trusted local fixture and synthetic artifacts. Start with explicit evidenc
 - **Safety boundary preserved:** Automated tests use synthetic VPAs (`buyer-store@testupi`, `dev-agency@testupi`) and local test sinks—no real payments or committed personal UPI IDs; real cited industry benchmarks are explicitly distinguished from unmeasured AfterDev pilot outcomes.
 - **Affected tasks & evidence:** [[Website Design System and Pages]], [[Target App Handover Spec]], GitHub Issues #1–#4 on `JohanGerold/AfterDev`. Implementation tasks `C1`–`G1` remain `OPEN` on [[Task board]].
 
+## 2026-12-16 · D-006 · Video-driven Codex WebGL2 3D website option
+
+- **Proposer / Approver:** Human project lead (requested a fresh 3D web design by Codex `gpt-6.3-astra` High guided by frame-by-frame analysis of 4 uploaded reference videos); coordinated by [[Antigravity home|Antigravity]].
+- **Decision:** Keep Claude's `Project/viewer/design/` prototype untouched and create a parallel, standalone native WebGL2 3D flagship landing page at `Project/viewer/codex-design/` ([[20261216-005-CODEXWEB-Codex]]), documented in a dedicated Obsidian note [[Codex Web Design]], linking cleanly to the existing 6 interactive app workspaces (`01`–`06`).
+- **Rejected alternative:** Overwriting `Project/viewer/design/index.html` in place (rejected to preserve side-by-side comparison and audit history).
+- **Rationale:** Matches the user's preferred obsidian + molten-orange hardware-WebGL2 aesthetic from the 4 reference reels while preserving all AfterDev evidence guardrails (synthetic VPAs only, real cited stats, 4-tier provenance ladder, human-only payment release, zero unsafe DOM sinks).
+- **Affected tasks & evidence:** [[Codex Web Design]], [[Website Design System and Pages]], [[20261216-005-CODEXWEB-Codex]], `Tools/extract_frames.py` (added optional `--out`). Implementation tasks `C1`–`G1` remain `OPEN` on [[Task board]].
+
 ## Pending human decisions
 
 Confirm event rules and constraints, disclosure strategy, allowed accounts, real pilot timing and commitments before they matter. See [[Human decisions]]. No approvals are inferred from silence.
