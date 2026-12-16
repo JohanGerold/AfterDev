@@ -38,7 +38,7 @@ Open `Project/viewer/codex-design/index.html` directly or over a local static se
 
 - **Floating Pill Navbar:** Fixed translucent obsidian bar (`backdrop-filter: blur(18px)`) with the custom orange slash-mark AfterDev emblem, anchor links (`The Risk`, `3D Split`, `UPI Trap`, `Workspaces`), pure-white `Inspect a Build →` CTA pill, and mobile drawer menu below `820px`.
 - **Headline & Value Proposition:** High-impact founder hook (*"Your agency demo passed. Will your app survive tomorrow?"*) explaining paired agency-connected vs. buyer-only execution before the final milestone payment, paired with `Inspect a Build →` (solar-orange CTA) and `Test the UPI Trap ↓` buttons.
-- **Native WebGL2 Cinema Canvas (`#solar`) & Controls:** Renders a curved volcanic solar eclipse, rising ember particles, a blazing vertical laser slit, and 5 floating 3D beveled tokens (`SQL`, `AUTH`, `PROOF`, `₹ UPI`, `SMTP`) that visibly transform from cold titanium to incandescent molten amber as they cross the beam. Top-right pills toggle **`3D Live Shader`** / **`Flow Video Frames`** (opening the Meshy AI / Google Flow loader modal) and **`Ⅱ` / `▶`** pause/resume.
+- **Google Flow 3D Scroll Cinema (`#flow`) & Native WebGL2 Toggle (`#solar`):** Auto-loads the **96-frame `1280×720` WebP scroll sequence** (`Project/viewer/codex-design/frames/frame_0001.webp`–`frame_0096.webp`, `4.97 MB` total) extracted from our Google Flow (`Veo 3.1 - Lite`, 10 credits) 3D video (`Metallic_cube_splitting_open`). As the user scrolls, the brushed dark-titanium monolith splits via a vertical incandescent amber laser to reveal a suspended glowing core prism, using damped 60fps scroll interpolation and full background preloading with seamless obsidian edge masking. The top-right **`Flow Video Frames`** / **`3D Live Shader`** pill lets you switch anytime between the Google Flow sequence and the native WebGL2 shader.
 - **Scroll-Flattening Live Handover Dashboard (`.dashboard`):** Starts tilted in 3D perspective (`rotateX(23deg)`) and smoothly flattens as the user scrolls. Styled in minimalist geometric sans (`Inter` / `Plus Jakarta Sans`, `tabular-nums`) with a wide dual-series SVG telemetry graph that visually explains paired execution at a glance: `Agency` holds at `100%` across the `Dev leaves` cutover while `Buyer` plunges straight to `₹0` (`Diverted to dev`), dynamically syncing live with all 5 builds and both moment toggles in `#upi-trap`. Explicitly badged `Simulation`.
 
 ---
@@ -101,13 +101,23 @@ Open `Project/viewer/codex-design/index.html` directly or over a local static se
 
 ---
 
-### Section 6 — Handover Workspaces Grid & Molten-Horizon CTA (`#workspaces`)
+### Section 6 — Unified Obsidian Frontend (Pages 01–06) & Molten-Horizon CTA (`#workspaces`)
 
 ![Codex Handover Workspaces Grid](Design%20Assets/codex/07-codex-workspaces-cta.png)
 
 ![Codex Molten Horizon CTA Card](Design%20Assets/codex/08-codex-molten-cta.png)
 
-- **6 Deep-Linked Workspace Cards:** Stylized 3D perspective mini-wireframes linking directly into all 6 existing interactive SaaS pages under `Project/viewer/design/` (`01-overview-setup.html` through `06-history-inventory.html`).
+All 6 interactive SaaS application screens are now themed in the matching obsidian + molten-orange design system (`Project/viewer/codex-design/codex-app.css`) directly inside `Project/viewer/codex-design/` (`01-overview-setup.html`–`06-history-inventory.html`), sharing the zero-dependency JSON-driven `app.js` contract engine while leaving `Project/viewer/design/` untouched for comparison:
+
+![Obsidian Page 1: Overview and Project Setup](Design%20Assets/codex/09-codex-app-01-overview.png)
+
+![Obsidian Page 3: Paired Run Monitor](Design%20Assets/codex/10-codex-app-03-paired-run.png)
+
+![Obsidian Page 4: Handover Report and JSON Import](Design%20Assets/codex/11-codex-app-04-report.png)
+
+![Obsidian Page 6: Append-Only History and Resource Inventory](Design%20Assets/codex/12-codex-app-06-history.png)
+
+- **6 Deep-Linked Obsidian Workspaces:** Clicking any workspace card or CTA opens the matching obsidian-themed `01-overview-setup.html` through `06-history-inventory.html` with full JSON file import, live 6-scenario paired-run monitor, SHA-256 chain verifier, and human-only payment release controls ready for real backend JSON integration.
 - **Molten-Horizon CTA Card (`.horizon`):** Rounded obsidian frame illuminated from below by a curved incandescent orange-to-white solar horizon glow (Video 1), closing with `Open Handover Report →` and `Launch Paired Run`.
 
 ---
@@ -155,7 +165,7 @@ Open `Project/viewer/codex-design/index.html` directly or over a local static se
 | **Visual Language** | Editorial deep forest green (`#08100D`) + warm parchment/brass + Georgia serif display headlines. | Pitch obsidian (`#040406`) + molten volcanic orange (`#FF5500`–`#FFB36B`) + stark `#FFFFFF` contrast band + geometric sans (`Space Grotesk` / `Plus Jakarta Sans`). |
 | **3D Engine** | Single Canvas 2D projected wireframe/vault twin-tower diorama. | 5 hardware-accelerated native **WebGL2 GLSL** PBR/GGX metallic scenes (eclipse + laser tokens, dotted volcanic globe, corrugated split vaults + chrome orb, beveled prism + belt, chrome shield + rings) + Canvas 2D fallback. |
 | **Reference Video Alignment** | General startup redesign (prior to reference videos). | Built directly from frame-by-frame analysis of all 4 user-uploaded reference reels (Gcore, RedSun, A2B Finance, Cryptolink). |
-| **App Workspace Coverage** | Owns both `index.html` AND the 6 interactive application pages (`01`–`06`). | Standalone flagship startup landing page linking cleanly into all 6 interactive application pages in `../design/`. |
+| **App Workspace Coverage** | Owns `index.html` AND light-editorial Pages `01`–`06`. | Complete unified 7-page obsidian + molten-orange frontend (`index.html` with 96 Google Flow 3D scroll frames + obsidian-themed Pages `01`–`06` via `codex-app.css`). |
 
 ---
 
