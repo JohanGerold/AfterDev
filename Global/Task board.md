@@ -1,0 +1,27 @@
+---
+type: board
+project: AfterDev
+---
+# Task board
+
+[[Start Here]] · [[Dispatch protocol]] · [[Handoff index]] · [[Limitations register]]
+
+**Writer** — Antigravity. This is the live task status. A task page defines acceptance. Use a unique run ID per attempt. Record the dispatch before calling an agent and link its return here. No task has been dispatched during setup.
+
+| Task | Owner | Depends on | Status | Latest dispatch or evidence |
+|---|---|---|---|---|
+| [[C1 - Write versioned criteria and truth table]] | [[Claude home]] | None | OPEN | — |
+| [[D1 - Build independent local runner]] | [[Codex home]] | None | OPEN | — |
+| [[A1 - Import and explain JSON]] | [[Antigravity home]] | None | OPEN | — |
+| [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | OPEN | — |
+| [[D2 - Implement invalidation in shadow mode]] | [[Codex home]] | D1 | OPEN | — |
+| [[A2 - Show history and disputes]] | [[Antigravity home]] | A1 | OPEN | — |
+| [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | OPEN | — |
+| [[C3 - Audit benchmark and findings]] | [[Claude home]] | C2 D2 I1 | OPEN | — |
+| [[A3 - Run presentation rehearsal]] | [[Antigravity home]] | A2 I1 | OPEN | — |
+| [[D3 - Run independent setup rehearsal]] | [[Codex home]] | D2 I1 | OPEN | — |
+| [[G1 - Review release and disclosure]] | Human project lead | C3 A3 D3 | OPEN | — |
+
+## State rules
+
+OPEN → CLAIMED → IN REVIEW → VERIFIED. Use BLOCKED with a named reason or reopen on contradictory evidence. Start C1, D1 and A1 independently. Only G1 belongs to the human project lead. A passing schema check is never sufficient for product verification.

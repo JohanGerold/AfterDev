@@ -1,0 +1,51 @@
+{
+  "search": "-path:\"graphify-out\" -path:\"Project\" -path:\"Tools\"",
+  "colorGroups": [
+    {
+      "query": "path:\"Global/Tasks\"",
+      "color": {
+        "a": 1,
+        "rgb": 3651476
+      }
+    },
+    {
+      "query": "path:\"Global/Limitations\"",
+      "color": {
+        "a": 1,
+        "rgb": 15835218
+      }
+    },
+    {
+      "query": "path:\"Global/Knowledge\"",
+      "color": {
+        "a": 1,
+        "rgb": 5479399
+      }
+    },
+    {
+      "query": "path:\"Local/Codex\"",
+      "color": {
+        "a": 1,
+        "rgb": 11440634
+      }
+    },
+    {
+      "query": "path:\"Local/Claude\"",
+      "color": {
+        "a": 1,
+        "rgb": 15238247
+      }
+    },
+    {
+      "query": "path:\"Local/Antigravity\"",
+      "color": {
+        "a": 1,
+        "rgb": 14516936
+      }
+    }
+  ],
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": true
+}

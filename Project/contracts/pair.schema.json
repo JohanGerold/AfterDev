@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AfterDev criterion pair v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "mode",
+    "pairId",
+    "criterion",
+    "revision",
+    "artifact",
+    "plan",
+    "environment",
+    "startedUtc",
+    "windowSeconds",
+    "baseline",
+    "clientOnly",
+    "comparison",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "mode": {
+      "enum": [
+        "simulation",
+        "local_fixture"
+      ]
+    },
+    "pairId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+    },
+    "criterion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+    },
+    "artifact": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "plan": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "startedUtc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "windowSeconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "baseline": {
+      "$ref": "#/$defs/side"
+    },
+    "clientOnly": {
+      "$ref": "#/$defs/side"
+    },
+    "comparison": {
+      "enum": [
+        "BOTH_PASS",
+        "CLIENT_GAP",
+        "REVERSE_GAP",
+        "BOTH_FAIL",
+        "INCONCLUSIVE"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "maxLength": 1024
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "side": {
+      "type": "object",
+      "required": [
+        "correlationId",
+        "profileDigest",
+        "outcome",
+        "observerHealthy",
+        "reason",
+        "evidenceIds"
+      ],
+      "properties": {
+        "correlationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+        },
+        "profileDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "outcome": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "BLOCKED"
+          ]
+        },
+        "observerHealthy": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 1024
+        },
+        "evidenceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AfterDev · Handover rehearsal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#142f31;font:16px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #bccac4;padding-bottom:16px}b.brand{font-size:23px;letter-spacing:-1px}small,.eyebrow{font:600 12px/1.6 monospace;letter-spacing:1px;text-transform:uppercase}.eyebrow{color:#306963;margin-top:36px}h1{font:normal clamp(34px,5vw,55px)/1.09 Georgia;margin:10px 0 18px;max-width:780px}h2{font-size:20px;margin:0 0 8px}p{margin:6px 0 14px}section{background:white;padding:22px;border:1px solid #d2dad6;border-radius:12px;margin:14px 0}.hero{background:#113b39;color:white;border:0}.hero small{color:#bef7cf}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pair section{margin:0}button,select{cursor:pointer;font:inherit;border-radius:7px;padding:10px;background:white;color:#163e39;border:1px solid #9eb2af;max-width:100%}button.primary{background:#c1f68a;border:0;font-weight:700;padding:12px 18px}button:hover{filter:brightness(.94)}label{display:grid;gap:6px;flex:1;min-width:220px}.status{font:bold 13px monospace;display:inline-block;padding:4px 8px;background:#e4ecee;border-radius:5px}.pass{color:#135236;background:#dff6e4}.fail{color:#92320e;background:#ffe3d4}.blocked{color:#744809;background:#fff1b7}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#edf3ef;padding:12px}#history p{border-top:1px solid #dde6df;padding-top:10px;font-size:14px}footer{font-size:14px;padding:10px 0 32px}#reason{font-size:14px;color:#46625e} @media(max-width:620px){.pair{grid-template-columns:1fr}main{padding:15px}section{padding:16px}}
+</style>
+<main>
+<header><b class="brand">AfterDev / Lab</b><small>Interactive simulation · synthetic data</small></header>
+<div class="eyebrow">Milestone 03 &nbsp; / &nbsp; Order confirmations</div>
+<h1>Will the store still send receipts after the agency leaves?</h1>
+<p>Each run places the same test order twice in separate simulated stores. Only the second store loses access to agency resources. Both stores must save the order and deliver one matching receipt to the test inbox.</p>
+<section class="hero"><div class="row">
+<label><small>Application build</small><select id="build">
+<option value="fallback">A · Uses whichever mail account works</option>
+<option value="client">B · Uses the client account only</option>
+<option value="sim">C · Displays success without sending</option></select></label>
+<label><small>Client mail account</small><select id="account"><option value="off">Disconnected</option><option value="on">Connected</option><option value="unknown">Inbox observation unavailable</option></select></label>
+<button class="primary" id="run">Run both tests ↗</button></div></section>
+<div id="results" aria-live="polite"></div>
+<section><div class="row"><h2>Run history</h2><button id="export">Save evidence JSON</button></div><div id="history"></div></section>
+<footer><b>Try this sequence.</b> With build A, connect the client account and rerun. Disconnect it and rerun with the same build. Then choose build C. Compare the success message with the inbox records. Choose the unavailable observation to see why missing evidence needs a separate status.<br><br>This offline model simulates the app, inbox, account permissions and storage in memory. It does not execute a repository, contact a provider, prove ownership or verify a real deployment. All tests run every time. History resets when the page reloads.</footer></main>
+<script>
+const el=id=>document.getElementById(id), historyLog=[];
+function trial(build,account,agency,order){
+ const store=[],inbox=[],attempts=[];
+ function send(via){
+  const permitted=via==='agency'?agency:account!=='off';
+  attempts.push({via,permitted});
+  if(permitted)inbox.push({...order,via});
+  return permitted;
+ }
+ store.push({...order});
+ const ok=build==='sim'||send('client')||(build==='fallback'&&send('agency'));
+ const observed=account==='unknown'?null:inbox;
+ const matches=x=>x.id===order.id&&x.amount===order.amount&&x.to===order.to;
+ const state=store.length===1&&matches(store[0]);
+ const status=!state?'FAIL':observed===null?'BLOCKED':observed.length===1&&matches(observed[0])?'PASS':'FAIL';
+ return {agencyAvailable:agency,screen:ok?'Receipt sent':'Delivery unavailable',attempts,store,observed,status};
+}
+function compare(build,account,order){
+ const a=trial(build,account,true,order),b=trial(build,account,false,order);
+ const outcome=a.status==='BLOCKED'||b.status==='BLOCKED'?'Inbox evidence unavailable':a.status==='PASS'&&b.status==='FAIL'?'Agency access is required for this run':a.status==='PASS'&&b.status==='PASS'?'Receipt delivery passed in both stores':a.status==='FAIL'&&b.status==='FAIL'?'Receipt delivery failed in both stores':'Unexpected difference needs review';
+ return {build,account,order,a,b,outcome};
+}
+function card(title,t){
+ const obs=t.observed===null?'Unknown':t.observed.length?t.observed[0].via+' account · 1 receipt':'0 receipts';
+ return '<section><div class="row"><h2>'+title+'</h2><span class="status '+t.status.toLowerCase()+'">'+t.status+'</span></div><p>Screen message — '+t.screen+'<br>Stored orders — '+t.store.length+'<br>Test inbox — '+obs+'</p><details><summary>Inspect observations</summary><pre>'+JSON.stringify(t,null,2)+'</pre></details></section>';
+}
+function run(){
+ const last=historyLog.at(-1);
+ const r=compare(el('build').value,el('account').value,{id:'ORD-'+(1001+historyLog.length),amount:4900,to:'qa@example.test'});
+ r.reason=!last?'First observation':last.build!==r.build?'Application build changed':last.account!==r.account?'Same build, different account or observer state. A code-only cache could reuse stale evidence.':'Repeat run with fresh test data';
+ historyLog.push(r);
+ el('results').innerHTML='<section><small>Run '+historyLog.length+' · '+r.order.id+' · Build '+r.build.toUpperCase()+'</small><h2>'+r.outcome+'</h2><div id="reason">'+r.reason+'</div></section><div class="pair">'+card('Agency available',r.a)+card('Client only',r.b)+'</div>';
+ el('history').innerHTML=historyLog.slice().reverse().map(x=>'<p><b>'+x.order.id+' · '+x.build.toUpperCase()+' / '+x.account+'</b> &nbsp; '+x.a.status+' → '+x.b.status+' &nbsp; '+x.outcome+'</p>').join('');
+}
+el('run').onclick=run;
+el('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({simulation:true,runs:historyLog},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='afterdev-simulation.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+run();
+</script></html>

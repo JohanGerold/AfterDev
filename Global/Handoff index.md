@@ -1,0 +1,17 @@
+---
+type: guide
+project: AfterDev
+---
+# Handoff index
+
+[[Task board]] · [[Dispatch protocol]] · [[Handoff template]]
+
+[[Antigravity returns]] · [[Codex returns]] · [[Claude returns]]
+
+## Reviewed returns
+
+None for implementation tasks (`C1`–`G1` remain `OPEN`).
+
+## Pre-implementation cross-agent audits
+
+- `2026-12-16` · [[Architecture and Limitations Review]] — 3-round cross-examination between [[Claude home|Claude]] ([[20261216-001-AUDIT-Claude]], `claude-opus-5-5` High), [[Codex home|Codex]] ([[20261216-002-AUDIT-Codex]], `gpt-6.3-astra` High), and [[Antigravity home|Antigravity]] (Gemini 4 Neon XHigh). Audited base `Project/` + `Tools/` (`sha256:6434d1587b029f2df3bfeeed05f368c6b0d414a46db34be0cc54909029a4231c`). Converged `Solution` ready for human review before launching `C1`, `D1`, and `A1`.

@@ -1,0 +1,39 @@
+---
+type: guide
+project: AfterDev
+---
+# Decision log
+
+[[Start Here]] · [[Human decisions]] · [[Dispatch protocol]] · [[Invention research]]
+
+## 2026-12-15 · D-001 · Coordination
+
+The project lead selected Antigravity to invoke Codex and Claude. Shared knowledge lives in Global. Local holds individual work logs. Codex remains technical integration owner under dispatch. This supersedes any old assumption that Codex controls assignment.
+
+## 2026-12-15 · D-002 · Working defaults
+
+Use a trusted local fixture and synthetic artifacts. Start with explicit evidence rules and paired observations. No learned gating model, automatic payment, external repository intake or commercial conclusions are established. These are revisable design choices. See [[Project mandate]] and [[Delivery milestones]].
+
+## 2026-12-16 · D-003 · Pre-implementation cross-agent audit
+
+- **Proposer / Approver:** Human project lead (requested read-only cross-agent audit before implementation); coordinated by [[Antigravity home|Antigravity]].
+- **Decision:** Run a 3-round read-only architectural, limitation, loophole, and bug review between [[Claude home|Claude]] (`claude-opus-5-5` High, [[20261216-001-AUDIT-Claude]]) and [[Codex home|Codex]] (`gpt-6.3-astra` High, [[20261216-002-AUDIT-Codex]]) in [[Architecture and Limitations Review]] prior to claiming `C1`, `D1`, or `A1`.
+- **Rejected alternative:** Immediately launching `C1`, `D1`, and `A1` implementation against unexamined M0 schema, timing, observer, and tooling loopholes.
+- **Rationale:** Surface confirmed starter-kit bugs, cross-language JSON parity gaps, timing/attribution edge cases, and contract boundaries before code diverges across owners.
+- **Affected tasks & evidence:** Keeps [[C1 - Write versioned criteria and truth table]], [[D1 - Build independent local runner]], and [[A1 - Import and explain JSON]] `OPEN` on [[Task board]] pending human review of the converged `Solution` in [[Architecture and Limitations Review]]. Audited `Project/` + `Tools/` digest: `sha256:6434d1587b029f2df3bfeeed05f368c6b0d414a46db34be0cc54909029a4231c`.
+
+## 2026-12-16 · D-004 · Private GitHub repository & multi-AI branch workflow
+
+- **Proposer / Approver:** Human project lead (explicitly approved private GitHub repository `JohanGerold/AfterDev`, inclusion of all vault files within the private repo, and Git/PR collaboration scaffolding for teammates' Claude sessions).
+- **Decision:** Initialize Git at `C:\WoxHack`, push `main` to private repository `JohanGerold/AfterDev`, add `README.md`, `CONTRIBUTING.md`, `.gitkeep` placeholders for empty `Project/` and `Global/Findings/` work folders, and update `CLAUDE.md` so collaborator Claude sessions work on `afterdev/<name>/<task>` branches and submit PRs for Antigravity review.
+- **Rejected alternatives:** Public repository (rejected to protect pre-disclosure notes in Chapters 17–19 and `Project/reference/`); excluding private chapters via `.gitignore` (rejected because trusted teammates need intact Obsidian links and `Tools/check_vault.py` parity inside the private repo).
+- **Rationale:** Resolves human decision #6 from [[Architecture and Limitations Review]] (`git init` vs gitless manifests) while enabling safe multi-contributor Claude collaboration alongside Antigravity, Codex, and local Claude.
+- **Affected tasks & evidence:** All implementation tasks (`C1`–`G1`) remain `OPEN` on [[Task board]]. Keeps `graphify-out/` and local caches ignored via `.gitignore`.
+
+## Pending human decisions
+
+Confirm event rules and constraints, disclosure strategy, allowed accounts, real pilot timing and commitments before they matter. See [[Human decisions]]. No approvals are inferred from silence.
+
+## Append rule
+
+Record ID, date, proposer, human or technical approver, decision, rejected alternative, rationale, affected task links, evidence and any decision it supersedes. Keep old entries.
