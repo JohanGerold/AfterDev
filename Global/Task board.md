@@ -11,9 +11,9 @@ project: AfterDev
 | Task | Owner | Depends on | Status | Latest dispatch or evidence |
 |---|---|---|---|---|
 | [[C1 - Write versioned criteria and truth table]] | [[Claude home]] | None | VERIFIED | [[20261216-009-C1-Claude]] |
-| [[D1 - Build independent local runner]] | [[Codex home]] | None | OPEN | — |
+| [[D1 - Build independent local runner]] | [[Codex home]] | None | VERIFIED | [[20261216-011-D1-Codex]] |
 | [[A1 - Import and explain JSON]] | [[Antigravity home]] | None | OPEN | — |
-| [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | OPEN | — |
+| [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | BLOCKED | [[20261216-010-C2-Claude]] (Claude 5h limit; auto-resumes 04:25 IST) |
 | [[D2 - Implement invalidation in shadow mode]] | [[Codex home]] | D1 | OPEN | — |
 | [[A2 - Show history and disputes]] | [[Antigravity home]] | A1 | OPEN | — |
 | [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | OPEN | — |
