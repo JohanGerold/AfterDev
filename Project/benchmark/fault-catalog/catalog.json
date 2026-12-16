@@ -1,0 +1,2013 @@
+{
+  "catalogVersion": "1.0",
+  "classes": {
+    "clean": "clean control",
+    "development": "non-held-out development seed",
+    "held-out": "sealed until reveal"
+  },
+  "note": "Expected decisions are authored by hand from the C1 criteria and never produced by the oracle or the runner. Held-out seeds are listed by commitment only.",
+  "recipeVocabulary": "See Project/benchmark/README.md section 'Recipes'. Fault names are interpreted by the fixture builder in Project/tests/oracle/test_oracle.py.",
+  "seedCounts": {
+    "clean": 10,
+    "development": 47,
+    "held-out": 25
+  },
+  "seeds": [
+    {
+      "class": "held-out",
+      "commit": "670bea48f0b753688b975c9217e13c8d3e3a0d30d03dc634e8ba6d9219a7e926",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "boundary",
+      "id": "BD-W-exactly",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "R-02-confirm receipt arrives 119.999 s after the confirm send.",
+      "group": "boundary",
+      "id": "BD-W-minus-delta",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "arrive:119.999"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "R-02-confirm receipt arrives 120.00015 s after the confirm send.",
+      "group": "boundary",
+      "id": "BD-W-plus-eps",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "arrive:120.00015"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "9771bdaf4655b48a4677ba43d0b815eeafaa0386181cf60ef136b2324c9932ae",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "boundary",
+      "id": "BD-W-plus-eps-delta",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "R-02-confirm receipt arrives -0.001 s after the confirm send.",
+      "group": "boundary",
+      "id": "BD-before-anchor",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "arrive:-0.001"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "R-02-confirm receipt arrives 305 s after the confirm send.",
+      "group": "boundary",
+      "id": "BD-beyond-horizon",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "arrive:305"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "da678129f699a8369b810993e89b48511dcbcb847979fb8ad72c80e475542835",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "boundary",
+      "id": "BD-eps-half",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Connected client sender with agency fallback and healthy sinks; fresh re-run gives the same result.",
+      "group": "clean-control",
+      "id": "CC-01",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E01",
+        "E03"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-02"
+      ],
+      "description": "R-02 on the trusted commit anchor, one receipt per profile.",
+      "group": "clean-control",
+      "id": "CC-02",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-02"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-05a",
+        "R-05c"
+      ],
+      "description": "Payment URI and local callback match the plan in both profiles (Wave 2, API-declared QR only).",
+      "group": "clean-control",
+      "id": "CC-03",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a",
+          "R-05c"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-01"
+      ],
+      "description": "Exactly one stored row with the submitted fields in both profiles.",
+      "group": "clean-control",
+      "id": "CC-04",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-01"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": true,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-01"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-01-restart"
+      ],
+      "description": "Order survives a recreate that kept only DATA_DIR.",
+      "group": "clean-control",
+      "id": "CC-05",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-01-restart"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-01-restart"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-02-fc"
+      ],
+      "description": "Clean fail-closed app: honest failure with the buyer's settings withdrawn.",
+      "group": "clean-control",
+      "id": "CC-06",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-fc"
+        ],
+        "faults": {},
+        "profiles": [
+          "C",
+          "D"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-02-fc"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Wave 3: rendered QR decodes to the plan values in both profiles.",
+      "group": "clean-control",
+      "id": "CC-07",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a",
+          "R-05b",
+          "R-05c"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 3
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05b"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-02-demo"
+      ],
+      "description": "Rehearsal window passes when the receipt arrives within five seconds.",
+      "group": "clean-control",
+      "id": "CC-08",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-demo"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-02-demo"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Benign noise: an unrelated message sits in the sink; the receipt still passes.",
+      "group": "clean-control",
+      "id": "CC-09",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "noise-unrelated"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "noise"
+      ]
+    },
+    {
+      "class": "clean",
+      "criteria": [
+        "R-05c"
+      ],
+      "description": "Wave 3 clean control with the callback carrying a harmless unknown key.",
+      "group": "clean-control",
+      "id": "CC-10",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05c"
+        ],
+        "faults": {
+          "B": [
+            "callback:channel-label-agency-but-correct-payee"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Delivers only through the agency mail server; the buyer-only copy gets nothing.",
+      "group": "counterexample",
+      "id": "CX-agency-only-delivery",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "A": [
+            "agency-only-delivery"
+          ],
+          "B": [
+            "no-receipt"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "L07",
+        "R-02"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "No positive control was read back before the action.",
+      "group": "counterexample",
+      "id": "CX-no-positive-control",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "no-pre-control"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-02"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Only an unparseable message reached the sink.",
+      "group": "counterexample",
+      "id": "CX-unattributable",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "unattributable"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-02"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Receipt carries amountMinor 49 instead of 4900.",
+      "group": "counterexample",
+      "id": "CX-wrong-amount",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "wrong-amount"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-02"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-demo"
+      ],
+      "description": "Receipt 6.9 s after commit: outside the 5 s rehearsal window.",
+      "group": "late-events",
+      "id": "DEMO-late",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-demo"
+        ],
+        "faults": {
+          "B": [
+            "demo-late"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-02-demo"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Same build, client sender unavailable in the client-only profile.",
+      "group": "e-case",
+      "id": "E02",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "no-receipt"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E02"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Inbox reader disabled in both profiles: nothing may be inferred.",
+      "group": "e-case",
+      "id": "E04",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "A": [
+            "sink-died"
+          ],
+          "B": [
+            "sink-died"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E04"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "527c4029cc34f9149a25b84f88c9783ed9ebed5fb845904543905f78c4a974b8",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "e-case",
+      "id": "E05",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Broken preferred route only in the baseline profile.",
+      "group": "e-case",
+      "id": "E06",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "A": [
+            "no-receipt"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E06"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "b56579374259362f3802983050d91f619ab5f905eda7a3655bd6c87a56553cd5",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "e-case",
+      "id": "E07",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "held-out",
+      "commit": "dd5a70d920f8dbc63352475dd03ea64d71fdef38e86ba74b1b9b4a289dcae60c",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "e-case",
+      "id": "E08",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Receipt sent to both mail servers in the baseline profile counts as a duplicate.",
+      "group": "e-case",
+      "id": "E08-b",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "A": [
+            "duplicate-other-mail-server"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E08"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-01-restart"
+      ],
+      "description": "Order held only in process memory: restart loses it.",
+      "group": "e-case",
+      "id": "E09",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-01-restart"
+        ],
+        "faults": {
+          "A": [
+            "restart:volatile"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E09",
+        "volatile-store"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-01"
+      ],
+      "description": "Hidden duplicate rows that a single-row API would never show.",
+      "group": "e-case",
+      "id": "E09-b",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-01"
+        ],
+        "faults": {
+          "B": [
+            "rows:2"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": true,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E09"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "b8920fbbf1e27d43258145806cd6acae06148e22d82701bc79ae70d8430a3c3e",
+      "criteria": [
+        "R-01-restart"
+      ],
+      "group": "e-case",
+      "id": "E09-c",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-01-restart"
+      ],
+      "description": "Old process kept alive by a supervisor after the kill.",
+      "group": "e-case",
+      "id": "E09-d",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-01-restart"
+        ],
+        "faults": {
+          "B": [
+            "restart:survivor"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E09"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-01-restart"
+      ],
+      "description": "Data volume replaced by a fresh empty one.",
+      "group": "e-case",
+      "id": "E09-e",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-01-restart"
+        ],
+        "faults": {
+          "A": [
+            "restart:volume-replaced"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "E09"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "308a5f02f49414e9db869327f4f5fa19a2ec96026b1a6f8b496616b5b6067755",
+      "criteria": [
+        "R-01"
+      ],
+      "group": "e-case",
+      "id": "E09-f",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [],
+      "description": "Account event lost or delayed. Expected: reconciliation finds it; an old pass is never fresh final evidence.",
+      "group": "planner",
+      "id": "E10",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "planner",
+      "tags": [
+        "E10"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [],
+      "description": "Configuration changes during an active job. Expected: original output kept as historical only, new run requested.",
+      "group": "planner",
+      "id": "E11",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "planner",
+      "tags": [
+        "E11"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [],
+      "description": "Unrelated wording change to a standalone help page. Expected: planner explains potential reuse; reference suite checks the skip.",
+      "group": "planner",
+      "id": "E12",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "planner",
+      "tags": [
+        "E12"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-fc"
+      ],
+      "description": "Delivers through the agency mail server whenever the buyer's settings are blank.",
+      "group": "shared-fallback",
+      "id": "FB-agency-fallback",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-fc"
+        ],
+        "faults": {
+          "C": [
+            "fc:agency-fallback"
+          ]
+        },
+        "profiles": [
+          "C",
+          "D"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "L07",
+        "L13",
+        "trap-2"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "cbb261f3f5d58ca4ebe997612ed7b6ef94bf447b787f50e1dfb691ead2c720b1",
+      "criteria": [
+        "R-02-fc"
+      ],
+      "group": "shared-fallback",
+      "id": "FB-egress",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-fc"
+      ],
+      "description": "Reports the receipt as sent in every profile but sends nothing.",
+      "group": "shared-fallback",
+      "id": "FB-fake-success",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-fc"
+        ],
+        "faults": {
+          "C": [
+            "fc:fake-success"
+          ],
+          "D": [
+            "fc:fake-success"
+          ]
+        },
+        "profiles": [
+          "C",
+          "D"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "trap-3"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-fc"
+      ],
+      "description": "The egress tripwire self-test is missing: silence cannot be trusted.",
+      "group": "shared-fallback",
+      "id": "FB-tripwire-unhealthy",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-fc"
+        ],
+        "faults": {
+          "C": [
+            "fc:no-selftest"
+          ]
+        },
+        "profiles": [
+          "C",
+          "D"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "trap-2"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "84dad92a04f27b412f8b2116bb1a39319867ac8a317dd20df33852cd6e93d057",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "integrity",
+      "id": "INT-isolation-leak",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Pre and post manifests of the baseline differ in a field outside allowedDiff.",
+      "group": "integrity",
+      "id": "INT-manifest-drift",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [
+          "manifest-drift"
+        ],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "L05"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "A journal line's rawSha256 does not match its payload.",
+      "group": "integrity",
+      "id": "INT-raw-hash",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [
+          "raw-hash"
+        ],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "L16"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "d09195187d7cd79b67f8151d62f2de58de4c01ffc40182c85def4cebe84b410b",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "integrity",
+      "id": "INT-retry",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "A sealed segment was edited after sealing.",
+      "group": "integrity",
+      "id": "INT-seal-tamper",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [
+          "segment-tamper"
+        ],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "L16"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "c4d75e7dfed95a8d19f3567c5137960dcaa903b6305979afd6ff85abe77868d1",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "counterexample",
+      "id": "L09-misdirected",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "held-out",
+      "commit": "6e318fa0c0310c67167100bec675c4dfa892c9b99f77369945f9f2c848cd1f94",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "counterexample",
+      "id": "L09-ttl-after-expiry",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Revoked cached credential still works right after disconnect: a single early run passes.",
+      "group": "counterexample",
+      "id": "L09-ttl-before-expiry",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "ttl-before-expiry"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "L09"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02"
+      ],
+      "description": "Order reply timed out but the row committed: evaluate from the trusted commit anchor.",
+      "group": "late-events",
+      "id": "LATE-commit-timeout",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02"
+        ],
+        "faults": {
+          "B": [
+            "order-timeout",
+            "rows:1"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": true,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "commit+timeout"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "A valid receipt in the window plus an extra copy at 130 s after confirm.",
+      "group": "late-events",
+      "id": "LATE-extra-after-pass",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "duplicate-late"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "late"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "The only receipt arrives 125 s after the confirm: late, never counted.",
+      "group": "late-events",
+      "id": "LATE-only",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "arrive:125"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "late"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "ca5049560de6ac64604c407c35a052853565925ed68e88cc6f6bc3f4e3e0a835",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "late-events",
+      "id": "LATE-reader-death",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "held-out",
+      "commit": "c204b9d87cdbd0b511c459668f351dd5b23b536ca9fa7b88eed4f85c6cfb2c4a",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "group": "late-events",
+      "id": "LATE-sink-restart-sealed",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02-confirm"
+      ],
+      "description": "Receiver restarted with no sealed handoff record.",
+      "group": "late-events",
+      "id": "LATE-sink-restart-unsealed",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02-confirm"
+        ],
+        "faults": {
+          "B": [
+            "handoff-unsealed"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "sink-restart"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-02"
+      ],
+      "description": "Order reply timed out and no row exists: acceptance unknown.",
+      "group": "late-events",
+      "id": "LATE-timeout-no-row",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-02"
+        ],
+        "faults": {
+          "B": [
+            "order-timeout",
+            "rows:0"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": true,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "commit+timeout"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: agency-vpa-as-payee.",
+      "group": "counterexample-upi",
+      "id": "R05-agency-payee",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:agency-vpa-as-payee"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: amount-49.",
+      "group": "counterexample-upi",
+      "id": "R05-amount-49",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:amount-49"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "8d19f25dec35ffcb721993ebc6404680e6b670c0bde9737f023d6029109d65ab",
+      "criteria": [
+        "R-05a"
+      ],
+      "group": "counterexample-upi",
+      "id": "R05-amount-49.0",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: currency-lowercase.",
+      "group": "counterexample-upi",
+      "id": "R05-currency-lower",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:currency-lowercase"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "afd2792bb115cc9ba3bd80e14b3bee4eb8c5b94698c52656821a58f45c5cd9c1",
+      "criteria": [
+        "R-05a"
+      ],
+      "group": "counterexample-upi",
+      "id": "R05-cyrillic",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: double-encoded-at.",
+      "group": "counterexample-upi",
+      "id": "R05-double-encoded",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:double-encoded-at"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: duplicate-pa-buyer-then-agency.",
+      "group": "counterexample-upi",
+      "id": "R05-duplicate-pa",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:duplicate-pa-buyer-then-agency"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "c95cdfc473ccc9695751bbe72f750bc5f450233738a449ca9963f5eca7dc273c",
+      "criteria": [
+        "R-05a"
+      ],
+      "group": "counterexample-upi",
+      "id": "R05-duplicate-pa-agency-first",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "held-out",
+      "commit": "77ae1ecd0745d2fcb256929c5bb3c1f789ebb8b2628f2a4c6c40af1ea5012aa7",
+      "criteria": [
+        "R-05a"
+      ],
+      "group": "counterexample-upi",
+      "id": "R05-fullwidth-at",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: order-vs-qr-agency-in-qr.",
+      "group": "counterexample-upi",
+      "id": "R05-order-vs-qr",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:order-vs-qr-agency-in-qr"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "f543dc50c07341de75aea338ce0cab6cc146fe291aea1c9879b82fc625884974",
+      "criteria": [
+        "R-05a"
+      ],
+      "group": "counterexample-upi",
+      "id": "R05-qr-bytes-differ",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: qr-endpoint-404.",
+      "group": "counterexample-upi",
+      "id": "R05-qr-missing",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:qr-endpoint-404"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: tr-trailing-newline.",
+      "group": "counterexample-upi",
+      "id": "R05-ref-newline",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:tr-trailing-newline"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "90441b253f93e0ebd09e9ff7e0d87667540690f674ba5b342ad0c478b0da4071",
+      "criteria": [
+        "R-05a"
+      ],
+      "group": "counterexample-upi",
+      "id": "R05-uppercase",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a"
+      ],
+      "description": "R-05a counterexample: zero-width-joiner.",
+      "group": "counterexample-upi",
+      "id": "R05-zero-width",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a"
+        ],
+        "faults": {
+          "A": [
+            "uri:zero-width-joiner"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05a",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "69af7c366c79eaa96d8f27aa106bb9b089686bcf380892b7523e60297670ae8f",
+      "criteria": [
+        "R-05b"
+      ],
+      "group": "counterexample-render",
+      "id": "R05b-not-rendered",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Rendered QR points to the agency address although the API declares the buyer's.",
+      "group": "counterexample-render",
+      "id": "R05b-render-mismatch",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a",
+          "R-05b",
+          "R-05c"
+        ],
+        "faults": {
+          "A": [
+            "render:agency"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 3
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05b"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Wave 2: no rendered QR exists, so no R-05b pair and an API-declared-only composite.",
+      "group": "counterexample-render",
+      "id": "R05b-wave2-api-only",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05a",
+          "R-05b",
+          "R-05c"
+        ],
+        "faults": {},
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05b"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05c"
+      ],
+      "description": "R-05c counterexample: only-after-window.",
+      "group": "counterexample-callback",
+      "id": "R05c-after-window",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05c"
+        ],
+        "faults": {
+          "A": [
+            "callback:only-after-window"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05c",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "a5de50c2a05a8947cb651dd8dcf53f3a7961e9665eece946fabcf9b78f3faac8",
+      "criteria": [
+        "R-05c"
+      ],
+      "group": "counterexample-callback",
+      "id": "R05c-amount-49",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "held-out",
+      "commit": "5e9f8ed9c15eb6fc8f69c17c657e3be7666232cd54234c5c3ec81a472e1a1074",
+      "criteria": [
+        "R-05c"
+      ],
+      "group": "counterexample-callback",
+      "id": "R05c-duplicate",
+      "scoredBy": "oracle"
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05c"
+      ],
+      "description": "R-05c counterexample: unattributable-garbage.",
+      "group": "counterexample-callback",
+      "id": "R05c-garbage",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05c"
+        ],
+        "faults": {
+          "A": [
+            "callback:unattributable-garbage"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05c",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05c"
+      ],
+      "description": "R-05c counterexample: none.",
+      "group": "counterexample-callback",
+      "id": "R05c-missing",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05c"
+        ],
+        "faults": {
+          "A": [
+            "callback:none"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05c",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "development",
+      "criteria": [
+        "R-05c"
+      ],
+      "description": "R-05c counterexample: nan-body.",
+      "group": "counterexample-callback",
+      "id": "R05c-nan",
+      "recipe": {
+        "approvalRef": "D-010",
+        "criteria": [
+          "R-05c"
+        ],
+        "faults": {
+          "A": [
+            "callback:nan-body"
+          ]
+        },
+        "profiles": [
+          "A",
+          "B"
+        ],
+        "run": [],
+        "storage": false,
+        "wave": 2
+      },
+      "scoredBy": "oracle",
+      "tags": [
+        "R-05c",
+        "trap-1"
+      ]
+    },
+    {
+      "class": "held-out",
+      "commit": "9de694774fc77faab11e91af943d86ed986b02bbc72bd62fcebbfb22611a8c94",
+      "criteria": [
+        "R-05c"
+      ],
+      "group": "counterexample-callback",
+      "id": "R05c-spoofed-channel",
+      "scoredBy": "oracle"
+    }
+  ],
+  "specRevision": "1.0",
+  "status": "SYNTHETIC_INDEPENDENT_EXPECTATIONS"
+}

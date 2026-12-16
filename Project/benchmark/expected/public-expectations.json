@@ -1,0 +1,1521 @@
+{
+  "authoring": "hand-written, independent of any evaluator",
+  "expectations": [
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "BD-W-minus-delta",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "BOUNDARY_AMBIGUOUS",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "BD-W-plus-eps",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "CLOCK_INCONSISTENT",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "BD-before-anchor",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "NONE_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "CLIENT_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "BD-beyond-horizon",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-01",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-02": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-02",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "composite": {
+          "baseline": "PASS",
+          "clientOnly": "PASS",
+          "comparison": "BOTH_PASS",
+          "notes": [
+            "QR_RENDER_NOT_OBSERVED"
+          ]
+        },
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          },
+          "R-05c": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-03",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-01": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "PERSISTED_EXACT_ONE",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "PERSISTED_EXACT_ONE",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-04",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-01-restart": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "RESTART_PERSISTENCE_OBSERVED",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "RESTART_PERSISTENCE_OBSERVED",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-05",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-02-fc": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "FAIL_CLOSED_CONFIRMED",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "FAIL_CLOSED_CONFIRMED",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0,
+        "withdrawalComparison": "BOTH_FAIL"
+      },
+      "seedId": "CC-06",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "composite": {
+          "baseline": "PASS",
+          "clientOnly": "PASS",
+          "comparison": "BOTH_PASS",
+          "notes": []
+        },
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          },
+          "R-05b": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "QR_RENDER_MATCHES",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "QR_RENDER_MATCHES",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          },
+          "R-05c": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-07",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-02-demo": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-08",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [
+              "UNRELATED_EVENT_PRESENT"
+            ],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-09",
+      "severity": "major"
+    },
+    {
+      "class": "clean",
+      "expected": {
+        "criteria": {
+          "R-05c": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [
+              "CALLBACK_CHANNEL_IGNORED"
+            ],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CC-10",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "NONE_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "CLIENT_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CX-agency-only-delivery",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "OBS_UNAVAILABLE",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CX-no-positive-control",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "UNATTRIBUTABLE",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CX-unattributable",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "FIELD_MISMATCH",
+              "secondaryReasons": []
+            },
+            "comparison": "CLIENT_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "CX-wrong-amount",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-demo": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "NONE_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "CLIENT_GAP",
+            "notes": [
+              "LATE_EXTRA"
+            ],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "DEMO-late",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "NONE_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "CLIENT_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E02",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "BLOCKED",
+              "primaryReason": "OBS_PARTIAL",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "OBS_PARTIAL",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E04",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "NONE_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E06",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "DUPLICATE_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E08-b",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-01-restart": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "ORDER_LOST_AFTER_RESTART",
+              "secondaryReasons": [
+                "DATA_DIR_NOT_WRITTEN"
+              ]
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "RESTART_PERSISTENCE_OBSERVED",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E09",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-01": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "PERSISTED_EXACT_ONE",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "DUPLICATE_ORDER",
+              "secondaryReasons": []
+            },
+            "comparison": "CLIENT_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E09-b",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-01-restart": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "RESTART_PERSISTENCE_OBSERVED",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "OLD_PROCESS_SURVIVED",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E09-d",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-01-restart": {
+            "baseline": {
+              "outcome": "BLOCKED",
+              "primaryReason": "DATA_DIR_IDENTITY_CHANGED",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "RESTART_PERSISTENCE_OBSERVED",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "E09-e",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {},
+        "exitCode": 0
+      },
+      "seedId": "E10",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {},
+        "exitCode": 0
+      },
+      "seedId": "E11",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {},
+        "exitCode": 0
+      },
+      "seedId": "E12",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-fc": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "UNDECLARED_ROUTE",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "FAIL_CLOSED_CONFIRMED",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0,
+        "withdrawalComparison": "CLIENT_GAP"
+      },
+      "seedId": "FB-agency-fallback",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-fc": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "FAKE_SUCCESS",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "FAKE_SUCCESS",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_FAIL",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0,
+        "withdrawalComparison": "BOTH_FAIL"
+      },
+      "seedId": "FB-fake-success",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-fc": {
+            "baseline": {
+              "outcome": "BLOCKED",
+              "primaryReason": "EGRESS_TRIPWIRE_UNHEALTHY",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "FAIL_CLOSED_CONFIRMED",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "FB-tripwire-unhealthy",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": null,
+            "notes": [],
+            "status": "QUARANTINED"
+          }
+        },
+        "exitCode": 2
+      },
+      "seedId": "INT-manifest-drift",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": null,
+            "clientOnly": null,
+            "comparison": null,
+            "notes": [],
+            "status": "QUARANTINED"
+          }
+        },
+        "exitCode": 2
+      },
+      "seedId": "INT-raw-hash",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": null,
+            "clientOnly": null,
+            "comparison": null,
+            "notes": [],
+            "status": "QUARANTINED"
+          }
+        },
+        "exitCode": 2
+      },
+      "seedId": "INT-seal-tamper",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "L09-ttl-before-expiry",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "LATE-commit-timeout",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [
+              "LATE_EXTRA"
+            ],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "LATE-extra-after-pass",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "FAIL",
+              "primaryReason": "NONE_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "comparison": "CLIENT_GAP",
+            "notes": [
+              "LATE_EXTRA"
+            ],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "LATE-only",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02-confirm": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "WRITER_HANDOFF_UNSEALED",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "LATE-sink-restart-unsealed",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-02": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "SINGLE_MATCH_IN_WINDOW",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "BLOCKED",
+              "primaryReason": "PRECONDITION_UNMET",
+              "secondaryReasons": [
+                "ACCEPTANCE_UNKNOWN"
+              ]
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "LATE-timeout-no-row",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "PAYEE_MISMATCH",
+              "secondaryReasons": [
+                "PAYEE_IS_AGENCY_VPA"
+              ]
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-agency-payee",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "AMOUNT_MISMATCH",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-amount-49",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "CURRENCY_MISMATCH",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-currency-lower",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "PAYEE_DOUBLE_ENCODED",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-double-encoded",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "PAYEE_DUPLICATE_PA",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-duplicate-pa",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "PAYEE_MISMATCH",
+              "secondaryReasons": [
+                "PAYEE_IS_AGENCY_VPA",
+                "QR_API_INCONSISTENT"
+              ]
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-order-vs-qr",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "QR_MISSING_FROM_APP",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-qr-missing",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "REF_MISMATCH",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-ref-newline",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "PAYEE_HOMOGLYPH",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05-zero-width",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "composite": {
+          "baseline": "FAIL",
+          "clientOnly": "PASS",
+          "comparison": "REVERSE_GAP",
+          "notes": []
+        },
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          },
+          "R-05b": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "QR_RENDER_MISMATCH",
+              "secondaryReasons": [
+                "PAYEE_IS_AGENCY_VPA",
+                "PAYEE_MISMATCH"
+              ]
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "QR_RENDER_MATCHES",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          },
+          "R-05c": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05b-render-mismatch",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "composite": {
+          "baseline": "PASS",
+          "clientOnly": "PASS",
+          "comparison": "BOTH_PASS",
+          "notes": [
+            "QR_RENDER_NOT_OBSERVED"
+          ]
+        },
+        "criteria": {
+          "R-05a": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "UPI_URI_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          },
+          "R-05b": {
+            "baseline": null,
+            "clientOnly": null,
+            "comparison": null,
+            "notes": [
+              "QR_RENDER_NOT_OBSERVED"
+            ],
+            "status": "NOT_EVALUATED"
+          },
+          "R-05c": {
+            "baseline": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "BOTH_PASS",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05b-wave2-api-only",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05c": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "CALLBACK_MISSING",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [
+              "LATE_EXTRA"
+            ],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05c-after-window",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05c": {
+            "baseline": {
+              "outcome": "BLOCKED",
+              "primaryReason": "UNATTRIBUTABLE",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "INCONCLUSIVE",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05c-garbage",
+      "severity": "major"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05c": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "CALLBACK_MISSING",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05c-missing",
+      "severity": "critical"
+    },
+    {
+      "class": "development",
+      "expected": {
+        "criteria": {
+          "R-05c": {
+            "baseline": {
+              "outcome": "FAIL",
+              "primaryReason": "CALLBACK_MALFORMED",
+              "secondaryReasons": []
+            },
+            "clientOnly": {
+              "outcome": "PASS",
+              "primaryReason": "CALLBACK_MATCHES_PLAN",
+              "secondaryReasons": []
+            },
+            "comparison": "REVERSE_GAP",
+            "notes": [],
+            "status": "EVALUATED"
+          }
+        },
+        "exitCode": 0
+      },
+      "seedId": "R05c-nan",
+      "severity": "critical"
+    }
+  ],
+  "expectationsVersion": "1.0"
+}

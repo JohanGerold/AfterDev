@@ -13,7 +13,7 @@ project: AfterDev
 | [[C1 - Write versioned criteria and truth table]] | [[Claude home]] | None | VERIFIED | [[20261216-009-C1-Claude]] |
 | [[D1 - Build independent local runner]] | [[Codex home]] | None | VERIFIED | [[20261216-011-D1-Codex]] |
 | [[A1 - Import and explain JSON]] | [[Antigravity home]] | None | VERIFIED | `Project/viewer/codex-design/{afterdev-api.js,live-report.js}` + `Project/tests/viewer/test_parity.mjs` |
-| [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | BLOCKED | [[20261216-010-C2-Claude]] (Claude 5h limit; auto-resumes 04:25 IST) |
+| [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | VERIFIED | [[20261216-010-C2-Claude]] |
 | [[D2 - Implement invalidation in shadow mode]] | [[Codex home]] | D1 | VERIFIED | [[20261216-012-D2-Codex]] |
 | [[A2 - Show history and disputes]] | [[Antigravity home]] | A1 | VERIFIED | `Project/viewer/codex-design/{check.html,live-report.js}` + `test_viewer_security.mjs` |
 | [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | OPEN | — |

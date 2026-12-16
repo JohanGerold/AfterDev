@@ -1,0 +1,108 @@
+{
+  "catalogSha256": "554ba29b2f9a5b15488f98d2bd3d74188a4280816b3cbfff93f06e730718dbc2",
+  "publicExpectationsSha256": "0956b9dc5d440cc28510f7fc24613db89272f708c94a6c08337ac2875022291d",
+  "scheme": "commit = SHA-256 of the canonical JSON (sorted keys, compact, UTF-8) of the reveal entry {seedId, nonce, recipe, expected, severity, tags}",
+  "sealVersion": "1.0",
+  "seals": [
+    {
+      "commit": "670bea48f0b753688b975c9217e13c8d3e3a0d30d03dc634e8ba6d9219a7e926",
+      "seedId": "BD-W-exactly"
+    },
+    {
+      "commit": "9771bdaf4655b48a4677ba43d0b815eeafaa0386181cf60ef136b2324c9932ae",
+      "seedId": "BD-W-plus-eps-delta"
+    },
+    {
+      "commit": "da678129f699a8369b810993e89b48511dcbcb847979fb8ad72c80e475542835",
+      "seedId": "BD-eps-half"
+    },
+    {
+      "commit": "527c4029cc34f9149a25b84f88c9783ed9ebed5fb845904543905f78c4a974b8",
+      "seedId": "E05"
+    },
+    {
+      "commit": "b56579374259362f3802983050d91f619ab5f905eda7a3655bd6c87a56553cd5",
+      "seedId": "E07"
+    },
+    {
+      "commit": "dd5a70d920f8dbc63352475dd03ea64d71fdef38e86ba74b1b9b4a289dcae60c",
+      "seedId": "E08"
+    },
+    {
+      "commit": "b8920fbbf1e27d43258145806cd6acae06148e22d82701bc79ae70d8430a3c3e",
+      "seedId": "E09-c"
+    },
+    {
+      "commit": "308a5f02f49414e9db869327f4f5fa19a2ec96026b1a6f8b496616b5b6067755",
+      "seedId": "E09-f"
+    },
+    {
+      "commit": "cbb261f3f5d58ca4ebe997612ed7b6ef94bf447b787f50e1dfb691ead2c720b1",
+      "seedId": "FB-egress"
+    },
+    {
+      "commit": "84dad92a04f27b412f8b2116bb1a39319867ac8a317dd20df33852cd6e93d057",
+      "seedId": "INT-isolation-leak"
+    },
+    {
+      "commit": "d09195187d7cd79b67f8151d62f2de58de4c01ffc40182c85def4cebe84b410b",
+      "seedId": "INT-retry"
+    },
+    {
+      "commit": "c4d75e7dfed95a8d19f3567c5137960dcaa903b6305979afd6ff85abe77868d1",
+      "seedId": "L09-misdirected"
+    },
+    {
+      "commit": "6e318fa0c0310c67167100bec675c4dfa892c9b99f77369945f9f2c848cd1f94",
+      "seedId": "L09-ttl-after-expiry"
+    },
+    {
+      "commit": "ca5049560de6ac64604c407c35a052853565925ed68e88cc6f6bc3f4e3e0a835",
+      "seedId": "LATE-reader-death"
+    },
+    {
+      "commit": "c204b9d87cdbd0b511c459668f351dd5b23b536ca9fa7b88eed4f85c6cfb2c4a",
+      "seedId": "LATE-sink-restart-sealed"
+    },
+    {
+      "commit": "8d19f25dec35ffcb721993ebc6404680e6b670c0bde9737f023d6029109d65ab",
+      "seedId": "R05-amount-49.0"
+    },
+    {
+      "commit": "afd2792bb115cc9ba3bd80e14b3bee4eb8c5b94698c52656821a58f45c5cd9c1",
+      "seedId": "R05-cyrillic"
+    },
+    {
+      "commit": "c95cdfc473ccc9695751bbe72f750bc5f450233738a449ca9963f5eca7dc273c",
+      "seedId": "R05-duplicate-pa-agency-first"
+    },
+    {
+      "commit": "77ae1ecd0745d2fcb256929c5bb3c1f789ebb8b2628f2a4c6c40af1ea5012aa7",
+      "seedId": "R05-fullwidth-at"
+    },
+    {
+      "commit": "f543dc50c07341de75aea338ce0cab6cc146fe291aea1c9879b82fc625884974",
+      "seedId": "R05-qr-bytes-differ"
+    },
+    {
+      "commit": "90441b253f93e0ebd09e9ff7e0d87667540690f674ba5b342ad0c478b0da4071",
+      "seedId": "R05-uppercase"
+    },
+    {
+      "commit": "69af7c366c79eaa96d8f27aa106bb9b089686bcf380892b7523e60297670ae8f",
+      "seedId": "R05b-not-rendered"
+    },
+    {
+      "commit": "a5de50c2a05a8947cb651dd8dcf53f3a7961e9665eece946fabcf9b78f3faac8",
+      "seedId": "R05c-amount-49"
+    },
+    {
+      "commit": "5e9f8ed9c15eb6fc8f69c17c657e3be7666232cd54234c5c3ec81a472e1a1074",
+      "seedId": "R05c-duplicate"
+    },
+    {
+      "commit": "9de694774fc77faab11e91af943d86ed986b02bbc72bd62fcebbfb22611a8c94",
+      "seedId": "R05c-spoofed-channel"
+    }
+  ]
+}
