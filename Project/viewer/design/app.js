@@ -219,8 +219,21 @@
           if (e === 'u') {
             const hex = src.slice(i + 1, i + 5);
             if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail('Invalid \\u escape');
-            out += String.fromCharCode(parseInt(hex, 16));
+            const cp = parseInt(hex, 16);
             i += 5;
+            if (cp >= 0xD800 && cp <= 0xDBFF) {
+              if (src[i] !== '\\' || src[i + 1] !== 'u') fail('Lone high UTF-16 surrogate');
+              const loHex = src.slice(i + 2, i + 6);
+              if (!/^[0-9a-fA-F]{4}$/.test(loHex)) fail('Invalid low surrogate \\u escape');
+              const lo = parseInt(loHex, 16);
+              if (lo < 0xDC00 || lo > 0xDFFF) fail('High surrogate not followed by low surrogate');
+              out += String.fromCharCode(cp, lo);
+              i += 6;
+            } else if (cp >= 0xDC00 && cp <= 0xDFFF) {
+              fail('Lone low UTF-16 surrogate');
+            } else {
+              out += String.fromCharCode(cp);
+            }
           } else {
             if (e === undefined || !Object.prototype.hasOwnProperty.call(ESC, e)) fail('Invalid escape sequence');
             out += ESC[e];
@@ -430,11 +443,25 @@
       if (expected !== v.comparison) E('COMPARISON_MISMATCH', '$.comparison', 'The file states ' + v.comparison + ', but recomputing from the two sides (' + b.outcome + ' / ' + c.outcome + ') gives ' + expected + '.');
     }
 
-    // advisory only (not part of the frozen v1.0 contract)
+    // registry windowSeconds enforcement (matches C1 truth-tables/criteria-truth-tables.json)
+    const WINDOW_BINDINGS = {
+      'R-01:v1': 1,
+      'R-01-restart:v1': 1,
+      'R-02:v1': 120,
+      'R-02:demo-v1': 5,
+      'R-02-demo:v1': 5,
+      'R-02-confirm:v1': 120,
+      'R-02-fc:v1': 120,
+      'R-05a:v1': 1,
+      'R-05b:v1': 1,
+      'R-05c:v1': 120
+    };
     if (v.mode === 'local_fixture') Wn('SUMMARY_ONLY', '$.mode', 'A local_fixture pair with no ledger attached is shown as SUMMARY ONLY. Its digests are unverified.');
-    if (typeof v.windowSeconds === 'number') {
-      if (v.revision === 'demo-v1' && v.windowSeconds !== 5) Wn('WINDOW_REVISION', '$.windowSeconds', 'Revision demo-v1 agrees a 5-second window; this file says ' + v.windowSeconds + '. v1.0 cannot check this.');
-      if (v.revision === 'v1' && v.windowSeconds !== 120) Wn('WINDOW_REVISION', '$.windowSeconds', 'Revision v1 agrees a 120-second window; this file says ' + v.windowSeconds + '. v1.0 cannot check this.');
+    if (typeof v.windowSeconds === 'number' && typeof v.criterion === 'string' && typeof v.revision === 'string') {
+      const expectedW = WINDOW_BINDINGS[v.criterion + ':' + v.revision];
+      if (expectedW !== undefined && v.windowSeconds !== expectedW) {
+        E('WINDOW_REVISION', '$.windowSeconds', 'Criterion ' + v.criterion + ' ' + v.revision + ' requires windowSeconds=' + expectedW + '; got ' + v.windowSeconds + '.');
+      }
     }
     return out;
   }
@@ -2008,6 +2035,7 @@
     else if (page === 'evidence') initEvidence();
     else if (page === 'history') initHistory();
   }
+  window.AfterDevValidator = { strictParse, validatePair, deriveComparison, analyze };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

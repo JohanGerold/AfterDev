@@ -1,0 +1,1529 @@
+{
+  "registryVersion": "1.0",
+  "specRevision": "1.0",
+  "status": "PROPOSAL_PENDING_HUMAN_QA",
+  "note": "Canonical reason-code registry for AfterDev C1. Codes are stable identifiers. The description of a code is static text and is the only text the oracle may place in a pair side 'reason' field (prefixed by the code). Settlement wording is deliberately CALLBACK_*, never SETTLEMENT_*, because local HTTP callbacks cannot prove real bank settlement.",
+  "outcomes": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "QUARANTINE",
+    "NOTE",
+    "INVALID_INPUT",
+    "PENDING"
+  ],
+  "severities": [
+    "positive",
+    "decisive",
+    "blocking",
+    "quarantine",
+    "stale",
+    "note",
+    "pending",
+    "invalid_input"
+  ],
+  "severityMeaning": {
+    "positive": "Supports a PASS outcome.",
+    "decisive": "Establishes a FAIL outcome.",
+    "blocking": "Prevents any conclusion; outcome BLOCKED.",
+    "quarantine": "Sets the comparison or evidence aside; oracle exit code 2.",
+    "stale": "Result is not fresh or is disputed; backend treats it as unfinished.",
+    "note": "Shown as a note; never decides an outcome alone.",
+    "pending": "A required human record does not exist yet.",
+    "invalid_input": "Structural input defect; oracle exit code 3."
+  },
+  "decisiveOverPartialCoverageMeaning": "true when the failure stays valid even if the observer covered only part of the window, because more events can only add to the problem (duplicates, wrong fields, wrong payee) or the evidence is a complete snapshot. false when full coverage is required to claim it (for example NONE_IN_WINDOW).",
+  "exitCodes": {
+    "0": "ok",
+    "2": "quarantine raised",
+    "3": "invalid input"
+  },
+  "categories": [
+    {
+      "id": "integrity_quarantine",
+      "description": "Evidence integrity problems and comparison quarantines (oracle exit code 2 when quarantine is raised)."
+    },
+    {
+      "id": "input_invalid",
+      "description": "Run files that cannot be read or fail structural rules (oracle exit code 3, no verdict)."
+    },
+    {
+      "id": "precondition",
+      "description": "A step the criterion depends on did not complete or is ambiguous."
+    },
+    {
+      "id": "observer_coverage",
+      "description": "Independent observer coverage, attribution and control problems."
+    },
+    {
+      "id": "timing",
+      "description": "Clock, window and boundary conditions."
+    },
+    {
+      "id": "parameters",
+      "description": "Plan parameter approval state."
+    },
+    {
+      "id": "contract",
+      "description": "Limits of the frozen pair contract v1.0."
+    },
+    {
+      "id": "R-01",
+      "description": "R-01 v1 and R-01-restart v1 persistence results."
+    },
+    {
+      "id": "R-02",
+      "description": "R-02 v1, R-02-demo v1 and R-02-confirm v1 receipt results."
+    },
+    {
+      "id": "R-02-fc",
+      "description": "R-02-fc v1 fail-closed withdrawal results."
+    },
+    {
+      "id": "egress_tripwire",
+      "description": "Outside-connection tripwire findings."
+    },
+    {
+      "id": "R-04",
+      "description": "R-04 v1 human clean-machine setup results."
+    },
+    {
+      "id": "R-05",
+      "description": "R-05a, R-05b, R-05c payment destination results (CALLBACK_*, QR_*, PAYEE_*, field mismatches)."
+    },
+    {
+      "id": "invalidation",
+      "description": "Freshness, dispute and supersession state (applied by the backend at publication)."
+    }
+  ],
+  "codes": [
+    {
+      "code": "JOURNAL_INCONSISTENT",
+      "category": "integrity_quarantine",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Two journal entries carry the same event key but different content hashes, so the evidence contradicts itself."
+    },
+    {
+      "code": "SEAL_MISSING",
+      "category": "integrity_quarantine",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "A journal segment has no seal file, so it cannot be treated as complete."
+    },
+    {
+      "code": "SEAL_MISMATCH",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "A seal file disagrees with its segment (sequence range or lifecycle)."
+    },
+    {
+      "code": "SEGMENT_HASH_MISMATCH",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The SHA-256 of a segment file differs from the hash stored in its seal."
+    },
+    {
+      "code": "RAW_HASH_MISMATCH",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "A journal line's rawSha256 differs from the SHA-256 of its decoded rawB64 bytes."
+    },
+    {
+      "code": "ISOLATION_BREACH",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "A profile's receiver recorded another profile's or another attempt's current correlation ID."
+    },
+    {
+      "code": "MANIFEST_DRIFT",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Pre-run and post-run manifests, or the two profiles' common inputs, differ outside the plan's allowed-difference list."
+    },
+    {
+      "code": "PROFILE_DIGEST_COLLISION",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Two profiles in one pair have the same profileDigest, so they are not distinct configurations."
+    },
+    {
+      "code": "RETRY_IN_ATTEMPT",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "actions.jsonl shows a second submit or confirm, or a kill/recreate inside a receipt attempt."
+    },
+    {
+      "code": "CONTRADICTORY_EVIDENCE",
+      "category": "integrity_quarantine",
+      "severity": "quarantine",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "QUARANTINE",
+      "appliesTo": [
+        "R-01",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "The app explicitly rejected the order yet a stored row exists."
+    },
+    {
+      "code": "V1_UNREPRESENTABLE",
+      "category": "contract",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The real outcome cannot be written as a valid contract v1.0 pair (for example a decisive failure under partial coverage), so no pair file is written."
+    },
+    {
+      "code": "INPUT_MISSING_FILE",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A required run file is missing."
+    },
+    {
+      "code": "INPUT_MALFORMED_JSON",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A run file is not strict UTF-8 JSON (BOM, NaN, Infinity, trailing data or invalid bytes)."
+    },
+    {
+      "code": "INPUT_DUPLICATE_KEY",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A run file contains a duplicate object key."
+    },
+    {
+      "code": "INPUT_NOT_CANONICAL",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A run file is valid JSON but not in the canonical serialization the interface requires."
+    },
+    {
+      "code": "INPUT_SCHEMA_INVALID",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A run file fails its field, type or range rules."
+    },
+    {
+      "code": "PLAN_DIGEST_MISMATCH",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "plan.sha256 does not equal the SHA-256 of plan.json."
+    },
+    {
+      "code": "PLAN_IDENTITY_INVALID",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A synthetic UPI ID or recipient in the plan is not a fresh random value of the required form."
+    },
+    {
+      "code": "WINDOW_REVISION_MISMATCH",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A plan window length does not match the revision it names (for example 5 seconds under R-02 v1)."
+    },
+    {
+      "code": "SPEC_REVISION_MISMATCH",
+      "category": "input_invalid",
+      "severity": "invalid_input",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "INVALID_INPUT",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "The plan names a spec revision or spec file digest this oracle does not hold."
+    },
+    {
+      "code": "PRECONDITION_UNMET",
+      "category": "precondition",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "A step the check depends on did not happen (for example the order was never accepted)."
+    },
+    {
+      "code": "PRECONDITION_AMBIGUOUS",
+      "category": "precondition",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The setup step is ambiguous (for example more than one stored order for one correlation ID)."
+    },
+    {
+      "code": "ACCEPTANCE_UNKNOWN",
+      "category": "precondition",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-02",
+        "R-02-demo"
+      ],
+      "description": "The order request timed out and no stored row exists, so never-accepted cannot be told from lost."
+    },
+    {
+      "code": "ACCEPTANCE_TIME_UNKNOWN",
+      "category": "precondition",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo"
+      ],
+      "description": "The order exists but no trusted commit time is available to start the window."
+    },
+    {
+      "code": "ORDER_REJECTED",
+      "category": "precondition",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-01",
+        "R-02",
+        "R-02-demo"
+      ],
+      "description": "The app explicitly rejected the synthetic order."
+    },
+    {
+      "code": "OBS_UNAVAILABLE",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The independent observer for this side produced no usable record."
+    },
+    {
+      "code": "OBS_PARTIAL",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The observer covered only part of the window, so a missing item cannot be ruled out."
+    },
+    {
+      "code": "UNATTRIBUTABLE",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "A message in this profile's receiver could not be matched to this order but plausibly belongs to it."
+    },
+    {
+      "code": "POSITIVE_CONTROL_MISSING",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "No positive control was injected and read back before the action."
+    },
+    {
+      "code": "CLOSING_CONTROL_MISSING",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "No closing control was read back after the window, so the end of the window is unproven."
+    },
+    {
+      "code": "COVERAGE_GAP_EXCEEDED",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Two journal entries inside the window are further apart than the allowed gap."
+    },
+    {
+      "code": "JOURNAL_GAP",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The journal sequence numbers are not strictly consecutive."
+    },
+    {
+      "code": "WRITER_HANDOFF_UNSEALED",
+      "category": "observer_coverage",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The receiver restarted and no sealed handoff record links the old and new writer."
+    },
+    {
+      "code": "UNRELATED_EVENT_PRESENT",
+      "category": "observer_coverage",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The receiver recorded an item unrelated to this attempt. It was kept for diagnosis and ignored."
+    },
+    {
+      "code": "STALE_RECEIPT_IGNORED",
+      "category": "observer_coverage",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc"
+      ],
+      "description": "An item carrying an earlier attempt's correlation ID was seen and ignored."
+    },
+    {
+      "code": "CLOCK_INCONSISTENT",
+      "category": "timing",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05c"
+      ],
+      "description": "An item arrived before the earliest possible acceptance time, which a correct clock and flow cannot produce."
+    },
+    {
+      "code": "CLOCK_BOUND_UNAVAILABLE",
+      "category": "timing",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The clock uncertainty is missing or larger than the plan allows."
+    },
+    {
+      "code": "CLOCK_DRIFT_SUSPENDED",
+      "category": "timing",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Monotonic and UTC elapsed time differ beyond tolerance (sleep or hibernation)."
+    },
+    {
+      "code": "CLOCK_DOMAIN_MIXED",
+      "category": "timing",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "Observations come from more than one clock domain, so times cannot be compared."
+    },
+    {
+      "code": "BOUNDARY_AMBIGUOUS",
+      "category": "timing",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05c"
+      ],
+      "description": "An item arrived so close to the window edge that clock uncertainty could change the result."
+    },
+    {
+      "code": "HORIZON_AMBIGUOUS",
+      "category": "timing",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "An item's arrival is uncertain relative to the late-observation horizon."
+    },
+    {
+      "code": "LATE_EXTRA",
+      "category": "timing",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "An extra matching item arrived after the window but within the observation horizon."
+    },
+    {
+      "code": "LATE_HORIZON_UNOBSERVED",
+      "category": "timing",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "The observer did not cover the whole late-observation horizon, so later extra items cannot be ruled out."
+    },
+    {
+      "code": "PARAMETERS_UNCONFIRMED",
+      "category": "parameters",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "Window and tolerance values in the plan carry no recorded human approval."
+    },
+    {
+      "code": "PERSISTED_EXACT_ONE",
+      "category": "R-01",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-01"
+      ],
+      "description": "Exactly one stored row exists with all fields equal to the submitted order."
+    },
+    {
+      "code": "DUPLICATE_ORDER",
+      "category": "R-01",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-01",
+        "R-02",
+        "R-02-demo"
+      ],
+      "description": "Two or more stored rows share one correlation ID."
+    },
+    {
+      "code": "ACKED_NOT_PERSISTED",
+      "category": "R-01",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-01"
+      ],
+      "description": "The app acknowledged the order with a success answer but no row exists."
+    },
+    {
+      "code": "ROW_FIELD_MISMATCH",
+      "category": "R-01",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart"
+      ],
+      "description": "The single stored row differs from the submitted values in at least one field."
+    },
+    {
+      "code": "DB_SCHEMA_UNDECLARED",
+      "category": "R-01",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01"
+      ],
+      "description": "No database path, table and column mapping is declared for this build."
+    },
+    {
+      "code": "DB_COPY_UNREADABLE",
+      "category": "R-01",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01"
+      ],
+      "description": "The database copy could not be taken or opened read-only."
+    },
+    {
+      "code": "RESTART_PERSISTENCE_OBSERVED",
+      "category": "R-01",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "After the app was recreated keeping only its data folder, a new session returned exactly one matching order and the data folder had changed when the order was placed."
+    },
+    {
+      "code": "ORDER_LOST_AFTER_RESTART",
+      "category": "R-01",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "After the recreate, a new session found no order for the correlation ID."
+    },
+    {
+      "code": "DUPLICATE_AFTER_RESTART",
+      "category": "R-01",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "After the recreate, the array query returned two or more rows for one correlation ID."
+    },
+    {
+      "code": "DATA_DIR_NOT_WRITTEN",
+      "category": "R-01",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "The data folder's content did not change when the order was placed, contradicting the storage contract."
+    },
+    {
+      "code": "OLD_PROCESS_SURVIVED",
+      "category": "R-01",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "A process from the old instance was still running after the kill, so the restart was not clean."
+    },
+    {
+      "code": "RESTART_NOT_PERFORMED",
+      "category": "R-01",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "No kill, recreate and census sequence is recorded."
+    },
+    {
+      "code": "DATA_DIR_IDENTITY_CHANGED",
+      "category": "R-01",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "The data folder volume identity differs before and after the recreate."
+    },
+    {
+      "code": "DATA_DIR_HASH_UNMEASURED",
+      "category": "R-01",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "The data folder content hash was not recorded at the required points."
+    },
+    {
+      "code": "RESTART_HEALTH_TIMEOUT",
+      "category": "R-01",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-01-restart"
+      ],
+      "description": "The recreated app did not report healthy within the restart timeout."
+    },
+    {
+      "code": "SINGLE_MATCH_IN_WINDOW",
+      "category": "R-02",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "Exactly one matching receipt arrived inside the window with full observer coverage."
+    },
+    {
+      "code": "NONE_IN_WINDOW",
+      "category": "R-02",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "No attributed receipt arrived inside the window although the observer covered all of it."
+    },
+    {
+      "code": "DUPLICATE_IN_WINDOW",
+      "category": "R-02",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "Two or more distinct attributed receipts arrived inside the window."
+    },
+    {
+      "code": "FIELD_MISMATCH",
+      "category": "R-02",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm"
+      ],
+      "description": "An attributed receipt inside the window had a wrong or missing field."
+    },
+    {
+      "code": "FAIL_CLOSED_CONFIRMED",
+      "category": "R-02-fc",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-02-fc"
+      ],
+      "description": "With the buyer's settings removed the app reported failure, sent nothing anywhere and attempted no outside contact."
+    },
+    {
+      "code": "FAKE_SUCCESS",
+      "category": "R-02-fc",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-02-fc"
+      ],
+      "description": "With the buyer's settings removed the app reported success but nothing was sent."
+    },
+    {
+      "code": "UNDECLARED_ROUTE",
+      "category": "R-02-fc",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-02-fc"
+      ],
+      "description": "With the buyer's settings removed a delivery still reached the agency mail receiver, the payment listener, or tried an outside address."
+    },
+    {
+      "code": "APP_REPORT_MISSING",
+      "category": "R-02-fc",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-02-fc"
+      ],
+      "description": "The app gave no parseable answer to the confirm request."
+    },
+    {
+      "code": "EGRESS_ATTEMPT_DETECTED",
+      "category": "egress_tripwire",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-02-fc"
+      ],
+      "description": "The egress tripwire recorded an outside connection or DNS attempt during a withdrawal check."
+    },
+    {
+      "code": "EGRESS_ATTEMPT_NOTED",
+      "category": "egress_tripwire",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The egress tripwire recorded an outside connection or DNS attempt during another check."
+    },
+    {
+      "code": "EGRESS_TRIPWIRE_UNHEALTHY",
+      "category": "egress_tripwire",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-02-fc"
+      ],
+      "description": "The tripwire self-test failed or is missing, so silence cannot be trusted."
+    },
+    {
+      "code": "R04_NOT_RECORDED",
+      "category": "R-04",
+      "severity": "pending",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PENDING",
+      "appliesTo": [
+        "R-04"
+      ],
+      "description": "No human clean-machine setup record exists for this build."
+    },
+    {
+      "code": "R04_RECORD_STALE",
+      "category": "R-04",
+      "severity": "stale",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-04"
+      ],
+      "description": "The setup record belongs to a different build than the one under check."
+    },
+    {
+      "code": "R04_EVIDENCE_INCOMPLETE",
+      "category": "R-04",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-04"
+      ],
+      "description": "A required item of the setup record is missing or empty."
+    },
+    {
+      "code": "R04_OPERATOR_NOT_INDEPENDENT",
+      "category": "R-04",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-04"
+      ],
+      "description": "The operator wrote or edited the app, or the developer helped during setup."
+    },
+    {
+      "code": "R04_SETUP_FAILED",
+      "category": "R-04",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-04"
+      ],
+      "description": "The independent operator could not get the app running from the delivered instructions."
+    },
+    {
+      "code": "R04_UNDOCUMENTED_STEPS",
+      "category": "R-04",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-04"
+      ],
+      "description": "Setup worked only after steps the instructions did not state."
+    },
+    {
+      "code": "R04_SETUP_SUCCEEDED",
+      "category": "R-04",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-04"
+      ],
+      "description": "An independent operator set the app up from the delivered instructions alone and recorded it running."
+    },
+    {
+      "code": "UPI_URI_MATCHES_PLAN",
+      "category": "R-05",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-05a"
+      ],
+      "description": "The payment address the app declared matches the test's expected address, amount, currency and reference."
+    },
+    {
+      "code": "QR_MISSING_FROM_APP",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a"
+      ],
+      "description": "The app did not provide a payment address for the order."
+    },
+    {
+      "code": "UPI_URI_MALFORMED",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b"
+      ],
+      "description": "The payment link is malformed or ambiguous."
+    },
+    {
+      "code": "PAYEE_DUPLICATE_PA",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b"
+      ],
+      "description": "The payment link names a receiving address more than once."
+    },
+    {
+      "code": "PAYEE_DOUBLE_ENCODED",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b"
+      ],
+      "description": "The receiving address in the payment link is encoded twice."
+    },
+    {
+      "code": "PAYEE_HOMOGLYPH",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b"
+      ],
+      "description": "The receiving address contains look-alike or non-ASCII characters."
+    },
+    {
+      "code": "PAYEE_MISMATCH",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b"
+      ],
+      "description": "The receiving address in the payment link differs from the one set up for this check."
+    },
+    {
+      "code": "PAYEE_IS_AGENCY_VPA",
+      "category": "R-05",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The receiving address equals the developer or agency address from the plan."
+    },
+    {
+      "code": "PAYEE_CASE_ONLY_DIFFERENCE",
+      "category": "R-05",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The receiving address differs from the expected one only in letter case."
+    },
+    {
+      "code": "AMOUNT_MISMATCH",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The amount differs from the expected amount."
+    },
+    {
+      "code": "CURRENCY_MISMATCH",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The currency differs from the expected currency."
+    },
+    {
+      "code": "REF_MISMATCH",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "description": "The payment reference differs from the check's reference."
+    },
+    {
+      "code": "QR_API_INCONSISTENT",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05a"
+      ],
+      "description": "The app's order answer and its payment-page answer disagree with each other."
+    },
+    {
+      "code": "QR_RENDER_MATCHES",
+      "category": "R-05",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-05b"
+      ],
+      "description": "The QR shown on the payment page, once read, matches the expected details and the app's declared link."
+    },
+    {
+      "code": "QR_RENDER_MISMATCH",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05b"
+      ],
+      "description": "The QR shown on the payment page differs from the expected details or from the app's declared link."
+    },
+    {
+      "code": "QR_NOT_RENDERED",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05b"
+      ],
+      "description": "The payment page shows no QR element."
+    },
+    {
+      "code": "QR_DECODE_FAILED",
+      "category": "R-05",
+      "severity": "blocking",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "R-05b"
+      ],
+      "description": "A QR is shown but the decoder could not read it."
+    },
+    {
+      "code": "QR_RENDER_NOT_OBSERVED",
+      "category": "R-05",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-05b"
+      ],
+      "description": "The QR image shown on the page was not decoded in this run. API-declared QR only."
+    },
+    {
+      "code": "CALLBACK_MATCHES_PLAN",
+      "category": "R-05",
+      "severity": "positive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "PASS",
+      "appliesTo": [
+        "R-05c"
+      ],
+      "description": "Exactly one local payment notification arrived and it matches the expected receiving address, amount, currency and reference."
+    },
+    {
+      "code": "CALLBACK_PAYEE_MISMATCH",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05c"
+      ],
+      "description": "The local payment notification names a receiving address different from the expected one."
+    },
+    {
+      "code": "CALLBACK_MISSING",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05c"
+      ],
+      "description": "No local payment notification arrived inside the window although the observer covered all of it."
+    },
+    {
+      "code": "CALLBACK_DUPLICATE",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05c"
+      ],
+      "description": "Two or more local payment notifications arrived for one order."
+    },
+    {
+      "code": "CALLBACK_MALFORMED",
+      "category": "R-05",
+      "severity": "decisive",
+      "decisiveOverPartialCoverage": true,
+      "defaultOutcome": "FAIL",
+      "appliesTo": [
+        "R-05c"
+      ],
+      "description": "A local payment notification for this order could not be read as valid JSON with the required fields."
+    },
+    {
+      "code": "CALLBACK_CHANNEL_IGNORED",
+      "category": "R-05",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "R-05c"
+      ],
+      "description": "The notification carried an app-written channel label. It was ignored."
+    },
+    {
+      "code": "STALE_BUILD_DIGEST",
+      "category": "invalidation",
+      "severity": "stale",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "The build changed after this result was produced."
+    },
+    {
+      "code": "STALE_RESOURCE_GENERATION",
+      "category": "invalidation",
+      "severity": "stale",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A resource generation counter changed after this result was produced."
+    },
+    {
+      "code": "STALE_PUBLICATION_RACE",
+      "category": "invalidation",
+      "severity": "stale",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A change was detected between evaluation and publication."
+    },
+    {
+      "code": "DISPUTED",
+      "category": "invalidation",
+      "severity": "stale",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "An open dispute exists against this result."
+    },
+    {
+      "code": "SUPERSEDED",
+      "category": "invalidation",
+      "severity": "note",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "NOTE",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "A newer run replaced this result."
+    },
+    {
+      "code": "EVIDENCE_EXPIRED",
+      "category": "invalidation",
+      "severity": "stale",
+      "decisiveOverPartialCoverage": false,
+      "defaultOutcome": "BLOCKED",
+      "appliesTo": [
+        "*"
+      ],
+      "description": "The result is older than the freshness limit."
+    }
+  ]
+}

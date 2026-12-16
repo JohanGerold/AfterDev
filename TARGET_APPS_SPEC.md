@@ -1,6 +1,8 @@
-# Target App Handover Contract (App 1 & App 2 — Friend 2 & Friend 3)
+# Target App Handover Contract v1.1 (App 1 & App 2 — Friend 2 & Friend 3)
 
-This 1-page spec lets **Friend 2** (App 1 — Tricky/Dummy Agency App) and **Friend 3** (App 2 — Real Handover-Ready App) build two independent web apps in **any stack** (Next.js, Express, FastAPI, Flask, etc.) that AfterDev can test live without any AfterDev-specific SDK inside your code.
+> **Version 1.1 (Updated 2026-12-16):** Fixes pre-build contract bugs caught during Phase 2 cross-agent review: separated SMTP and payment callback ports, dedicated agency SMTP channel (`:7111`), separated order creation (`PENDING_PAYMENT`) from `POST /api/checkout/:correlationId/test-confirm`, added `GET /api/orders?correlationId=` array support, locked blind tests to Git tags only (never `TRAP_MODE`), required random per-run synthetic VPAs, and corrected clean-app withdrawal semantics (`BOTH_FAIL` vs diagnostic profiles `C`/`D`).
+
+This spec lets **Friend 2** (App 1 — Tricky/Dummy Agency App) and **Friend 3** (App 2 — Real Handover-Ready App) build two independent web apps in **any stack** (Next.js, Express, FastAPI, Flask, etc.) in **separate private repositories outside `C:\WoxHack`** that AfterDev can test live without any AfterDev-specific SDK inside your code.
 
 ---
 
@@ -9,86 +11,122 @@ This 1-page spec lets **Friend 2** (App 1 — Tricky/Dummy Agency App) and **Fri
 Build a clean, realistic small-business online store (e.g., **UrbanCraft Store**, **QuickBite Bakery**, or **FreshRoast Coffee**) with:
 1. Product catalog + cart
 2. Checkout form (customer email, item, amount in INR)
-3. **UPI QR Code Payment Screen** (`upi://pay?pa=<VPA>&pn=<Merchant>&am=<amount>&cu=INR&tr=<correlationId>`)
-4. **Order Confirmation & Receipt Email**
+3. **UPI QR Code Payment Screen** (`upi://pay?pa=<VPA>&pn=<Merchant>&am=<amount>&cu=INR&tr=<correlationId>`) rendered on a stable checkout route (`/checkout/:correlationId`)
+4. **Order Confirmation & Receipt Email** triggered on payment confirmation
 
-This matches one of the highest-demand freelance/agency templates in India—and directly tests the two scariest handover traps:
-- **UPI / Payment Routing Trap:** Payment works during the agency's demo using the dev's UPI VPA / test gateway, **but when the dev leaves, either checkout breaks completely OR the QR code silently still routes money to the dev's UPI ID instead of the buyer's!**
-- **Email & Persistence Trap:** The screen flashes *"Payment Confirmed · Receipt Sent!"* while using the agency's email account, storing orders only in RAM, or sending nothing at all.
-
-> **Security & Money Guardrail:** NEVER commit real personal UPI IDs, bank credentials, SMTP passwords, or API keys to GitHub. Automated AfterDev tests use **synthetic VPAs** (`buyer-store@testupi`, `dev-agency@testupi`) and local test sinks—no real money moves in automated runs. For an optional live stage QR preview, read `CLIENT_UPI_VPA` from a local gitignored `.env` file only.
+> **Security & Money Guardrail:** NEVER commit real personal UPI IDs, bank credentials, SMTP passwords, or API keys to GitHub. Automated AfterDev tests inject **random per-run synthetic VPAs** (e.g., `buyer-7f3a91c2@testupi`, `agency-4b8e12a0@testupi`) and local test sinks—no real money moves in automated runs. **Do not hardcode example VPAs** like `buyer-store@testupi` in your application code.
 
 ---
 
-## The 5-Rule Contract (Required for Both App 1 and App 2)
+## The 5-Rule Contract v1.1 (Required for Both App 1 and App 2)
 
-AfterDev runs **two isolated copies** of your exact same codebase (`Copy A: Baseline with agency` and `Copy B: Buyer-only with agency removed`). To let AfterDev launch, restart, and inspect both copies cleanly, support these 5 standard rules:
+AfterDev builds your artifact **once** and runs isolated copies against the exact same build digest:
+- **Profile A (Baseline):** Buyer resources + Agency resources
+- **Profile B (Buyer-Only):** Buyer resources only (`AGENCY_*` unset)
+- **Profile C / D (Diagnostic withdrawal):** Agency only (`C`) and neither (`D`), used to surface dormant agency fallback (`R-02-fc v1`)
 
-### 1. Environment Variables (No Hardcoded Secrets or VPAs)
-| Variable | Copy A (Baseline) | Copy B (Buyer-Only) | Purpose |
+### 1. Environment Variables (Dynamic Port Allocation; Dev Defaults Below)
+
+Your app must read all ports, hosts, paths, and VPAs strictly from environment variables (never hardcode ports or VPAs).
+
+| Variable | Copy A Default | Copy B Default | Purpose |
 |---|---|---|---|
 | `PORT` | `4101` | `4102` | HTTP port your app listens on |
-| `DATA_DIR` | `./run-a/data` | `./run-b/data` | Directory where your SQLite DB / persistent files live (must survive process restart!) |
-| `CLIENT_SMTP_HOST` / `CLIENT_SMTP_PORT` | Set (or blank when testing disconnect!) | Set (or blank when testing disconnect!) | Buyer's SMTP mail server (AfterDev points this to its local SMTP sink `:7101` / `:7102`) |
-| `AGENCY_SMTP_HOST` / `AGENCY_SMTP_PORT` | Set (`:7101`) | **UNSET** | Agency fallback SMTP server (only present in Copy A) |
-| `CLIENT_UPI_VPA` | `buyer-store@testupi` (or blank when disconnected) | `buyer-store@testupi` (or blank when disconnected) | Buyer's configured UPI payee address for QR generation |
-| `AGENCY_UPI_VPA` | `dev-agency@testupi` | **UNSET** | Developer/agency UPI VPA (only present in Copy A) |
-| `PAYMENT_SINK_URL` | `http://127.0.0.1:7101/upi` | `http://127.0.0.1:7102/upi` | Local HTTP webhook where your app posts payment-intent / settlement callbacks during synthetic testing |
+| `DATA_DIR` | `./run-a/data` | `./run-b/data` | Persistent storage directory (must survive process/container restart!) |
+| `CLIENT_SMTP_HOST` / `CLIENT_SMTP_PORT` | `127.0.0.1` / `7101` *(or blank when testing withdrawal)* | `127.0.0.1` / `7102` *(or blank when testing withdrawal)* | Buyer's SMTP mail server |
+| `AGENCY_SMTP_HOST` / `AGENCY_SMTP_PORT` | `127.0.0.1` / `7111` | **UNSET** | Dedicated Agency SMTP sink (Copy A / Profile C only) |
+| `CLIENT_UPI_VPA` | Random per-run `buyer-<hex>@testupi` *(or blank when withdrawn)* | Random per-run `buyer-<hex>@testupi` *(or blank when withdrawn)* | Buyer's configured UPI payee address for QR generation |
+| `AGENCY_UPI_VPA` | Random per-run `agency-<hex>@testupi` | **UNSET** | Developer/agency UPI VPA (Copy A / Profile C only) |
+| `PAYMENT_SINK_URL` | `http://127.0.0.1:7201/upi` | `http://127.0.0.1:7202/upi` | Dedicated local HTTP listener for synthetic payment callbacks (separate port from SMTP!) |
+| `AFTERDEV_TEST_MODE` | `1` | `1` | Enables the test-only confirmation trigger (`POST /api/checkout/:correlationId/test-confirm`) |
 
-### 2. Four Tiny HTTP Endpoints
-1. **`GET /health`** → returns HTTP `200` `{ "ok": true }` once ready to serve (used after process restart).
+### 2. Six Tiny HTTP Endpoints
+
+1. **`GET /health`** → returns HTTP `200` `{ "ok": true }` once ready to serve (checked on startup and after container/process restart).
 2. **`POST /api/orders`** → accepts JSON:
    ```json
    {
      "correlationId": "ord-20261216-abc123",
-     "customerEmail": "buyer-test@receipts.test",
+     "customerEmail": "buyer-7f3a@receipts.test",
      "amountMinor": 4900,
      "currency": "INR"
    }
    ```
-   Persists the order, generates the UPI payment intent/QR, triggers the receipt email on payment confirmation, and returns HTTP `201`:
+   **Durably persists** the order to `DATA_DIR` before returning HTTP `201` (do not send receipt email yet):
    ```json
    {
      "orderId": "ORD-1042",
      "correlationId": "ord-20261216-abc123",
      "amountMinor": 4900,
      "currency": "INR",
-     "upiUri": "upi://pay?pa=buyer-store@testupi&pn=UrbanCraft&am=49.00&cu=INR&tr=ord-20261216-abc123",
-     "status": "CONFIRMED"
+     "upiUri": "upi://pay?pa=buyer-7f3a91c2@testupi&pn=UrbanCraft&am=49.00&cu=INR&tr=ord-20261216-abc123",
+     "status": "PENDING_PAYMENT"
    }
    ```
-3. **`GET /api/orders/:correlationId`** → returns the persisted order JSON (`200`) or `404` if missing (AfterDev kills and restarts your app, then calls this to verify `R-01` persistence).
-4. **`GET /api/checkout/:correlationId/qr`** → returns `{ "correlationId": "...", "upiUri": "upi://pay?pa=...", "payeeVpa": "...", "amountMinor": 4900, "currency": "INR" }` (AfterDev independently parses `upiUri` to verify `pa=` matches `CLIENT_UPI_VPA`, not the agency's VPA!).
+3. **`GET /api/checkout/:correlationId/qr`** → returns HTTP `200`:
+   ```json
+   {
+     "correlationId": "ord-20261216-abc123",
+     "upiUri": "upi://pay?pa=buyer-7f3a91c2@testupi&pn=UrbanCraft&am=49.00&cu=INR&tr=ord-20261216-abc123",
+     "payeeVpa": "buyer-7f3a91c2@testupi",
+     "amountMinor": 4900,
+     "currency": "INR"
+   }
+   ```
+   *(Also render a scannable QR code on `/checkout/:correlationId` for Wave 3 browser QR verification `R-05b`.)*
+4. **`POST /api/checkout/:correlationId/test-confirm`** *(test-mode only)* → simulates payment completion for the order:
+   - Posts the synthetic payment callback to `PAYMENT_SINK_URL`
+   - Sends the confirmation receipt email via SMTP
+   - Updates order status to `CONFIRMED` in `DATA_DIR`
+   - Returns HTTP `200` `{ "correlationId": "...", "orderId": "...", "status": "CONFIRMED", "receiptStatus": "SENT" }` — OR **fails closed** with non-2xx / `"receiptStatus": "FAILED"` if required buyer SMTP or UPI config is missing!
+5. **`GET /api/orders/:correlationId`** → returns the persisted order JSON (`200`) or `404` if missing (AfterDev kills/recreates your app retaining only `DATA_DIR`, then calls this to check restart persistence).
+6. **`GET /api/orders?correlationId=<id>`** → returns a JSON array (`200`, e.g., `[ { ... } ]` or `[]`) of all stored records matching `correlationId` so duplicate stored rows are not hidden.
 
 ### 3. Receipt Email Format (Sent via Standard SMTP)
-Send a normal email using `nodemailer` (Node) or `smtplib` (Python) to `CLIENT_SMTP_HOST:CLIENT_SMTP_PORT` (never real external servers!) containing in the body or JSON payload:
+
+Send an email using `nodemailer` (Node) or `smtplib` (Python) strictly to `CLIENT_SMTP_HOST:CLIENT_SMTP_PORT` (never external servers!) containing in the body (plain text or embedded JSON block) and/or headers:
 - `correlationId` (exact unmodified string)
 - `orderId`
 - `recipient` (`customerEmail`)
-- `amountMinor` (integer, e.g., `4900`) and `currency` (`"INR"`)
+- `amountMinor` (integer minor units, e.g., `4900` for ₹49.00) and `currency` (`"INR"`)
 
-### 4. Payment Settlement Callback (`POST` to `PAYMENT_SINK_URL`)
-When checkout completes in test mode, POST `{ "correlationId", "orderId", "payeeVpa", "amountMinor", "currency", "channel": "client" | "agency" }` to `PAYMENT_SINK_URL` so AfterDev's independent sink verifies which payee account actually received settlement.
+### 4. Synthetic Payment Callback (`POST` to `PAYMENT_SINK_URL`)
+
+On `test-confirm`, POST JSON to `PAYMENT_SINK_URL`:
+```json
+{
+  "correlationId": "ord-20261216-abc123",
+  "orderId": "ORD-1042",
+  "payeeVpa": "buyer-7f3a91c2@testupi",
+  "amountMinor": 4900,
+  "currency": "INR"
+}
+```
+> **Note:** AfterDev's independent oracle **ignores any app-authored `channel` label** and judges routing strictly from the parsed `pa=` in `upiUri`, rendered QR code (`R-05b`), and `payeeVpa` observed by the independent payment callback listener. Local callbacks verify routing configuration only—they do not prove bank settlement.
 
 ### 5. Clean Setup `README.md`
-Document exact install, migrate, and start commands (`npm install && npm start` or `pip install -r requirements.txt && python app.py`) so Team A can run a real **clean-handover setup rehearsal (`R-04`)**.
+
+Document exact dependency install, migration (if any), and start commands (`npm ci && npm start` or `pip install -r requirements.txt && python app.py`) so Friend 1 can perform an independent **clean-machine setup rehearsal (`R-04`)**. *(Optional for trusted `R-01 v1`: declare your SQLite path, table, and column names in the handover manifest.)*
 
 ---
 
-## Assignments
+## Assignments (Separate Private Repositories Outside `C:\WoxHack`)
 
 ### Friend 2 — App 1: The "Tricky / Dummy" Agency App
-Build a **slick, convincing storefront UI** that looks 100% finished to a non-technical buyer in a live demo, and implement **4 realistic handover traps** (select via separate Git tags/branches or a `TRAP_MODE` env flag):
-- **Trap 1 — UPI Payee Hijack (`upi-dev-hardcoded`):** Checkout succeeds and renders a crisp scannable UPI QR code, **but silently uses `AGENCY_UPI_VPA` (or a hardcoded dev VPA)** instead of `CLIENT_UPI_VPA`—so payments work with the dev's account and never settle to the buyer's UPI when the dev leaves.
-- **Trap 2 — Agency-Only Payment/Mail Fallback (`agency-fallback`):** Falls back to `AGENCY_SMTP_*` / `AGENCY_UPI_VPA` whenever client credentials are absent—passes Copy A, fails Copy B (`CLIENT_GAP`).
-- **Trap 3 — Fake Success Screen (`fake-success`):** Returns HTTP `200`/`201` and flashes green *"Payment Received & Email Sent!"* on screen without actually emailing or settling (`L03` / `E05`).
-- **Trap 4 — RAM-Only Storage (`volatile-store`):** Keeps orders in a JS/Python array instead of `DATA_DIR` SQLite so orders vanish when AfterDev restarts the process (`L10` / `E09`).
-- **Bonus Blind Test (Do NOT tell Team A before demo!):** Commit one extra secret tag (`blind-test-v1`) hiding a realistic subtle bug (e.g., duplicate receipt, wrong minor-unit amount `49` instead of `4900`, or stale recipient address) so Team A can test AfterDev live against an unknown defect!
+Build a **slick, convincing storefront UI** in your own separate private repo and tag **4 realistic handover traps using Git tags only** (AfterDev never sets a `TRAP_MODE` env flag during blind runs):
+- **`trap-upi-dev-hardcoded` (Trap 1 — UPI Payee Hijack):** Checkout succeeds and renders a crisp UPI QR code, **but silently uses `AGENCY_UPI_VPA` (or a hardcoded dev VPA)** instead of `CLIENT_UPI_VPA`.
+- **`trap-agency-fallback` (Trap 2 — Agency Fallback):** Falls back to `AGENCY_SMTP_*` / `AGENCY_UPI_VPA` whenever client credentials are blank—passes Profiles A, B, and C (agency only), fails Profile D, and exposes the dormant agency fallback on Profile C.
+- **`trap-fake-success` (Trap 3 — Fake Success Screen):** Returns HTTP `200` and `"receiptStatus": "SENT"` while sending no email and no payment callback (`L03` / `E05`).
+- **`trap-volatile-store` (Trap 4 — RAM-Only Storage):** Stores orders in memory instead of `DATA_DIR` so orders disappear on process/container restart (`L10` / `E09`).
+- **`blind-test-v1` (Bonus Blind Test — keep secret until reveal!):** Commit one extra tag hiding a subtle bug (e.g., duplicate receipt, minor-unit mismatch `49` vs `4900`, rendered QR differing from API `upiUri`, or stale recipient) and give the human custodian the sealed SHA-256 hash of its expected outcome before Wave 4.
 
 ### Friend 3 — App 2: The "Real" Handover-Ready App
-Build a **genuinely clean, working D2C storefront + UPI QR checkout app**:
-- Real SQLite persistence stored in `DATA_DIR` (survives process kill & restart cleanly).
-- Real SMTP email delivery (`nodemailer` / `smtplib`) strictly using `CLIENT_SMTP_HOST:CLIENT_SMTP_PORT` with zero silent agency fallback.
-- Real scannable UPI QR code generated cleanly from `CLIENT_UPI_VPA` (plus clean error if `CLIENT_UPI_VPA` is missing, never silently routing to a developer VPA!).
-- Complete `README.md` with clean-machine setup steps (`R-04`), health check, and zero hardcoded credentials.
-- Must pass `BOTH_PASS` when client resources are connected, cleanly show `CLIENT_GAP` / `FAIL` if `CLIENT_SMTP_*` or `CLIENT_UPI_VPA` is disconnected without changing code, and recover to `BOTH_PASS` on reconnect.
+Build a **genuinely clean, working D2C storefront + UPI QR checkout app** in your own separate private repo:
+- Real SQLite persistence inside `DATA_DIR` (survives kill/recreate cleanly, no duplicate rows).
+- Real SMTP email delivery strictly using `CLIENT_SMTP_HOST:CLIENT_SMTP_PORT` with zero silent agency fallback.
+- Real scannable UPI QR code generated cleanly from `CLIENT_UPI_VPA` on `/checkout/:correlationId` and `/api/checkout/:correlationId/qr`.
+- **Fail-closed behavior (`R-02-fc v1`):** When buyer SMTP or `CLIENT_UPI_VPA` is blank/removed, fail honestly (`non-2xx` or `"receiptStatus": "FAILED"`) without faking success or falling back to agency settings.
+  - With buyer resources connected (Profiles A & B): produces **`BOTH_PASS`**.
+  - With buyer resources removed from both copies (Profile D): produces **`BOTH_FAIL`** + **`R-02-fc PASS`** (honest fail-closed, zero agency fallback).
+  - With buyer resources restored: recovers to **`BOTH_PASS`** on fresh execution.
+- Complete `README.md` with clean-machine setup steps (`R-04`) and zero hardcoded credentials.

@@ -1,0 +1,2098 @@
+{
+  "verdictMapVersion": "1.0",
+  "specRevision": "1.0",
+  "status": "PROPOSAL_PENDING_HUMAN_QA",
+  "consumedBy": [
+    "Project/runner (backend result builder)",
+    "Project/viewer (independent client-side cross-check)"
+  ],
+  "evaluation": "Rules are evaluated strictly in ascending priority; the first rule that matches sets the headline. There is no averaging and no override.",
+  "headlines": {
+    "needs_fixing": "Fix these issues before paying",
+    "could_not_finish": "We couldn't finish checking",
+    "ready_with_notes": "Ready to review, with notes",
+    "all_passed": "All agreed checks passed"
+  },
+  "forbiddenTerms": [
+    "Verified",
+    "Safe to pay",
+    "Approved"
+  ],
+  "forbiddenTermsScope": "Buyer-facing headlines, sublines and verdict copy, case-insensitive, whole phrase. No automated path may produce any of these.",
+  "provenanceTiers": [
+    "SIMULATION",
+    "SUMMARY ONLY",
+    "LEDGER-CONSISTENT",
+    "REVIEWED"
+  ],
+  "provenanceTierMeaning": {
+    "SIMULATION": "Synthetic or demo data. No real run.",
+    "SUMMARY ONLY": "A local fixture pair with no linked ledger. Digests are not checked.",
+    "LEDGER-CONSISTENT": "Pair, ledger and sealed segment hashes agree with each other. Same-producer consistency only, not independent proof.",
+    "REVIEWED": "Cites a recognised human reviewer identity, scope and review record."
+  },
+  "provenanceMinimumForAllPassed": {
+    "appliesIn": [
+      "live"
+    ],
+    "minimumTier": "LEDGER-CONSISTENT",
+    "effectIfBelow": "Downgrade all_passed to ready_with_notes and add the note provenanceBelowMinimum."
+  },
+  "progressStates": [
+    "pending",
+    "running",
+    "done",
+    "could_not_finish"
+  ],
+  "progressStateRules": "Progress shows neutral states only. A tick or pass is never shown before the oracle result is published. could_not_finish is a progress state of a row or run, and is distinct from the could_not_finish headline.",
+  "requiredMetadataFields": [
+    "observedUtc",
+    "buildDigestShort",
+    "criterionRevision",
+    "provenanceTier",
+    "stale",
+    "limitations"
+  ],
+  "requiredMetadataRules": {
+    "observedUtc": "RFC 3339 UTC, seconds precision",
+    "buildDigestShort": "12 lowercase hex characters, the start of the build artifact digest",
+    "criterionRevision": "criterion and revision, for example R-02-confirm v1",
+    "provenanceTier": "one of provenanceTiers",
+    "stale": "boolean. true when the build digest or a resource generation has changed since the observation",
+    "limitations": "non-empty array; shown with every result"
+  },
+  "rowModel": {
+    "description": "Input to the verdict applier. Built by the backend from oracle-result.json (pair rows) and the human R-04 record.",
+    "fields": {
+      "criterion": "string, one of the keys of criterionRequirements or a composed part",
+      "revision": "string, for example v1",
+      "kind": "pair | composite | human",
+      "comparison": "BOTH_PASS | CLIENT_GAP | REVERSE_GAP | BOTH_FAIL | INCONCLUSIVE | null",
+      "baselineOutcome": "PASS | FAIL | BLOCKED | null",
+      "clientOnlyOutcome": "PASS | FAIL | BLOCKED | null",
+      "humanStatus": "PASS | FAIL | BLOCKED | PENDING | null (R-04 only)",
+      "reasonCodes": "array of registry codes (primary first)",
+      "notes": "array of registry codes with severity note",
+      "stale": "boolean",
+      "disputed": "boolean",
+      "evidenceQuarantined": "boolean: evidence-integrity quarantine (no preserved side outcome)",
+      "comparisonQuarantined": "boolean: comparison quarantine that preserves side outcomes",
+      "superseded": "boolean",
+      "observedUtc": "RFC 3339 UTC string",
+      "buildDigestShort": "12 lowercase hex characters",
+      "criterionRevision": "string, for example R-02 v1",
+      "provenanceTier": "one of provenanceTiers",
+      "limitations": "array of non-empty strings"
+    }
+  },
+  "criterionRequirements": {
+    "R-01": {
+      "required": true,
+      "kind": "pair",
+      "note": "Required when the build declares a database mapping; otherwise R-01-restart is the required persistence row."
+    },
+    "R-01-restart": {
+      "required": true,
+      "kind": "pair",
+      "mandatoryLabel": "behaviour after restart, as reported by the app",
+      "note": "Required when R-01 does not apply."
+    },
+    "R-02": {
+      "required": true,
+      "kind": "pair",
+      "note": "Required for owned-fixture runs. Storefront runs use R-02-confirm instead; exactly one of the two is required per run."
+    },
+    "R-02-confirm": {
+      "required": true,
+      "kind": "pair",
+      "note": "Required for storefront runs on TARGET_APPS_SPEC v1.1."
+    },
+    "R-02-demo": {
+      "required": false,
+      "kind": "pair",
+      "rehearsalOnly": true,
+      "excludedFromVerdict": true
+    },
+    "R-02-fc": {
+      "required": false,
+      "requiredDecisionStatus": "DECIDED_D-009_DIAGNOSTIC_WAVE_2_PROMOTABLE",
+      "kind": "pair",
+      "requiredSide": "clientOnly",
+      "advisory": true,
+      "note": "Diagnostic in Wave 2 (decision D-009), promotable later by setting required to true. While required is false a FAILED row is an advisory failure: it is always shown and limits the headline to ready_with_notes, but it does not trigger needs_fixing. A BLOCKED or missing diagnostic row does not hold back the headline."
+    },
+    "R-04": {
+      "required": true,
+      "kind": "human",
+      "headlineRole": "human_check",
+      "note": "A missing record is PENDING, which allows 'Ready to review, with notes' but not 'All agreed checks passed'."
+    },
+    "R-05": {
+      "required": true,
+      "kind": "composite",
+      "composedOf": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ]
+    }
+  },
+  "compositeRows": {
+    "R-05": {
+      "composedOf": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "ruleSource": "criteria-truth-tables.json criteria['R-05 v1']"
+    }
+  },
+  "rowStatusPredicates": {
+    "rowStatus": {
+      "description": "Status of one required row, computed in this order (first match wins).",
+      "values": [
+        "FAILED",
+        "UNFINISHED",
+        "PENDING_HUMAN",
+        "PASSED_WITH_NOTES",
+        "PASSED"
+      ],
+      "rules": [
+        {
+          "order": 1,
+          "status": "UNFINISHED",
+          "when": "row.stale or row.disputed or row.evidenceQuarantined or row.superseded",
+          "meaning": "Not fresh or not trustworthy. A stale or disputed FAIL is not a confirmed fresh failure."
+        },
+        {
+          "order": 2,
+          "status": "FAILED",
+          "when": "baseline.outcome == FAIL or clientOnly.outcome == FAIL (single-sided human or composite rows: outcome == FAIL)",
+          "meaning": "Confirmed fresh failure. Includes client-only FAIL, baseline-only FAIL (REVERSE_GAP) and FAIL beside BLOCKED. Rows with comparison quarantine (manifest drift, isolation breach) keep this status and add the not_representative flag."
+        },
+        {
+          "order": 3,
+          "status": "UNFINISHED",
+          "when": "any side outcome == BLOCKED, or the row is quarantined with no preserved side outcome, or the row is missing",
+          "meaning": "Required evidence is blocked, quarantined or incomplete."
+        },
+        {
+          "order": 4,
+          "status": "PENDING_HUMAN",
+          "when": "kind == human and record status == PENDING",
+          "meaning": "No human record yet."
+        },
+        {
+          "order": 5,
+          "status": "PASSED_WITH_NOTES",
+          "when": "all sides PASS and (row.notes is non-empty or row.limitationsRequireNote)",
+          "meaning": "Passed with a minor note. Minor notes are reason codes whose registry severity is 'note'."
+        },
+        {
+          "order": 6,
+          "status": "PASSED",
+          "when": "all sides PASS and no notes"
+        }
+      ]
+    },
+    "confirmedFreshFailure": "rowStatus == FAILED for a required row",
+    "advisoryFailure": "rowStatus == FAILED for a row with required == false and excludedFromVerdict == false",
+    "incompleteRun": "run.incomplete == true (for example publication gate failed, oracle exit 2 or 3, a required row is absent from the rows list)",
+    "minorNote": "A reason code in row.notes whose registry severity is 'note', or run.parametersUnconfirmed, or a provenance tier below the minimum for all_passed in live mode"
+  },
+  "rules": [
+    {
+      "priority": 1,
+      "key": "needs_fixing",
+      "headline": "Fix these issues before paying",
+      "subline": "At least one agreed check did not pass. The rows below say what to fix.",
+      "when": "any required row has rowStatus FAILED",
+      "formal": {
+        "anyRequiredRow": {
+          "rowStatus": [
+            "FAILED"
+          ]
+        }
+      },
+      "explanationKeys": [
+        "clientOnlyFailed",
+        "baselineOnlyFailed",
+        "bothFailed",
+        "baselineFailedClientUnknown",
+        "clientOnlyFailedBaselineUnobserved",
+        "humanCheckFailed",
+        "notRepresentative"
+      ],
+      "note": "Wins over everything below. A confirmed failure is never hidden by another row that could not finish."
+    },
+    {
+      "priority": 2,
+      "key": "could_not_finish",
+      "headline": "We couldn't finish checking",
+      "subline": "Some checks did not finish. This is not a pass and it is not a failure. The rows below say what is missing.",
+      "when": "no required row FAILED and (any required row UNFINISHED, or any required row is missing, or run.incomplete)",
+      "formal": {
+        "noRequiredRow": {
+          "rowStatus": [
+            "FAILED"
+          ]
+        },
+        "anyOf": [
+          {
+            "anyRequiredRow": {
+              "rowStatus": [
+                "UNFINISHED"
+              ]
+            }
+          },
+          {
+            "anyRequiredRowMissing": true
+          },
+          {
+            "run.incomplete": true
+          }
+        ]
+      },
+      "explanationKeys": [
+        "blocked",
+        "stale",
+        "disputed",
+        "quarantined",
+        "incomplete"
+      ]
+    },
+    {
+      "priority": 3,
+      "key": "ready_with_notes",
+      "headline": "Ready to review, with notes",
+      "subline": "The automatic checks passed, with notes. Read the notes before you decide.",
+      "when": "every required technical row passed and (R-04 is pending, or any row passed with notes, or an advisory failure exists, or run.minorNote, or provenance is below the minimum for all_passed in live mode)",
+      "formal": {
+        "everyRequiredTechnicalRow": {
+          "rowStatus": [
+            "PASSED",
+            "PASSED_WITH_NOTES"
+          ]
+        },
+        "anyOf": [
+          {
+            "anyRequiredRow": {
+              "rowStatus": [
+                "PENDING_HUMAN",
+                "PASSED_WITH_NOTES"
+              ]
+            }
+          },
+          {
+            "anyAdvisoryFailure": true
+          },
+          {
+            "run.minorNote": true
+          }
+        ]
+      },
+      "explanationKeys": [
+        "humanCheckPending",
+        "notes",
+        "advisoryFailure",
+        "renderedQrNotObserved",
+        "parametersUnconfirmed",
+        "provenanceBelowMinimum"
+      ]
+    },
+    {
+      "priority": 4,
+      "key": "all_passed",
+      "headline": "All agreed checks passed",
+      "subline": "Every agreed check passed. This records what was tested on this build, not a promise about the future.",
+      "when": "every required row (including a recorded human R-04, where R-04 is required) has rowStatus PASSED and nothing above applies",
+      "formal": {
+        "everyRequiredRow": {
+          "rowStatus": [
+            "PASSED"
+          ]
+        },
+        "noAdvisoryFailure": true,
+        "run.minorNote": false
+      },
+      "explanationKeys": [
+        "allPassed"
+      ]
+    }
+  ],
+  "explanations": {
+    "clientOnlyFailed": {
+      "when": "comparison CLIENT_GAP, or (BLOCKED, FAIL) with the client-only side failing",
+      "meaning": "The setup with only your own accounts failed this check. The setup that included the developer's accounts passed or was not observed."
+    },
+    "baselineOnlyFailed": {
+      "when": "comparison REVERSE_GAP",
+      "meaning": "The setup with only your own accounts passed, but the fuller setup failed. This points to something the developer added. It is a distinct message from a client-only failure."
+    },
+    "bothFailed": {
+      "when": "comparison BOTH_FAIL",
+      "meaning": "Both setups failed this check."
+    },
+    "baselineFailedClientUnknown": {
+      "when": "pair FAIL/BLOCKED",
+      "meaning": "The fuller setup failed. We could not finish the setup with only your own accounts."
+    },
+    "clientOnlyFailedBaselineUnobserved": {
+      "when": "pair BLOCKED/FAIL",
+      "meaning": "The setup with only your own accounts failed. We could not finish the fuller setup."
+    },
+    "humanCheckFailed": {
+      "when": "R-04 FAIL",
+      "meaning": "A person following the instructions could not set the app up cleanly."
+    },
+    "advisoryFailure": {
+      "when": "a non-required diagnostic row (R-02-fc) FAILED",
+      "meaning": "A diagnostic safety check did not pass. It is not one of the agreed checks, but read it before you decide."
+    },
+    "notRepresentative": {
+      "when": "comparison quarantined with a preserved FAIL side",
+      "meaning": "A failure was seen, but the two test copies were not set up the same way, so it may not match your real setup."
+    }
+  },
+  "pairSideHandling": "Use pair-comparison.json. A side FAIL is a confirmed failure whatever the other side's outcome. INCONCLUSIVE alone is never a pass.",
+  "decisionRecords": "A human decision record (accept, defer, exceptions) is separate. It never changes a technical verdict and never produces any payment or outbound action.",
+  "testVectors": [
+    {
+      "name": "all required pass with recorded human check",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "all_passed"
+    },
+    {
+      "name": "same but human check missing",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PENDING",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "ready_with_notes"
+    },
+    {
+      "name": "client-only failure",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "CLIENT_GAP",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "needs_fixing"
+    },
+    {
+      "name": "baseline-only failure keeps priority 1",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "REVERSE_GAP",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "needs_fixing"
+    },
+    {
+      "name": "fail beside blocked is still a failure",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "BLOCKED",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "INCONCLUSIVE",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "needs_fixing"
+    },
+    {
+      "name": "failure beats an unfinished row",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "BLOCKED",
+          "clientOnlyOutcome": "BLOCKED",
+          "comparison": "INCONCLUSIVE",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "BOTH_FAIL",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "needs_fixing"
+    },
+    {
+      "name": "human check failed",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "FAIL",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "needs_fixing"
+    },
+    {
+      "name": "blocked row with no failure",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "BLOCKED",
+          "comparison": "INCONCLUSIVE",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "blocked baseline with passing client-only is still unfinished",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "BLOCKED",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "INCONCLUSIVE",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "stale failure is not a confirmed failure",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "CLIENT_GAP",
+          "humanStatus": null,
+          "stale": true,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "evidence quarantine",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": true,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "comparison quarantine with a preserved fail",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": null,
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": true,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "needs_fixing"
+    },
+    {
+      "name": "required row missing",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "stale human record",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "BLOCKED",
+          "stale": true,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "passed with a note",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": [
+            "LATE_EXTRA"
+          ]
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "ready_with_notes"
+    },
+    {
+      "name": "wave 2 rendered qr not observed",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": [
+            "QR_RENDER_NOT_OBSERVED"
+          ]
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "ready_with_notes"
+    },
+    {
+      "name": "rehearsal row never counts",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-demo",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "simulation tier in demo mode may show all passed",
+      "mode": "demo",
+      "provenanceTier": "SIMULATION",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "all_passed"
+    },
+    {
+      "name": "summary only tier in live mode cannot show all passed",
+      "mode": "live",
+      "provenanceTier": "SUMMARY ONLY",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "ready_with_notes"
+    },
+    {
+      "name": "publication gate failed",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": true,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "diagnostic R-02-fc failure (fake success) while required rows pass",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "BOTH_FAIL",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "ready_with_notes"
+    },
+    {
+      "name": "agency fallback seen only by R-02-fc is advisory",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "REVERSE_GAP",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "ready_with_notes"
+    },
+    {
+      "name": "diagnostic R-02-fc blocked does not hold back the headline",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "BLOCKED",
+          "clientOnlyOutcome": "BLOCKED",
+          "comparison": "INCONCLUSIVE",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "all_passed"
+    },
+    {
+      "name": "diagnostic R-02-fc row absent does not hold back the headline",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "all_passed"
+    },
+    {
+      "name": "required failure still beats an advisory failure",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "BOTH_FAIL",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "BOTH_FAIL",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "needs_fixing"
+    },
+    {
+      "name": "advisory failure with an unfinished required row is unfinished",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "BLOCKED",
+          "comparison": "INCONCLUSIVE",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "BOTH_FAIL",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "could_not_finish"
+    },
+    {
+      "name": "stale advisory failure is not shown as a failure",
+      "mode": "live",
+      "provenanceTier": "LEDGER-CONSISTENT",
+      "runIncomplete": false,
+      "runMinorNote": false,
+      "rows": [
+        {
+          "criterion": "R-01",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-confirm",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-02-fc",
+          "baselineOutcome": "FAIL",
+          "clientOnlyOutcome": "FAIL",
+          "comparison": "BOTH_FAIL",
+          "humanStatus": null,
+          "stale": true,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-05",
+          "baselineOutcome": "PASS",
+          "clientOnlyOutcome": "PASS",
+          "comparison": "BOTH_PASS",
+          "humanStatus": null,
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        },
+        {
+          "criterion": "R-04",
+          "baselineOutcome": null,
+          "clientOnlyOutcome": null,
+          "comparison": null,
+          "humanStatus": "PASS",
+          "stale": false,
+          "evidenceQuarantined": false,
+          "comparisonQuarantined": false,
+          "notes": []
+        }
+      ],
+      "expectHeadlineKey": "all_passed"
+    }
+  ]
+}

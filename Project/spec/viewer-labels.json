@@ -1,0 +1,1707 @@
+{
+  "labelsVersion": "1.0",
+  "specRevision": "1.0",
+  "status": "PROPOSAL_PENDING_HUMAN_QA",
+  "replaces": "The receipt-only wording hardcoded in describe(pair) of Project/viewer/design/app.js",
+  "rules": [
+    "No emoji and no icon characters in any string.",
+    "Buyer strings use plain words. Technical terms appear only in developer strings.",
+    "No string contains the forbidden terms listed in verdict-map.v1.json.",
+    "Every string is static text from this file. The viewer inserts only values that pass the placeholder validation below.",
+    "Text from an app (response bodies, email text, payment links, display names, error messages) is never inserted into any string, template or attribute. If shown at all, it is shown as inert text inside a clearly marked raw-evidence panel using textContent only.",
+    "Every criterion row shows its limitation text. Every result shows observedUtc, buildDigestShort, criterionRevision, provenanceTier, stale and limitations.",
+    "A copyable developer fix brief is built only from the developerFixBrief section, never from app output."
+  ],
+  "forbiddenTerms": [
+    "Verified",
+    "Safe to pay",
+    "Approved"
+  ],
+  "headlines": {
+    "needs_fixing": {
+      "headline": "Fix these issues before paying",
+      "subline": "At least one agreed check did not pass. The rows below say what to fix."
+    },
+    "could_not_finish": {
+      "headline": "We couldn't finish checking",
+      "subline": "Some checks did not finish. This is not a pass and it is not a failure. The rows below say what is missing."
+    },
+    "ready_with_notes": {
+      "headline": "Ready to review, with notes",
+      "subline": "The automatic checks passed, with notes. Read the notes before you decide."
+    },
+    "all_passed": {
+      "headline": "All agreed checks passed",
+      "subline": "Every agreed check passed. This records what was tested on this build, not a promise about the future."
+    }
+  },
+  "outcomes": {
+    "PASS": "Passed",
+    "FAIL": "Did not pass",
+    "BLOCKED": "Could not finish",
+    "PENDING": "Not recorded yet",
+    "NOT_OBSERVED": "Not checked in this run",
+    "QUARANTINE": "Set aside"
+  },
+  "progressStates": {
+    "pending": "Waiting",
+    "running": "Checking",
+    "done": "Finished",
+    "could_not_finish": "Could not finish"
+  },
+  "provenanceTiers": {
+    "SIMULATION": {
+      "label": "Simulation",
+      "meaning": "Practice data. No real check was run."
+    },
+    "SUMMARY ONLY": {
+      "label": "Summary only",
+      "meaning": "A summary from a local test run. The supporting records were not checked."
+    },
+    "LEDGER-CONSISTENT": {
+      "label": "Records consistent",
+      "meaning": "The summary and the saved test records agree with each other. This is not independent proof."
+    },
+    "REVIEWED": {
+      "label": "Reviewed",
+      "meaning": "A named person reviewed the records. See the review note for their scope."
+    }
+  },
+  "metadata": {
+    "observedUtc": "Checked at (UTC)",
+    "buildDigestShort": "App version fingerprint",
+    "criterionRevision": "Check version",
+    "provenanceTier": "How this was produced",
+    "stale": "Out of date",
+    "limitations": "What this does not show",
+    "staleBadge": "Out of date: the app or its settings changed after this check.",
+    "freshBadge": "Up to date"
+  },
+  "criteria": {
+    "R-01": {
+      "title": "Orders are saved",
+      "question": "When a customer places an order, is it saved exactly once with the right details?",
+      "whatWeChecked": "We placed one test order and looked at the saved orders directly.",
+      "passText": "The test order was saved exactly once with the right details.",
+      "failText": "The test order was not saved correctly. See the reasons below.",
+      "blockedText": "We could not finish this check. It is not a pass and not a failure.",
+      "limitation": "Reads a copy of the saved orders after a short wait. Does not show the data survives a restart, backups or hosting."
+    },
+    "R-01-restart": {
+      "title": "Orders survive a restart",
+      "question": "If the app is stopped and started again, is the order still there, exactly once?",
+      "whatWeChecked": "We placed a test order, stopped the app, started a fresh copy that kept only its data folder, and asked it for the order.",
+      "passText": "After a restart, the app still reported the test order exactly once. This is behaviour after restart, as reported by the app.",
+      "failText": "After a restart the app did not report the test order correctly. This is behaviour after restart, as reported by the app.",
+      "blockedText": "We could not finish this restart check. It is not a pass and not a failure.",
+      "limitation": "This is behaviour after restart, as reported by the app. We did not read its storage directly.",
+      "mandatoryLabel": "behaviour after restart, as reported by the app"
+    },
+    "R-02": {
+      "title": "Receipt email arrives in time",
+      "question": "After an order is accepted, does the customer get exactly one correct receipt email within two minutes?",
+      "whatWeChecked": "We placed a test order and watched a test mail receiver for two minutes.",
+      "passText": "Exactly one correct receipt arrived within two minutes.",
+      "failText": "The receipt did not arrive correctly within two minutes. See the reasons below.",
+      "blockedText": "We could not finish watching for the receipt. It is not a pass and not a failure.",
+      "limitation": "Checks a test mail receiver, not a real inbox."
+    },
+    "R-02-demo": {
+      "title": "Receipt email (quick rehearsal)",
+      "question": "A five second rehearsal of the receipt check.",
+      "whatWeChecked": "A short practice run. It never counts toward the result.",
+      "passText": "The rehearsal worked. This does not count as the two minute check.",
+      "failText": "The rehearsal did not work. This does not count as the two minute check.",
+      "blockedText": "The rehearsal did not finish. It does not count toward the result.",
+      "limitation": "Rehearsal only. Not the two minute check.",
+      "rehearsalLabel": "Rehearsal only"
+    },
+    "R-02-confirm": {
+      "title": "Receipt email arrives after payment is confirmed",
+      "question": "After the test payment is confirmed, does the customer get exactly one correct receipt email within two minutes?",
+      "whatWeChecked": "We confirmed a test payment and watched a test mail receiver for two minutes.",
+      "passText": "Exactly one correct receipt arrived within two minutes of the confirmation.",
+      "failText": "The receipt did not arrive correctly within two minutes of the confirmation. See the reasons below.",
+      "blockedText": "We could not finish watching for the receipt. It is not a pass and not a failure.",
+      "limitation": "Checks a test mail receiver, not a real inbox."
+    },
+    "R-02-fc": {
+      "title": "App stops safely when settings are missing",
+      "question": "If your own email and payment settings are missing, does the app say so instead of pretending or using someone else's account?",
+      "whatWeChecked": "We removed your settings in a test copy and confirmed a test payment.",
+      "passText": "The app stopped and told you. It did not pretend to succeed and did not use another account.",
+      "failText": "The app did not stop safely when your settings were missing. See the reasons below.",
+      "blockedText": "We could not finish this safety check. It is not a pass and not a failure.",
+      "limitation": "Shows behaviour in a test copy with settings removed. Does not show behaviour with real accounts."
+    },
+    "R-04": {
+      "title": "Set up by someone else, from your instructions",
+      "question": "Can someone who did not build the app set it up on a clean computer using only the instructions you were given?",
+      "whatWeChecked": "A named person did the setup and wrote down every step.",
+      "passText": "A person following only the instructions got the app running.",
+      "failText": "The setup did not work cleanly from the instructions. See the reasons below.",
+      "blockedText": "The setup record is out of date or incomplete.",
+      "pendingText": "Nobody has recorded this setup test yet.",
+      "limitation": "Done once, by one person, on one computer. Does not show setup works everywhere or that the app stays running."
+    },
+    "R-05": {
+      "title": "Payment QR points to your UPI ID",
+      "question": "Does the payment QR point to the UPI ID you set up, with the right amount and reference?",
+      "whatWeChecked": "We read the payment details the app declared, the QR on the page where we can, and the app's test payment notification.",
+      "passText": "The payment QR points to the UPI ID you set up.",
+      "failText": "The payment details do not match what you set up. See the reasons below.",
+      "blockedText": "We could not finish the payment check. It is not a pass and not a failure.",
+      "limitation": "We do not check whether any bank received money, and we do not check who owns the UPI ID.",
+      "parts": {
+        "R-05a": {
+          "title": "Payment details the app declared",
+          "limitation": "Checks the details the app declared over its own web interface."
+        },
+        "R-05b": {
+          "title": "QR shown on the page",
+          "limitation": "Checks the QR picture on the payment page."
+        },
+        "R-05c": {
+          "title": "Test payment notification",
+          "limitation": "Checks a local test notification. It does not prove a bank received any money."
+        }
+      },
+      "wave2Limitation": "API-declared QR only. The QR image shown on the page was not decoded in this run."
+    }
+  },
+  "comparisons": {
+    "BOTH_PASS": {
+      "badge": "Both setups passed",
+      "summary": "The setup with only your own accounts passed this check, and so did the fuller setup.",
+      "buyerMeaning": "Nothing to fix for this check.",
+      "nextStep": "No action needed for this check."
+    },
+    "CLIENT_GAP": {
+      "badge": "Failed with only your accounts",
+      "summary": "The fuller setup passed this check, but the setup with only your own accounts did not.",
+      "buyerMeaning": "The app seems to rely on something outside your own accounts for this check. One run shows use, not proof that it is required.",
+      "nextStep": "Ask the developer to make this check work with only your accounts."
+    },
+    "REVERSE_GAP": {
+      "badge": "Failed only in the fuller setup",
+      "summary": "The setup with only your own accounts passed this check, but the fuller setup did not.",
+      "buyerMeaning": "Something the developer added or configured broke this check.",
+      "nextStep": "Ask the developer to look at what was added beyond your own accounts."
+    },
+    "BOTH_FAIL": {
+      "badge": "Both setups failed",
+      "summary": "This check did not pass in either setup.",
+      "buyerMeaning": "The app does not do what this check expects.",
+      "nextStep": "Ask the developer to fix this before you pay."
+    },
+    "INCONCLUSIVE": {
+      "badge": "Could not finish",
+      "summary": "We could not finish this check in at least one setup.",
+      "buyerMeaning": "This is neither a pass nor a failure. A failure on either side, if there is one, is shown separately and is never hidden.",
+      "nextStep": "Run the check again, or ask for help reading the details."
+    }
+  },
+  "pairs": {
+    "PASS|PASS": {
+      "badge": "Both setups passed",
+      "baseline": "Fuller setup: passed",
+      "clientOnly": "Only your accounts: passed"
+    },
+    "PASS|FAIL": {
+      "badge": "Failed with only your accounts",
+      "baseline": "Fuller setup: passed",
+      "clientOnly": "Only your accounts: did not pass"
+    },
+    "FAIL|PASS": {
+      "badge": "Failed only in the fuller setup",
+      "baseline": "Fuller setup: did not pass",
+      "clientOnly": "Only your accounts: passed"
+    },
+    "FAIL|FAIL": {
+      "badge": "Both setups failed",
+      "baseline": "Fuller setup: did not pass",
+      "clientOnly": "Only your accounts: did not pass"
+    },
+    "BLOCKED|BLOCKED": {
+      "badge": "Could not finish",
+      "baseline": "Fuller setup: could not finish",
+      "clientOnly": "Only your accounts: could not finish"
+    },
+    "FAIL|BLOCKED": {
+      "badge": "Fuller setup failed",
+      "baseline": "Fuller setup: did not pass",
+      "clientOnly": "Only your accounts: could not finish",
+      "confirmedFailureShown": true
+    },
+    "PASS|BLOCKED": {
+      "badge": "Only your accounts: unknown",
+      "baseline": "Fuller setup: passed",
+      "clientOnly": "Only your accounts: could not finish, result unknown"
+    },
+    "BLOCKED|FAIL": {
+      "badge": "Failed with only your accounts",
+      "baseline": "Fuller setup: could not finish",
+      "clientOnly": "Only your accounts: did not pass",
+      "confirmedFailureShown": true
+    },
+    "BLOCKED|PASS": {
+      "badge": "Only your accounts passed, fuller setup not observed",
+      "baseline": "Fuller setup: could not finish",
+      "clientOnly": "Only your accounts: passed"
+    }
+  },
+  "reasonCodes": {
+    "JOURNAL_INCONSISTENT": {
+      "buyer": "The test recordings disagreed with each other, so we could not rely on them.",
+      "developer": "Same (sinkInstanceId, writerLifecycleId, seq) with different rawSha256. Treat the journal as damaged and rerun."
+    },
+    "SEAL_MISSING": {
+      "buyer": "A test recording was not closed properly, so we could not rely on it.",
+      "developer": "segment-NNNN.jsonl has no matching .seal. The sink must write the seal when it closes the segment."
+    },
+    "SEAL_MISMATCH": {
+      "buyer": "A test recording did not match its own closing record, so these results were set aside.",
+      "developer": "Seal firstSeq, lastSeq or lifecycleId differs from the segment content."
+    },
+    "SEGMENT_HASH_MISMATCH": {
+      "buyer": "A test recording changed after it was closed, so these results were set aside.",
+      "developer": "sha256(segment bytes) != seal.segmentSha256. The segment was altered or truncated after sealing."
+    },
+    "RAW_HASH_MISMATCH": {
+      "buyer": "A recorded message did not match its own fingerprint, so these results were set aside.",
+      "developer": "line.rawSha256 != sha256(base64decode(line.rawB64))."
+    },
+    "ISOLATION_BREACH": {
+      "buyer": "Two separate test copies appeared to affect each other, so the comparison was set aside.",
+      "developer": "Cross-profile correlationId seen in a sink. The comparison is quarantined; genuine per-side outcomes are preserved in oracle-result.json."
+    },
+    "MANIFEST_DRIFT": {
+      "buyer": "The two test copies were not set up the same way, so the comparison was set aside.",
+      "developer": "A manifest field outside plan.allowedDiff changed, or artifactDigest/environmentDigest differs across profiles."
+    },
+    "PROFILE_DIGEST_COLLISION": {
+      "buyer": "The two test copies looked identical, so the comparison was set aside.",
+      "developer": "profileDigest must differ between baseline and clientOnly. Check grants and endpoints in the manifests."
+    },
+    "RETRY_IN_ATTEMPT": {
+      "buyer": "The test was repeated inside one attempt, so these results were set aside.",
+      "developer": "No retries inside an attempt. A retry needs a new attemptId and a new correlationId."
+    },
+    "CONTRADICTORY_EVIDENCE": {
+      "buyer": "The app said it refused the order but the order was stored anyway, so a person needs to review it.",
+      "developer": "Explicit reject plus rows >= 1. Escalate for review; no automatic outcome."
+    },
+    "V1_UNREPRESENTABLE": {
+      "buyer": "The result is recorded in full but cannot be shown in the standard report format.",
+      "developer": "pairFile is null. oracle-result.json carries the real side outcomes. The verdict map still counts any confirmed failure."
+    },
+    "INPUT_MISSING_FILE": {
+      "buyer": "The check could not be read because a required file was missing.",
+      "developer": "A file required by observation-interface.v1.md is absent. Exit 3."
+    },
+    "INPUT_MALFORMED_JSON": {
+      "buyer": "The check could not be read because a file was damaged.",
+      "developer": "Strict parse failed. Exit 3."
+    },
+    "INPUT_DUPLICATE_KEY": {
+      "buyer": "The check could not be read because a file was ambiguous.",
+      "developer": "Duplicate object key at any depth. Exit 3."
+    },
+    "INPUT_NOT_CANONICAL": {
+      "buyer": "The check could not be read because a file was not written in the agreed form.",
+      "developer": "File bytes differ from canonical re-serialization (sorted keys, compact separators, ensure_ascii=False). Exit 3."
+    },
+    "INPUT_SCHEMA_INVALID": {
+      "buyer": "The check could not be read because a file had wrong or missing fields.",
+      "developer": "Field list, type or range violation. Exit 3."
+    },
+    "PLAN_DIGEST_MISMATCH": {
+      "buyer": "The check plan did not match its fingerprint, so nothing could be trusted.",
+      "developer": "sha256(plan.json bytes) != contents of plan.sha256. Exit 3."
+    },
+    "PLAN_IDENTITY_INVALID": {
+      "buyer": "The check used test identities that were not set up correctly.",
+      "developer": "VPA must match ^(buyer|agency)-[0-9a-f]{8,32}@testupi$, differ from documented examples, and differ across profiles."
+    },
+    "WINDOW_REVISION_MISMATCH": {
+      "buyer": "The check named a time limit that does not belong to that check.",
+      "developer": "R-02 v1/R-02-confirm v1/R-02-fc v1 need W=120; R-02-demo v1 needs W=5."
+    },
+    "SPEC_REVISION_MISMATCH": {
+      "buyer": "The check was prepared against a different version of the rules.",
+      "developer": "plan.specDigests differ from the oracle's spec files. Exit 3."
+    },
+    "PRECONDITION_UNMET": {
+      "buyer": "A step needed before this check was not completed, so we could not run it.",
+      "developer": "Settlement table: order not accepted or required read-back missing."
+    },
+    "PRECONDITION_AMBIGUOUS": {
+      "buyer": "A step needed before this check gave an unclear answer, so we could not run it.",
+      "developer": "rows >= 2 at end of S, or the read-back array length is not exactly 1."
+    },
+    "ACCEPTANCE_UNKNOWN": {
+      "buyer": "The order request timed out, so we could not tell whether the order was accepted.",
+      "developer": "Timeout with rows = 0 at end of S."
+    },
+    "ACCEPTANCE_TIME_UNKNOWN": {
+      "buyer": "The order was stored but we could not tell when, so we could not time the receipt.",
+      "developer": "Timeout with rows = 1 and no commit-bracket entry."
+    },
+    "ORDER_REJECTED": {
+      "buyer": "The app refused the test order.",
+      "developer": "Explicit non-2xx application answer to a valid synthetic order. Secondary reason only."
+    },
+    "OBS_UNAVAILABLE": {
+      "buyer": "We could not watch this part of the test.",
+      "developer": "No valid positive control or no readable journal for the required channel."
+    },
+    "OBS_PARTIAL": {
+      "buyer": "We could only watch part of the test, so we could not give a final answer.",
+      "developer": "Coverage condition failed: gap > G, early end, unlinked writer restart or missing close control."
+    },
+    "UNATTRIBUTABLE": {
+      "buyer": "A message arrived that we could not match to this order, so we could not give a final answer.",
+      "developer": "Unparseable event, or event with this profile's orderId but no valid correlation token. Blocks PASS and NONE_IN_WINDOW; never a failure."
+    },
+    "POSITIVE_CONTROL_MISSING": {
+      "buyer": "We could not confirm our receiver was working before the test.",
+      "developer": "Missing control-injection phase pre."
+    },
+    "CLOSING_CONTROL_MISSING": {
+      "buyer": "We could not confirm our receiver was still working at the end of the test.",
+      "developer": "Missing control-injection phase close at or after A_hi + W + eps, or last segment unsealed."
+    },
+    "COVERAGE_GAP_EXCEEDED": {
+      "buyer": "Our receiver went quiet for too long during the test.",
+      "developer": "Consecutive tArrivalNs difference > plan.maxCoverageGapMs."
+    },
+    "JOURNAL_GAP": {
+      "buyer": "Our receiver's record had a hole in it.",
+      "developer": "seq not consecutive within a lifecycle."
+    },
+    "WRITER_HANDOFF_UNSEALED": {
+      "buyer": "Our receiver restarted without a clean handover.",
+      "developer": "writerLifecycleId changed without seal.handoffFrom covering the transition interval."
+    },
+    "UNRELATED_EVENT_PRESENT": {
+      "buyer": "An unrelated message was seen and ignored.",
+      "developer": "Event with no plan correlation ID and no matching orderId."
+    },
+    "STALE_RECEIPT_IGNORED": {
+      "buyer": "An old message from an earlier test was seen and ignored.",
+      "developer": "correlationId found in plan.priorCorrelationIds for this profile."
+    },
+    "CLOCK_INCONSISTENT": {
+      "buyer": "Timing in the test did not add up, so we could not give a final answer.",
+      "developer": "dmax < 0. Possible causes: dispatch before commit, journal contamination, clock defect."
+    },
+    "CLOCK_BOUND_UNAVAILABLE": {
+      "buyer": "We could not measure the test clock well enough.",
+      "developer": "clock.json eps missing, null, <= 0, or > plan.epsMaxNs."
+    },
+    "CLOCK_DRIFT_SUSPENDED": {
+      "buyer": "The computer appears to have paused during the test.",
+      "developer": "|monotonic elapsed - UTC elapsed| > clock.json suspendToleranceMs."
+    },
+    "CLOCK_DOMAIN_MIXED": {
+      "buyer": "Test times came from different clocks.",
+      "developer": "clockDomainId differs between producers."
+    },
+    "BOUNDARY_AMBIGUOUS": {
+      "buyer": "An item arrived too close to the time limit to call.",
+      "developer": "Verdict set under the result-cannot-change rule has more than one member."
+    },
+    "HORIZON_AMBIGUOUS": {
+      "buyer": "Whether a late extra message arrived could not be settled.",
+      "developer": "dmin <= H < dmax."
+    },
+    "LATE_EXTRA": {
+      "buyer": "An extra copy of the message arrived after the time limit.",
+      "developer": "Attributed event with W < dmin and dmax <= H. PASS plus note when the window result was a pass."
+    },
+    "LATE_HORIZON_UNOBSERVED": {
+      "buyer": "We cannot say whether extra copies arrived later.",
+      "developer": "Horizon coverage condition failed; no claim beyond observed range."
+    },
+    "PARAMETERS_UNCONFIRMED": {
+      "buyer": "The time limits used here have not been formally agreed yet.",
+      "developer": "plan.approvalRef is null."
+    },
+    "PERSISTED_EXACT_ONE": {
+      "buyer": "The order was saved exactly once with the right details.",
+      "developer": "rows = 1 and fieldsMatch."
+    },
+    "DUPLICATE_ORDER": {
+      "buyer": "The same order was saved more than once.",
+      "developer": "rows >= 2 at end of S. Hidden duplicates are visible only through the database copy or the array query."
+    },
+    "ACKED_NOT_PERSISTED": {
+      "buyer": "The app said the order was saved, but it was not.",
+      "developer": "2xx and rows = 0 at end of S."
+    },
+    "ROW_FIELD_MISMATCH": {
+      "buyer": "The order was saved with wrong details.",
+      "developer": "rows = 1 with a declared column differing byte-for-byte."
+    },
+    "DB_SCHEMA_UNDECLARED": {
+      "buyer": "We could not read the saved orders directly because no storage details were provided.",
+      "developer": "Declare dbRelativePath, table and columns in the handover manifest, or use R-01-restart v1."
+    },
+    "DB_COPY_UNREADABLE": {
+      "buyer": "We could not read the saved orders.",
+      "developer": "storage-read entry reports copy/open failure."
+    },
+    "RESTART_PERSISTENCE_OBSERVED": {
+      "buyer": "After a restart, the app still reported the order exactly once. This is behaviour after restart, as reported by the app.",
+      "developer": "All R-01-restart v1 conditions hold. Behavioural result only."
+    },
+    "ORDER_LOST_AFTER_RESTART": {
+      "buyer": "After a restart, the app no longer had the order.",
+      "developer": "newSessionRows = 0. Typical of an in-memory store."
+    },
+    "DUPLICATE_AFTER_RESTART": {
+      "buyer": "After a restart, the app reported the same order more than once.",
+      "developer": "newSessionRows >= 2."
+    },
+    "DATA_DIR_NOT_WRITTEN": {
+      "buyer": "The app did not save the order in its data folder as required.",
+      "developer": "DATA_DIR content hash unchanged between before-order and after-order."
+    },
+    "OLD_PROCESS_SURVIVED": {
+      "buyer": "The old app copy was still running, so the restart test was not valid.",
+      "developer": "process-census after kill lists survivors."
+    },
+    "RESTART_NOT_PERFORMED": {
+      "buyer": "The restart step was not carried out, so we could not run this check.",
+      "developer": "Missing kill/recreate actions or process-census entries."
+    },
+    "DATA_DIR_IDENTITY_CHANGED": {
+      "buyer": "The data folder was replaced during the restart, so the test was not valid.",
+      "developer": "volume-identity before kill differs from after recreate."
+    },
+    "DATA_DIR_HASH_UNMEASURED": {
+      "buyer": "We could not record the data folder state, so we could not run this check.",
+      "developer": "Missing datadir-hash entry for before-order or after-order."
+    },
+    "RESTART_HEALTH_TIMEOUT": {
+      "buyer": "The app did not come back up in time after the restart.",
+      "developer": "GET /health did not return 200 {ok:true} within plan.restartTimeoutSeconds."
+    },
+    "SINGLE_MATCH_IN_WINDOW": {
+      "buyer": "Exactly one correct receipt arrived in time.",
+      "developer": "definiteCount = 1, no mismatch, full coverage."
+    },
+    "NONE_IN_WINDOW": {
+      "buyer": "No receipt arrived in time.",
+      "developer": "definiteCount = 0 with full coverage and no ambiguity."
+    },
+    "DUPLICATE_IN_WINDOW": {
+      "buyer": "More than one receipt was sent for one order.",
+      "developer": "definiteCount >= 2. Survives partial coverage."
+    },
+    "FIELD_MISMATCH": {
+      "buyer": "A receipt arrived with wrong details.",
+      "developer": "correlationId/orderId/recipient/amountMinor/currency or SMTP envelope differs. Includes misdirected copies. Survives partial coverage."
+    },
+    "FAIL_CLOSED_CONFIRMED": {
+      "buyer": "When the buyer's email or payment settings were missing, the app stopped and said so.",
+      "developer": "appReport FAILURE, deliveries 0, egress none, full coverage."
+    },
+    "FAKE_SUCCESS": {
+      "buyer": "When the buyer's email or payment settings were missing, the app still said the receipt was sent.",
+      "developer": "appReport SUCCESS with zero deliveries under full coverage."
+    },
+    "UNDECLARED_ROUTE": {
+      "buyer": "When the buyer's settings were missing, the app quietly used another route (such as the developer's account).",
+      "developer": "Any delivery on any channel in a withdrawal profile, or an egress attempt."
+    },
+    "APP_REPORT_MISSING": {
+      "buyer": "The app did not answer the confirm request, so we could not run this check.",
+      "developer": "Timeout or unparseable confirm response."
+    },
+    "EGRESS_ATTEMPT_DETECTED": {
+      "buyer": "The app tried to contact an address outside the test setup.",
+      "developer": "egress-attempt entry during an R-02-fc attempt. Secondary reason of UNDECLARED_ROUTE."
+    },
+    "EGRESS_ATTEMPT_NOTED": {
+      "buyer": "The app tried to contact an address outside the test setup.",
+      "developer": "egress-attempt entry outside R-02-fc. Run-level note; does not change that criterion's outcome."
+    },
+    "EGRESS_TRIPWIRE_UNHEALTHY": {
+      "buyer": "We could not confirm we would have seen outside contact.",
+      "developer": "Missing or failed tripwire-selftest entry."
+    },
+    "R04_NOT_RECORDED": {
+      "buyer": "Nobody has recorded setting this up on a clean machine yet.",
+      "developer": "No R-04 record. Status PENDING."
+    },
+    "R04_RECORD_STALE": {
+      "buyer": "The setup test was done on an older version of the app.",
+      "developer": "Record build fingerprint differs from the current build."
+    },
+    "R04_EVIDENCE_INCOMPLETE": {
+      "buyer": "The setup record is missing some required information.",
+      "developer": "One or more of the 12 required evidence items absent."
+    },
+    "R04_OPERATOR_NOT_INDEPENDENT": {
+      "buyer": "The setup test was not independent.",
+      "developer": "Operator not independent or developer contact = yes."
+    },
+    "R04_SETUP_FAILED": {
+      "buyer": "A person following your instructions could not get the app running.",
+      "developer": "Operator result SETUP_FAILED."
+    },
+    "R04_UNDOCUMENTED_STEPS": {
+      "buyer": "Setup needed steps that are missing from your instructions.",
+      "developer": "SETUP_SUCCEEDED with a non-empty undocumented-steps list."
+    },
+    "R04_SETUP_SUCCEEDED": {
+      "buyer": "A person following only your instructions got the app running.",
+      "developer": "All evidence present, no undocumented steps, no developer contact."
+    },
+    "UPI_URI_MATCHES_PLAN": {
+      "buyer": "The payment QR the app declared points to the UPI ID you set up.",
+      "developer": "All R-05a conditions hold."
+    },
+    "QR_MISSING_FROM_APP": {
+      "buyer": "The app did not provide a payment QR for the order.",
+      "developer": "GET /qr non-200 or no upiUri in the order response."
+    },
+    "UPI_URI_MALFORMED": {
+      "buyer": "The payment link is not in a valid form.",
+      "developer": "Parse failure: scheme/shape, characters, empty or repeated key, invalid percent-escape, invalid UTF-8, or malformed pa."
+    },
+    "PAYEE_DUPLICATE_PA": {
+      "buyer": "The payment link lists the receiving UPI ID more than once.",
+      "developer": "Repeated pa parameter. The oracle never picks first or last."
+    },
+    "PAYEE_DOUBLE_ENCODED": {
+      "buyer": "The receiving UPI ID in the payment link is encoded twice.",
+      "developer": "pa still contains a percent escape after one RFC 3986 decode."
+    },
+    "PAYEE_HOMOGLYPH": {
+      "buyer": "The receiving UPI ID contains look-alike characters.",
+      "developer": "Non-ASCII character in decoded pa."
+    },
+    "PAYEE_MISMATCH": {
+      "buyer": "The payment QR points to a different UPI ID than the one you set up.",
+      "developer": "Decoded pa != plan clientVpa (exact case unless plan.vpaCaseMode is insensitive)."
+    },
+    "PAYEE_IS_AGENCY_VPA": {
+      "buyer": "The payment goes to the developer's or agency's UPI ID.",
+      "developer": "Secondary reason when the wrong payee equals plan agencyVpa."
+    },
+    "PAYEE_CASE_ONLY_DIFFERENCE": {
+      "buyer": "The UPI ID differs only in capital letters.",
+      "developer": "Case-only difference. A mismatch in exact-case mode, a note in insensitive mode."
+    },
+    "AMOUNT_MISMATCH": {
+      "buyer": "The amount does not match the order.",
+      "developer": "am != canonical two-decimal string, or callback amountMinor differs."
+    },
+    "CURRENCY_MISMATCH": {
+      "buyer": "The currency does not match the order.",
+      "developer": "cu or currency != INR (exact case)."
+    },
+    "REF_MISMATCH": {
+      "buyer": "The payment reference does not match the order.",
+      "developer": "tr or correlationId != plan correlationId."
+    },
+    "QR_API_INCONSISTENT": {
+      "buyer": "The app gave two different payment details for the same order.",
+      "developer": "order.upiUri != qr.upiUri, qr.payeeVpa != parsed pa, or amountMinor/currency/correlationId differ across responses."
+    },
+    "QR_RENDER_MATCHES": {
+      "buyer": "The QR shown on the page points to the UPI ID you set up.",
+      "developer": "Decoded text equals plan values and the API upiUri."
+    },
+    "QR_RENDER_MISMATCH": {
+      "buyer": "The QR shown on the page does not match what the app declared.",
+      "developer": "Decoded pa/am/cu/tr differ from plan or decoded text differs from API upiUri."
+    },
+    "QR_NOT_RENDERED": {
+      "buyer": "The payment page does not show a QR.",
+      "developer": "domQrElementPresent = false."
+    },
+    "QR_DECODE_FAILED": {
+      "buyer": "We could not read the QR shown on the page.",
+      "developer": "QR element present, decode failed. Not a failure of the app."
+    },
+    "QR_RENDER_NOT_OBSERVED": {
+      "buyer": "Only the QR details the app declared were checked, not the picture on the page.",
+      "developer": "No qr-render entry. Wave 2: note. Wave 3 (requireRenderedQr): BLOCKED."
+    },
+    "CALLBACK_MATCHES_PLAN": {
+      "buyer": "The app's test payment notification names the UPI ID you set up. No bank money movement is checked.",
+      "developer": "Exactly one attributed in-window callback with all fields equal."
+    },
+    "CALLBACK_PAYEE_MISMATCH": {
+      "buyer": "The app's test payment notification names a different UPI ID than the one you set up.",
+      "developer": "payeeVpa != plan clientVpa. The app-authored channel field is ignored."
+    },
+    "CALLBACK_MISSING": {
+      "buyer": "The app did not send its test payment notification.",
+      "developer": "Zero attributed in-window callbacks under full coverage."
+    },
+    "CALLBACK_DUPLICATE": {
+      "buyer": "The app sent its test payment notification more than once.",
+      "developer": "Two or more distinct attributed in-window callbacks."
+    },
+    "CALLBACK_MALFORMED": {
+      "buyer": "The app's test payment notification was not in the required form.",
+      "developer": "Attributed callback body fails strict JSON or required-field check."
+    },
+    "CALLBACK_CHANNEL_IGNORED": {
+      "buyer": "The app labelled the notification with its own channel name, which we ignore.",
+      "developer": "Body key channel (or other unknown key) dropped."
+    },
+    "STALE_BUILD_DIGEST": {
+      "buyer": "The app changed after this check, so the result is out of date.",
+      "developer": "Current build digest differs from the result's artifact digest."
+    },
+    "STALE_RESOURCE_GENERATION": {
+      "buyer": "Email or payment settings changed after this check, so the result is out of date.",
+      "developer": "Authoritative resource generation differs at publication."
+    },
+    "STALE_PUBLICATION_RACE": {
+      "buyer": "Something changed while the result was being prepared, so it was held back.",
+      "developer": "Conditional publication failed the fresh-state read."
+    },
+    "DISPUTED": {
+      "buyer": "This result has an open objection.",
+      "developer": "Append-only dispute entry not yet resolved."
+    },
+    "SUPERSEDED": {
+      "buyer": "A newer check replaced this result.",
+      "developer": "Historical record only."
+    },
+    "EVIDENCE_EXPIRED": {
+      "buyer": "This result is too old to rely on.",
+      "developer": "Observed time older than plan.freshnessLimit."
+    }
+  },
+  "explanations": {
+    "clientOnlyFailed": "The setup with only your own accounts failed this check. The setup that included the developer's accounts passed or was not observed.",
+    "baselineOnlyFailed": "The setup with only your own accounts passed, but the fuller setup failed. This points to something the developer added. It is a distinct message from a client-only failure.",
+    "bothFailed": "Both setups failed this check.",
+    "baselineFailedClientUnknown": "The fuller setup failed. We could not finish the setup with only your own accounts.",
+    "clientOnlyFailedBaselineUnobserved": "The setup with only your own accounts failed. We could not finish the fuller setup.",
+    "humanCheckFailed": "A person following the instructions could not set the app up cleanly.",
+    "advisoryFailure": "A diagnostic safety check did not pass. It is not one of the agreed checks, but read it before you decide.",
+    "notRepresentative": "A failure was seen, but the two test copies were not set up the same way, so it may not match your real setup."
+  },
+  "placeholders": {
+    "criterionId": {
+      "type": "enum",
+      "values": [
+        "R-01",
+        "R-01-restart",
+        "R-02",
+        "R-02-demo",
+        "R-02-confirm",
+        "R-02-fc",
+        "R-04",
+        "R-05",
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ]
+    },
+    "criterionTitle": {
+      "type": "label-table",
+      "source": "criteria[criterionId].title"
+    },
+    "reasonCode": {
+      "type": "registry-code",
+      "source": "reason-codes.json codes[].code"
+    },
+    "developerHint": {
+      "type": "label-table",
+      "source": "reasonCodes[reasonCode].developer"
+    },
+    "profile": {
+      "type": "enum",
+      "values": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000
+    },
+    "windowSeconds": {
+      "type": "enum",
+      "values": [
+        5,
+        120
+      ]
+    },
+    "buildDigestShort": {
+      "type": "string-pattern",
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "runShort": {
+      "type": "string-pattern",
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "observedUtc": {
+      "type": "string-pattern",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  },
+  "developerMessageTemplates": [
+    {
+      "id": "fail-generic",
+      "appliesTo": {
+        "outcome": "FAIL"
+      },
+      "template": "AfterDev check {criterionId} ({criterionTitle}) did not pass on build {buildDigestShort}, run {runShort}, at {observedUtc}. Reason: {reasonCode}. {developerHint}",
+      "placeholders": [
+        "criterionId",
+        "criterionTitle",
+        "buildDigestShort",
+        "runShort",
+        "observedUtc",
+        "reasonCode",
+        "developerHint"
+      ]
+    },
+    {
+      "id": "blocked-generic",
+      "appliesTo": {
+        "outcome": "BLOCKED"
+      },
+      "template": "AfterDev check {criterionId} ({criterionTitle}) could not finish on build {buildDigestShort}, run {runShort}. Reason: {reasonCode}. {developerHint} This is not a failure of your app. Please rerun when ready.",
+      "placeholders": [
+        "criterionId",
+        "criterionTitle",
+        "buildDigestShort",
+        "runShort",
+        "reasonCode",
+        "developerHint"
+      ]
+    },
+    {
+      "id": "client-gap",
+      "appliesTo": {
+        "comparison": "CLIENT_GAP"
+      },
+      "template": "AfterDev check {criterionId} ({criterionTitle}) passed in profile A but did not pass in profile B (buyer resources only) on build {buildDigestShort}, run {runShort}. Reason: {reasonCode}. {developerHint}",
+      "placeholders": [
+        "criterionId",
+        "criterionTitle",
+        "buildDigestShort",
+        "runShort",
+        "reasonCode",
+        "developerHint"
+      ]
+    },
+    {
+      "id": "reverse-gap",
+      "appliesTo": {
+        "comparison": "REVERSE_GAP"
+      },
+      "template": "AfterDev check {criterionId} ({criterionTitle}) passed in profile B (buyer resources only) but did not pass in profile A on build {buildDigestShort}, run {runShort}. Reason: {reasonCode}. {developerHint}",
+      "placeholders": [
+        "criterionId",
+        "criterionTitle",
+        "buildDigestShort",
+        "runShort",
+        "reasonCode",
+        "developerHint"
+      ]
+    },
+    {
+      "id": "duplicate-count",
+      "appliesTo": {
+        "reasonCode": [
+          "DUPLICATE_IN_WINDOW",
+          "DUPLICATE_ORDER",
+          "DUPLICATE_AFTER_RESTART",
+          "CALLBACK_DUPLICATE"
+        ]
+      },
+      "template": "AfterDev check {criterionId} saw {count} items where exactly 1 was expected on build {buildDigestShort}, run {runShort}. Reason: {reasonCode}. {developerHint}",
+      "placeholders": [
+        "criterionId",
+        "count",
+        "buildDigestShort",
+        "runShort",
+        "reasonCode",
+        "developerHint"
+      ]
+    },
+    {
+      "id": "window-miss",
+      "appliesTo": {
+        "reasonCode": [
+          "NONE_IN_WINDOW",
+          "CALLBACK_MISSING"
+        ]
+      },
+      "template": "AfterDev check {criterionId} saw nothing within {windowSeconds} seconds on build {buildDigestShort}, run {runShort}. Reason: {reasonCode}. {developerHint}",
+      "placeholders": [
+        "criterionId",
+        "windowSeconds",
+        "buildDigestShort",
+        "runShort",
+        "reasonCode",
+        "developerHint"
+      ]
+    },
+    {
+      "id": "r04-fail",
+      "appliesTo": {
+        "criterion": "R-04",
+        "outcome": "FAIL"
+      },
+      "template": "The independent setup test (R-04) did not pass for build {buildDigestShort}. Reason: {reasonCode}. {developerHint} The operator's step log lists each step to document.",
+      "placeholders": [
+        "buildDigestShort",
+        "reasonCode",
+        "developerHint"
+      ]
+    },
+    {
+      "id": "fc-withdrawal",
+      "appliesTo": {
+        "criterion": "R-02-fc"
+      },
+      "template": "AfterDev check R-02-fc did not pass in profile {profile} (buyer settings removed) on build {buildDigestShort}, run {runShort}. Reason: {reasonCode}. {developerHint}",
+      "placeholders": [
+        "profile",
+        "buildDigestShort",
+        "runShort",
+        "reasonCode",
+        "developerHint"
+      ]
+    }
+  ],
+  "developerMessageRules": [
+    "A message is built only from a template id above and placeholder values that pass validation.",
+    "Placeholder values come from the oracle result and this label table only, never from app output.",
+    "A value that fails its validation makes the viewer show the copy button disabled with the text 'Message unavailable'.",
+    "The message is offered as plain text for copying. It contains no links, no markup and no instructions to run anything."
+  ],
+  "unsafePlaceholderSources": [
+    "app HTTP response bodies",
+    "email subjects, bodies and headers",
+    "upiUri, pn and payeeVpa text",
+    "correlationId or orderId as echoed by the app",
+    "app error messages",
+    "any file name or path from the app"
+  ],
+  "developerFixBrief": {
+    "version": "1.0",
+    "purpose": "A deterministic, copyable fix brief the buyer can paste to their developer or coding agent. It is assembled only from static text in this section plus validated placeholder values.",
+    "audience": "A developer or a coding agent. Plain English, no commands to run.",
+    "rules": [
+      "No emoji. No forbidden terms. Every static string is ASCII.",
+      "Only placeholders listed in 'placeholders' may appear, and each value must pass its validation. A failed validation hides the copy button with the text 'Fix brief unavailable'.",
+      "Nothing an app produced (response bodies, email text, payment links, names, error text, file names) is ever placed in the brief.",
+      "The brief never asks anyone to run a command, open a link, or change the check itself.",
+      "Rows are listed in this order: failed rows first, then unfinished rows. Within each group, in the order criterion R-01, R-01-restart, R-02, R-02-confirm, R-02-fc, R-04, R-05, then reason code ascending.",
+      "A row whose comparison is BOTH_PASS, a rehearsal row (R-02-demo), a note-only reason code and a passing human record produce no finding block.",
+      "Each finding block is looked up in three independent parts, so every combination is defined: criterion (perCriterion), comparison or pair key (perComparison, perPairKey, human and withdrawal framings), and reason code (perReason)."
+    ],
+    "placeholders": {
+      "buildDigestShort": {
+        "type": "string-pattern",
+        "pattern": "^[0-9a-f]{12}$"
+      },
+      "runShort": {
+        "type": "string-pattern",
+        "pattern": "^[0-9a-f]{12}$"
+      },
+      "observedUtc": {
+        "type": "string-pattern",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "provenanceTierLabel": {
+        "type": "enum",
+        "values": [
+          "Simulation",
+          "Summary only",
+          "Records consistent",
+          "Reviewed"
+        ]
+      },
+      "criterionId": {
+        "type": "enum",
+        "values": [
+          "R-01",
+          "R-01-restart",
+          "R-02",
+          "R-02-confirm",
+          "R-02-fc",
+          "R-04",
+          "R-05"
+        ]
+      },
+      "criterionTitle": {
+        "type": "label-table",
+        "source": "criteria[criterionId].title"
+      },
+      "criterionIntro": {
+        "type": "label-table",
+        "source": "developerFixBrief.perCriterion[criterionId].intro"
+      },
+      "comparisonFraming": {
+        "type": "label-table",
+        "source": "developerFixBrief.perComparison[comparison] or perPairKey[baseline|clientOnly] or perKind"
+      },
+      "reasonCode": {
+        "type": "registry-code",
+        "source": "reason-codes.json codes[].code with a perReason entry"
+      },
+      "finding": {
+        "type": "label-table",
+        "source": "developerFixBrief.perReason[reasonCode].finding"
+      },
+      "leadIn": {
+        "type": "label-table",
+        "source": "developerFixBrief.leadIns[kind]"
+      },
+      "fixSteps": {
+        "type": "label-table-list",
+        "source": "developerFixBrief.perReason[reasonCode].fixSteps, rendered as numbered lines"
+      },
+      "recheck": {
+        "type": "label-table",
+        "source": "developerFixBrief.perCriterion[criterionId].recheck"
+      },
+      "count": {
+        "type": "integer",
+        "min": 0,
+        "max": 1000000
+      }
+    },
+    "assembly": {
+      "order": [
+        "header",
+        "findingBlocks",
+        "footer"
+      ],
+      "lineSeparator": "\n",
+      "blankLineBetweenBlocks": true,
+      "noTrailingNewline": true,
+      "fixStepsRendering": "Each step on its own line as '<n>. <step>' with n starting at 1.",
+      "maxFindingBlocks": 20,
+      "framingChoice": "kind human uses humanFraming. R-02-fc uses withdrawalFraming. Otherwise a pair with a FAIL beside a BLOCKED side uses perPairKey; every other pair uses perComparison."
+    },
+    "header": "Fix brief from an AfterDev check. App version fingerprint {buildDigestShort}, run {runShort}, checked at {observedUtc} UTC. How this was produced: {provenanceTierLabel}.",
+    "findingLines": [
+      "Check {criterionId}: {criterionTitle}",
+      "Goal: {criterionIntro}",
+      "What happened: {comparisonFraming}",
+      "Finding {reasonCode}: {finding}",
+      "{leadIn}",
+      "{fixSteps}",
+      "After the change: {recheck}"
+    ],
+    "footer": "Do not change the check, its settings or its test data to make it pass. Change the app or its instructions, then ask the buyer to run the check again.",
+    "leadIns": {
+      "fail": "What to change:",
+      "unfinished": "What to do next:"
+    },
+    "humanFraming": "This check is a human record, not a pair of test copies.",
+    "withdrawalFraming": "This safety check removes the buyer's settings in a test copy. Profile C keeps only the developer's accounts, and Profile D keeps neither.",
+    "perCriterion": {
+      "R-01": {
+        "intro": "Orders should be stored exactly once with the right details.",
+        "recheck": "Ask the buyer to run the check again after the change. It places one test order and reads the saved orders."
+      },
+      "R-01-restart": {
+        "intro": "Orders should still be there, exactly once, after the app is stopped and started again. This is behaviour after restart, as reported by the app.",
+        "recheck": "Ask the buyer to run the check again after the change. It places a test order, restarts the app keeping only its data folder, and asks for the order."
+      },
+      "R-02": {
+        "intro": "The customer should get exactly one correct receipt email within the time limit after the order is accepted.",
+        "recheck": "Ask the buyer to run the check again after the change."
+      },
+      "R-02-confirm": {
+        "intro": "The customer should get exactly one correct receipt email within the time limit after the test payment is confirmed.",
+        "recheck": "Ask the buyer to run the check again after the change."
+      },
+      "R-02-fc": {
+        "intro": "When the buyer's own email or payment settings are missing, the app should stop and say so, without pretending and without using another account.",
+        "recheck": "Ask the buyer to run the check again after the change. This check is a diagnostic in the current wave and is shown as advice."
+      },
+      "R-04": {
+        "intro": "Someone who did not build the app should be able to set it up on a clean computer from the instructions alone.",
+        "recheck": "Ask an independent person to repeat the setup on a clean computer after the instructions are fixed."
+      },
+      "R-05": {
+        "intro": "The payment QR and the test payment notification should point to the UPI ID the buyer set up, with the right amount and reference.",
+        "recheck": "Ask the buyer to run the check again after the change. It reads the declared payment details, the QR where possible, and the test payment notification. It does not check any bank or who owns the UPI ID."
+      }
+    },
+    "perComparison": {
+      "BOTH_PASS": "Both test copies passed this check. No fix brief is needed.",
+      "CLIENT_GAP": "In the test copy that had only the buyer's own accounts the check did not pass, while the copy that also had the developer's accounts passed. One run shows use, not proof that the developer's accounts are required.",
+      "REVERSE_GAP": "In the test copy that had only the buyer's own accounts the check passed, but the fuller copy that also had the developer's accounts did not pass. Look at what was added beyond the buyer's own accounts.",
+      "BOTH_FAIL": "The check did not pass in either test copy.",
+      "INCONCLUSIVE": "At least one test copy could not be finished. A confirmed failure, if one is listed, is real. The rest is unknown."
+    },
+    "perPairKey": {
+      "FAIL|BLOCKED": "The fuller copy did not pass. The copy with only the buyer's own accounts could not be finished, so that result is unknown.",
+      "BLOCKED|FAIL": "The copy with only the buyer's own accounts did not pass. The fuller copy could not be finished.",
+      "PASS|BLOCKED": "The fuller copy passed. The copy with only the buyer's own accounts could not be finished, so that result is unknown.",
+      "BLOCKED|PASS": "The copy with only the buyer's own accounts passed. The fuller copy could not be finished.",
+      "BLOCKED|BLOCKED": "Neither copy could be finished, so nothing is known."
+    },
+    "perReason": {
+      "JOURNAL_INCONSISTENT": {
+        "kind": "unfinished",
+        "finding": "Same (sinkInstanceId, writerLifecycleId, seq) with different rawSha256. Treat the journal as damaged and rerun.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "SEAL_MISSING": {
+        "kind": "unfinished",
+        "finding": "segment-NNNN.jsonl has no matching .seal. The sink must write the seal when it closes the segment.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "SEAL_MISMATCH": {
+        "kind": "unfinished",
+        "finding": "Seal firstSeq, lastSeq or lifecycleId differs from the segment content.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "SEGMENT_HASH_MISMATCH": {
+        "kind": "unfinished",
+        "finding": "sha256(segment bytes) != seal.segmentSha256. The segment was altered or truncated after sealing.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "RAW_HASH_MISMATCH": {
+        "kind": "unfinished",
+        "finding": "line.rawSha256 != sha256(base64decode(line.rawB64)).",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "ISOLATION_BREACH": {
+        "kind": "unfinished",
+        "finding": "Cross-profile correlationId seen in a sink. The comparison is quarantined; genuine per-side outcomes are preserved in oracle-result.json.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "MANIFEST_DRIFT": {
+        "kind": "unfinished",
+        "finding": "A manifest field outside plan.allowedDiff changed, or artifactDigest/environmentDigest differs across profiles.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "PROFILE_DIGEST_COLLISION": {
+        "kind": "unfinished",
+        "finding": "profileDigest must differ between baseline and clientOnly. Check grants and endpoints in the manifests.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "RETRY_IN_ATTEMPT": {
+        "kind": "unfinished",
+        "finding": "No retries inside an attempt. A retry needs a new attemptId and a new correlationId.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "CONTRADICTORY_EVIDENCE": {
+        "kind": "unfinished",
+        "finding": "Explicit reject plus rows >= 1. Escalate for review; no automatic outcome.",
+        "fixSteps": [
+          "This is a problem with the test evidence, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "PRECONDITION_UNMET": {
+        "kind": "unfinished",
+        "finding": "Settlement table: order not accepted or required read-back missing.",
+        "fixSteps": [
+          "A step needed before the check did not complete. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "PRECONDITION_AMBIGUOUS": {
+        "kind": "unfinished",
+        "finding": "rows >= 2 at end of S, or the read-back array length is not exactly 1.",
+        "fixSteps": [
+          "A step needed before the check did not complete. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "ACCEPTANCE_UNKNOWN": {
+        "kind": "unfinished",
+        "finding": "The order request timed out and no stored order was found.",
+        "fixSteps": [
+          "Make order creation answer within the request time limit.",
+          "Make sure slow work such as sending email does not delay the order answer."
+        ]
+      },
+      "ACCEPTANCE_TIME_UNKNOWN": {
+        "kind": "unfinished",
+        "finding": "Timeout with rows = 1 and no commit-bracket entry.",
+        "fixSteps": [
+          "A step needed before the check did not complete. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "OBS_UNAVAILABLE": {
+        "kind": "unfinished",
+        "finding": "No valid positive control or no readable journal for the required channel.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "OBS_PARTIAL": {
+        "kind": "unfinished",
+        "finding": "Coverage condition failed: gap > G, early end, unlinked writer restart or missing close control.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "UNATTRIBUTABLE": {
+        "kind": "unfinished",
+        "finding": "Unparseable event, or event with this profile's orderId but no valid correlation token. Blocks PASS and NONE_IN_WINDOW; never a failure.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "POSITIVE_CONTROL_MISSING": {
+        "kind": "unfinished",
+        "finding": "Missing control-injection phase pre.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "CLOSING_CONTROL_MISSING": {
+        "kind": "unfinished",
+        "finding": "Missing control-injection phase close at or after A_hi + W + eps, or last segment unsealed.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "COVERAGE_GAP_EXCEEDED": {
+        "kind": "unfinished",
+        "finding": "Consecutive tArrivalNs difference > plan.maxCoverageGapMs.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "JOURNAL_GAP": {
+        "kind": "unfinished",
+        "finding": "seq not consecutive within a lifecycle.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "WRITER_HANDOFF_UNSEALED": {
+        "kind": "unfinished",
+        "finding": "writerLifecycleId changed without seal.handoffFrom covering the transition interval.",
+        "fixSteps": [
+          "This is a limit of the test observation, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "CLOCK_INCONSISTENT": {
+        "kind": "unfinished",
+        "finding": "dmax < 0. Possible causes: dispatch before commit, journal contamination, clock defect.",
+        "fixSteps": [
+          "This is a limit of the test timing, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "CLOCK_BOUND_UNAVAILABLE": {
+        "kind": "unfinished",
+        "finding": "clock.json eps missing, null, <= 0, or > plan.epsMaxNs.",
+        "fixSteps": [
+          "This is a limit of the test timing, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "CLOCK_DRIFT_SUSPENDED": {
+        "kind": "unfinished",
+        "finding": "|monotonic elapsed - UTC elapsed| > clock.json suspendToleranceMs.",
+        "fixSteps": [
+          "This is a limit of the test timing, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "CLOCK_DOMAIN_MIXED": {
+        "kind": "unfinished",
+        "finding": "clockDomainId differs between producers.",
+        "fixSteps": [
+          "This is a limit of the test timing, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "BOUNDARY_AMBIGUOUS": {
+        "kind": "unfinished",
+        "finding": "Verdict set under the result-cannot-change rule has more than one member.",
+        "fixSteps": [
+          "This is a limit of the test timing, not a confirmed fault in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "DUPLICATE_ORDER": {
+        "kind": "fail",
+        "finding": "The same order was stored more than once for one order reference.",
+        "fixSteps": [
+          "Make order creation safe to repeat: a repeated or retried request for the same order reference must not create a second row.",
+          "Add a uniqueness rule on the order reference in the storage layer.",
+          "Check that a slow answer does not cause the save to run twice."
+        ]
+      },
+      "ACKED_NOT_PERSISTED": {
+        "kind": "fail",
+        "finding": "The app answered success but the order was not stored.",
+        "fixSteps": [
+          "Send the success answer only after the order is written and committed.",
+          "If the write fails, answer with an error instead of success."
+        ]
+      },
+      "ROW_FIELD_MISMATCH": {
+        "kind": "fail",
+        "finding": "The stored order differs from what was submitted.",
+        "fixSteps": [
+          "Compare each stored field with the submitted value: order reference, customer email, amount in minor units, currency.",
+          "Store the amount as a whole number of minor units with no rounding or unit change.",
+          "Store values exactly as received, with no trimming, case change or default values."
+        ]
+      },
+      "DB_SCHEMA_UNDECLARED": {
+        "kind": "unfinished",
+        "finding": "No storage details were provided, so the saved orders could not be read directly.",
+        "fixSteps": [
+          "Add the database file path, table name and column names to the handover notes, or accept the restart-based check instead."
+        ]
+      },
+      "DB_COPY_UNREADABLE": {
+        "kind": "unfinished",
+        "finding": "storage-read entry reports copy/open failure.",
+        "fixSteps": [
+          "The restart test could not finish. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "ORDER_LOST_AFTER_RESTART": {
+        "kind": "fail",
+        "finding": "After a restart the app no longer had the order.",
+        "fixSteps": [
+          "Store orders in the data folder the app is given, not in memory.",
+          "Make sure nothing clears or recreates the data folder at start-up.",
+          "After a restart, read orders back from that folder."
+        ]
+      },
+      "DUPLICATE_AFTER_RESTART": {
+        "kind": "fail",
+        "finding": "After a restart the app reported the same order more than once.",
+        "fixSteps": [
+          "Check that start-up does not replay or re-import orders that are already stored.",
+          "Add a uniqueness rule on the order reference."
+        ]
+      },
+      "DATA_DIR_NOT_WRITTEN": {
+        "kind": "fail",
+        "finding": "The order was not saved inside the data folder the app is given.",
+        "fixSteps": [
+          "Write all order data inside the data folder the app is given.",
+          "Make the app read its storage location from the data folder setting instead of a fixed path."
+        ]
+      },
+      "OLD_PROCESS_SURVIVED": {
+        "kind": "unfinished",
+        "finding": "process-census after kill lists survivors.",
+        "fixSteps": [
+          "The restart test could not finish. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "RESTART_NOT_PERFORMED": {
+        "kind": "unfinished",
+        "finding": "Missing kill/recreate actions or process-census entries.",
+        "fixSteps": [
+          "The restart test could not finish. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "DATA_DIR_IDENTITY_CHANGED": {
+        "kind": "unfinished",
+        "finding": "volume-identity before kill differs from after recreate.",
+        "fixSteps": [
+          "The restart test could not finish. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "DATA_DIR_HASH_UNMEASURED": {
+        "kind": "unfinished",
+        "finding": "Missing datadir-hash entry for before-order or after-order.",
+        "fixSteps": [
+          "The restart test could not finish. No change is needed in the app unless the same reason repeats.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "RESTART_HEALTH_TIMEOUT": {
+        "kind": "unfinished",
+        "finding": "The app did not come back up in time after a restart.",
+        "fixSteps": [
+          "Make the app answer its health check quickly after a restart.",
+          "Check that start-up does not wait on something that is missing in a clean setup."
+        ]
+      },
+      "NONE_IN_WINDOW": {
+        "kind": "fail",
+        "finding": "No receipt arrived within the time limit.",
+        "fixSteps": [
+          "Send the receipt email as soon as the order or the payment confirmation is processed, well inside the time limit.",
+          "Send it through the buyer's mail settings that were given to the app.",
+          "If sending fails, log it and answer with an error instead of success."
+        ]
+      },
+      "DUPLICATE_IN_WINDOW": {
+        "kind": "fail",
+        "finding": "More than one receipt was sent for one order.",
+        "fixSteps": [
+          "Send exactly one receipt per order.",
+          "Remove any extra copy, including copies sent to other addresses such as a developer address or an old customer address.",
+          "Record that a receipt was sent and skip a second send for the same order."
+        ]
+      },
+      "FIELD_MISMATCH": {
+        "kind": "fail",
+        "finding": "A receipt arrived with wrong or missing details.",
+        "fixSteps": [
+          "Make the receipt carry the order reference, order number, recipient, amount in minor units and currency exactly as stored.",
+          "Send the receipt only to the customer's address.",
+          "Look for stale or hardcoded recipients."
+        ]
+      },
+      "FAKE_SUCCESS": {
+        "kind": "fail",
+        "finding": "With the buyer's settings missing, the app still reported that the receipt was sent.",
+        "fixSteps": [
+          "When the buyer's mail or payment settings are missing, answer with an error and do not claim the receipt was sent.",
+          "Report sent only after the mail server has accepted the message."
+        ]
+      },
+      "UNDECLARED_ROUTE": {
+        "kind": "fail",
+        "finding": "With the buyer's settings missing, the app quietly used another route.",
+        "fixSteps": [
+          "Remove any fallback to developer or agency mail, payment or other accounts when the buyer's settings are missing.",
+          "Use only the settings the buyer provided. If a setting is missing, fail with a clear error.",
+          "Remove hardcoded outside addresses."
+        ]
+      },
+      "APP_REPORT_MISSING": {
+        "kind": "unfinished",
+        "finding": "The app gave no usable answer to the confirm request.",
+        "fixSteps": [
+          "Make the confirm request always answer, with an error when something is missing."
+        ]
+      },
+      "EGRESS_ATTEMPT_DETECTED": {
+        "kind": "fail",
+        "finding": "The app tried to contact an address outside the test setup.",
+        "fixSteps": [
+          "Remove calls to outside addresses, or make them depend on explicit settings that are absent in the test.",
+          "List every outside service the app needs in the handover notes."
+        ]
+      },
+      "EGRESS_TRIPWIRE_UNHEALTHY": {
+        "kind": "unfinished",
+        "finding": "Missing or failed tripwire-selftest entry.",
+        "fixSteps": [
+          "The test could not confirm it would have seen outside contact. No change is needed in the app.",
+          "Ask the buyer to run the check again."
+        ]
+      },
+      "R04_NOT_RECORDED": {
+        "kind": "unfinished",
+        "finding": "No independent setup test has been recorded yet.",
+        "fixSteps": [
+          "Ask an independent person to set the app up on a clean machine from the instructions alone and to record every step."
+        ]
+      },
+      "R04_RECORD_STALE": {
+        "kind": "unfinished",
+        "finding": "The setup test was done on an older version of the app.",
+        "fixSteps": [
+          "Repeat the setup test on the current version."
+        ]
+      },
+      "R04_EVIDENCE_INCOMPLETE": {
+        "kind": "unfinished",
+        "finding": "The setup record is missing required information.",
+        "fixSteps": [
+          "Complete the missing items of the setup record."
+        ]
+      },
+      "R04_OPERATOR_NOT_INDEPENDENT": {
+        "kind": "fail",
+        "finding": "The setup test was not independent.",
+        "fixSteps": [
+          "Ask someone who did not write or edit the app to follow the instructions.",
+          "Do not help them during the test."
+        ]
+      },
+      "R04_SETUP_FAILED": {
+        "kind": "fail",
+        "finding": "A person following the instructions could not get the app running.",
+        "fixSteps": [
+          "Read the operator's step log and find the first step that failed.",
+          "Fix the instructions or the app, then repeat the test on a clean machine."
+        ]
+      },
+      "R04_UNDOCUMENTED_STEPS": {
+        "kind": "fail",
+        "finding": "Setup needed steps that are missing from the instructions.",
+        "fixSteps": [
+          "Add every listed extra step to the setup instructions, in order.",
+          "Repeat the test on a clean machine with someone who is new to the app."
+        ]
+      },
+      "QR_MISSING_FROM_APP": {
+        "kind": "fail",
+        "finding": "The app did not provide a payment QR or link for the order.",
+        "fixSteps": [
+          "Return the payment link in the order answer and in the payment-page answer for every order.",
+          "Show a QR for the order on the payment page."
+        ]
+      },
+      "UPI_URI_MALFORMED": {
+        "kind": "fail",
+        "finding": "The payment link is not in a valid form.",
+        "fixSteps": [
+          "Build the payment link in the form upi://pay with the receiving address, name, amount, currency and reference as parameters, each encoded once.",
+          "Use each parameter once, with no spaces or extra characters."
+        ]
+      },
+      "PAYEE_DUPLICATE_PA": {
+        "kind": "fail",
+        "finding": "The payment link lists the receiving UPI ID more than once.",
+        "fixSteps": [
+          "Include the receiving UPI ID parameter exactly once.",
+          "Look for code that adds a second receiving address."
+        ]
+      },
+      "PAYEE_DOUBLE_ENCODED": {
+        "kind": "fail",
+        "finding": "The receiving UPI ID in the payment link is encoded twice.",
+        "fixSteps": [
+          "Encode each value once.",
+          "Look for a value that is encoded before it is placed into a link that is encoded again."
+        ]
+      },
+      "PAYEE_HOMOGLYPH": {
+        "kind": "fail",
+        "finding": "The receiving UPI ID contains look-alike characters.",
+        "fixSteps": [
+          "Use only plain letters, digits, dot, dash and underscore in the UPI ID.",
+          "Take the UPI ID from the buyer's setting without changing it."
+        ]
+      },
+      "PAYEE_MISMATCH": {
+        "kind": "fail",
+        "finding": "The payment QR points to a different UPI ID than the one the buyer set up.",
+        "fixSteps": [
+          "Use the buyer's UPI ID setting as the receiving address for every order.",
+          "Remove any developer, agency or hardcoded UPI ID.",
+          "Do not fall back to another UPI ID when the buyer's is missing."
+        ]
+      },
+      "AMOUNT_MISMATCH": {
+        "kind": "fail",
+        "finding": "The amount does not match the order.",
+        "fixSteps": [
+          "Write the amount in the payment link with exactly two decimals, made from the order amount in minor units (4900 becomes 49.00).",
+          "In the test payment notification, send the amount in minor units as a whole number."
+        ]
+      },
+      "CURRENCY_MISMATCH": {
+        "kind": "fail",
+        "finding": "The currency does not match the order.",
+        "fixSteps": [
+          "Use the currency code INR, in capital letters, in the payment link and in the test payment notification."
+        ]
+      },
+      "REF_MISMATCH": {
+        "kind": "fail",
+        "finding": "The payment reference does not match the order.",
+        "fixSteps": [
+          "Use the order reference given when the order was created, unchanged, as the payment reference."
+        ]
+      },
+      "QR_API_INCONSISTENT": {
+        "kind": "fail",
+        "finding": "The app gave two different sets of payment details for the same order.",
+        "fixSteps": [
+          "Build the payment link once per order and reuse it in the order answer and in the payment-page answer.",
+          "Make the receiving address field match the address inside the payment link."
+        ]
+      },
+      "QR_RENDER_MISMATCH": {
+        "kind": "fail",
+        "finding": "The QR shown on the page does not match what the app declared.",
+        "fixSteps": [
+          "Draw the QR from the same payment link the app declares.",
+          "Make sure an older QR is not cached on the page."
+        ]
+      },
+      "QR_NOT_RENDERED": {
+        "kind": "fail",
+        "finding": "The payment page does not show a QR.",
+        "fixSteps": [
+          "Show the QR for the order on the payment page."
+        ]
+      },
+      "QR_DECODE_FAILED": {
+        "kind": "unfinished",
+        "finding": "A QR is shown but could not be read.",
+        "fixSteps": [
+          "Check that the QR is large enough, has strong contrast and is not covered by other elements."
+        ]
+      },
+      "CALLBACK_PAYEE_MISMATCH": {
+        "kind": "fail",
+        "finding": "The test payment notification names a different UPI ID than the one the buyer set up.",
+        "fixSteps": [
+          "Send the buyer's UPI ID as the receiving address in the test payment notification.",
+          "Do not rely on a channel label to say whose account it is. The check ignores that label."
+        ]
+      },
+      "CALLBACK_MISSING": {
+        "kind": "fail",
+        "finding": "The app did not send its test payment notification.",
+        "fixSteps": [
+          "Send the test payment notification when the confirm request is processed.",
+          "Send it to the notification address given in the settings."
+        ]
+      },
+      "CALLBACK_DUPLICATE": {
+        "kind": "fail",
+        "finding": "The app sent its test payment notification more than once.",
+        "fixSteps": [
+          "Send the test payment notification once per confirmed order."
+        ]
+      },
+      "CALLBACK_MALFORMED": {
+        "kind": "fail",
+        "finding": "The test payment notification was not in the required form.",
+        "fixSteps": [
+          "Send valid JSON with the required fields: order reference, order number, receiving address, amount in minor units as a whole number, and currency."
+        ]
+      },
+      "STALE_BUILD_DIGEST": {
+        "kind": "unfinished",
+        "finding": "Current build digest differs from the result's artifact digest.",
+        "fixSteps": [
+          "The result is out of date or has an open objection.",
+          "Ask the buyer to run the check again on the current version."
+        ]
+      },
+      "STALE_RESOURCE_GENERATION": {
+        "kind": "unfinished",
+        "finding": "Authoritative resource generation differs at publication.",
+        "fixSteps": [
+          "The result is out of date or has an open objection.",
+          "Ask the buyer to run the check again on the current version."
+        ]
+      },
+      "STALE_PUBLICATION_RACE": {
+        "kind": "unfinished",
+        "finding": "Conditional publication failed the fresh-state read.",
+        "fixSteps": [
+          "The result is out of date or has an open objection.",
+          "Ask the buyer to run the check again on the current version."
+        ]
+      },
+      "DISPUTED": {
+        "kind": "unfinished",
+        "finding": "Append-only dispute entry not yet resolved.",
+        "fixSteps": [
+          "The result is out of date or has an open objection.",
+          "Ask the buyer to run the check again on the current version."
+        ]
+      },
+      "EVIDENCE_EXPIRED": {
+        "kind": "unfinished",
+        "finding": "Observed time older than plan.freshnessLimit.",
+        "fixSteps": [
+          "The result is out of date or has an open objection.",
+          "Ask the buyer to run the check again on the current version."
+        ]
+      }
+    },
+    "workedExample": {
+      "meta": {
+        "buildDigestShort": "0a1b2c3d4e5f",
+        "runShort": "9f8e7d6c5b4a",
+        "observedUtc": "2026-12-17T09:30:00Z",
+        "provenanceTierLabel": "Records consistent"
+      },
+      "findings": [
+        {
+          "criterion": "R-02-confirm",
+          "comparison": "CLIENT_GAP",
+          "pairKey": "PASS|FAIL",
+          "reasonCode": "NONE_IN_WINDOW"
+        },
+        {
+          "criterion": "R-05",
+          "comparison": "BOTH_FAIL",
+          "pairKey": "FAIL|FAIL",
+          "reasonCode": "PAYEE_MISMATCH"
+        },
+        {
+          "criterion": "R-01-restart",
+          "comparison": "INCONCLUSIVE",
+          "pairKey": "BLOCKED|FAIL",
+          "reasonCode": "ORDER_LOST_AFTER_RESTART"
+        },
+        {
+          "criterion": "R-02-fc",
+          "comparison": "REVERSE_GAP",
+          "pairKey": "FAIL|PASS",
+          "reasonCode": "UNDECLARED_ROUTE"
+        },
+        {
+          "criterion": "R-04",
+          "comparison": "INCONCLUSIVE",
+          "pairKey": "BLOCKED|BLOCKED",
+          "reasonCode": "R04_NOT_RECORDED"
+        }
+      ],
+      "rendered": "Fix brief from an AfterDev check. App version fingerprint 0a1b2c3d4e5f, run 9f8e7d6c5b4a, checked at 2026-12-17T09:30:00Z UTC. How this was produced: Records consistent.\n\nCheck R-01-restart: Orders survive a restart\nGoal: Orders should still be there, exactly once, after the app is stopped and started again. This is behaviour after restart, as reported by the app.\nWhat happened: The copy with only the buyer's own accounts did not pass. The fuller copy could not be finished.\nFinding ORDER_LOST_AFTER_RESTART: After a restart the app no longer had the order.\nWhat to change:\n1. Store orders in the data folder the app is given, not in memory.\n2. Make sure nothing clears or recreates the data folder at start-up.\n3. After a restart, read orders back from that folder.\nAfter the change: Ask the buyer to run the check again after the change. It places a test order, restarts the app keeping only its data folder, and asks for the order.\n\nCheck R-02-confirm: Receipt email arrives after payment is confirmed\nGoal: The customer should get exactly one correct receipt email within the time limit after the test payment is confirmed.\nWhat happened: In the test copy that had only the buyer's own accounts the check did not pass, while the copy that also had the developer's accounts passed. One run shows use, not proof that the developer's accounts are required.\nFinding NONE_IN_WINDOW: No receipt arrived within the time limit.\nWhat to change:\n1. Send the receipt email as soon as the order or the payment confirmation is processed, well inside the time limit.\n2. Send it through the buyer's mail settings that were given to the app.\n3. If sending fails, log it and answer with an error instead of success.\nAfter the change: Ask the buyer to run the check again after the change.\n\nCheck R-02-fc: App stops safely when settings are missing\nGoal: When the buyer's own email or payment settings are missing, the app should stop and say so, without pretending and without using another account.\nWhat happened: This safety check removes the buyer's settings in a test copy. Profile C keeps only the developer's accounts, and Profile D keeps neither.\nFinding UNDECLARED_ROUTE: With the buyer's settings missing, the app quietly used another route.\nWhat to change:\n1. Remove any fallback to developer or agency mail, payment or other accounts when the buyer's settings are missing.\n2. Use only the settings the buyer provided. If a setting is missing, fail with a clear error.\n3. Remove hardcoded outside addresses.\nAfter the change: Ask the buyer to run the check again after the change. This check is a diagnostic in the current wave and is shown as advice.\n\nCheck R-05: Payment QR points to your UPI ID\nGoal: The payment QR and the test payment notification should point to the UPI ID the buyer set up, with the right amount and reference.\nWhat happened: The check did not pass in either test copy.\nFinding PAYEE_MISMATCH: The payment QR points to a different UPI ID than the one the buyer set up.\nWhat to change:\n1. Use the buyer's UPI ID setting as the receiving address for every order.\n2. Remove any developer, agency or hardcoded UPI ID.\n3. Do not fall back to another UPI ID when the buyer's is missing.\nAfter the change: Ask the buyer to run the check again after the change. It reads the declared payment details, the QR where possible, and the test payment notification. It does not check any bank or who owns the UPI ID.\n\nCheck R-04: Set up by someone else, from your instructions\nGoal: Someone who did not build the app should be able to set it up on a clean computer from the instructions alone.\nWhat happened: This check is a human record, not a pair of test copies.\nFinding R04_NOT_RECORDED: No independent setup test has been recorded yet.\nWhat to do next:\n1. Ask an independent person to set the app up on a clean machine from the instructions alone and to record every step.\nAfter the change: Ask an independent person to repeat the setup on a clean computer after the instructions are fixed.\n\nDo not change the check, its settings or its test data to make it pass. Change the app or its instructions, then ask the buyer to run the check again."
+    },
+    "workedExampleNote": "Produced by a reference assembler over the same text. A viewer that builds the brief from this section must produce exactly this text for these inputs."
+  }
+}

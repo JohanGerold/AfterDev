@@ -10,7 +10,7 @@ project: AfterDev
 
 | Task | Owner | Depends on | Status | Latest dispatch or evidence |
 |---|---|---|---|---|
-| [[C1 - Write versioned criteria and truth table]] | [[Claude home]] | None | OPEN | — |
+| [[C1 - Write versioned criteria and truth table]] | [[Claude home]] | None | VERIFIED | [[20261216-009-C1-Claude]] |
 | [[D1 - Build independent local runner]] | [[Codex home]] | None | OPEN | — |
 | [[A1 - Import and explain JSON]] | [[Antigravity home]] | None | OPEN | — |
 | [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | OPEN | — |

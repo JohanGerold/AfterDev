@@ -1,0 +1,839 @@
+{
+  "corpusVersion": "1.0",
+  "specRevision": "1.0",
+  "status": "PROPOSAL_PENDING_HUMAN_QA",
+  "contract": "Project/contracts/pair.schema.json v1.0 (frozen)",
+  "purpose": "Shared malformed-input corpus. Every file in 'invalid' MUST be rejected by BOTH the Python validator (Project/tests/check_contract.py after hardening) and the JavaScript validator (strictParse and validatePair in the viewer). Every file in 'valid' MUST be accepted by both. Parity means the two languages give the same accept or reject answer for every file.",
+  "owner": "Claude (C1). Expected answers are independent of any runner or viewer implementation.",
+  "howToUse": [
+    "Read each file as raw bytes. Do not pre-decode or normalize it. Strict UTF-8 decoding is part of the test.",
+    "For each entry in 'invalid': the validator must report rejection. The reason text need not match 'why'.",
+    "For each entry in 'valid': the validator must accept. A rejection is a false positive and a parity failure.",
+    "A validator passes only if it rejects 100 percent of 'invalid' and accepts 100 percent of 'valid'."
+  ],
+  "hardeningRequirements": [
+    "Strict UTF-8 decoding, no replacement characters, no BOM.",
+    "Reject duplicate object keys at any depth.",
+    "Reject NaN, Infinity and -Infinity.",
+    "Reject any text after the single JSON document.",
+    "Reject raw control characters in strings and lone surrogates.",
+    "The root must be a JSON object.",
+    "Integer fields must be integer tokens (no fraction, no exponent, no -0) within +/-(2^53 - 1).",
+    "ID, digest and enum checks must match the whole string (no end-of-string-before-newline match).",
+    "startedUtc must be an exact RFC 3339 UTC timestamp that is a real calendar date and time.",
+    "baseline and clientOnly must have different correlationId and profileDigest and disjoint evidenceIds.",
+    "windowSeconds must match the criterion registry for a known criterion and revision (R-02 demo-v1 is 5, R-02 v1 is 120).",
+    "comparison must equal the derivation from the two outcomes."
+  ],
+  "rejectLayers": {
+    "strict-parse": "The bytes are not acceptable strict JSON for this contract.",
+    "schema": "Valid strict JSON that violates pair.schema.json v1.0 field rules once whole-string matching is applied.",
+    "semantic": "Passes the schema alone but violates a rule the checker must also enforce.",
+    "registry": "Violates the criterion and revision window binding of the C1 registry."
+  },
+  "measurement": {
+    "note": "MEASURED, not proposed. 'observedM0' records what the existing unhardened M0 code did with each file on 2026-12-17: Python is Project/tests/check_contract.py (read with utf-8-sig, then validate) with jsonschema 4.26.0; JavaScript is strictParse then validatePair from Project/viewer/design/app.js run in Node. 'accepted' on an invalid file marks a parity gap to close; it is not a defect in the corpus.",
+    "measuredOn": "2026-12-17"
+  },
+  "referenceHardenedChecker": "A throwaway Python checker implementing hardeningRequirements was run over the corpus while writing it: it rejected every 'invalid' file and accepted every 'valid' file. It is not delivered; it shows the corpus is internally consistent.",
+  "valid": [
+    {
+      "file": "valid/v01-example-01-pass-pass.json",
+      "source": "Project/examples/01-pass-pass.json",
+      "byteIdenticalToSource": true,
+      "sha256": "b095357bf20303a5f0fa4bd02b70a1c617ae04ec2bf4d4670544508030e0200b",
+      "mustAccept": true,
+      "purpose": "PASS/PASS reference, BOTH_PASS. Byte-identical to the example, which is stored with CRLF line endings.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "accepted"
+      }
+    },
+    {
+      "file": "valid/v02-example-08-blocked-fail.json",
+      "source": "Project/examples/08-blocked-fail.json",
+      "byteIdenticalToSource": true,
+      "sha256": "6b6a35804fc136ddc9d965882f59cb37ab67a464a09c9bfb55ddee97bea118d8",
+      "mustAccept": true,
+      "purpose": "BLOCKED/FAIL reference, INCONCLUSIVE with a preserved client-only failure.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "accepted"
+      }
+    },
+    {
+      "file": "valid/v03-example-01-lf-line-endings.json",
+      "source": "Project/examples/01-pass-pass.json",
+      "byteIdenticalToSource": false,
+      "sha256": "2ffb84f2ce11aae96db9d2339e83f6c42734a466e7992792ea7f18fe31b9b8a6",
+      "mustAccept": true,
+      "purpose": "The same record as v01 with pure LF line endings. v01 keeps the CRLF line endings stored in Project/examples (CRLF at the time of writing), so the pair tests both line-ending styles. Whitespace between tokens is legal JSON; a validator must not reject either.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "accepted"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "file": "p01-duplicate-toplevel-key.json",
+      "group": "parser",
+      "trap": "duplicate-key",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "f51bca7dc4b343243be242b0922a499a6a20efec8be161717a734284c660881d",
+      "why": "Top-level key 'comparison' appears twice with conflicting values and the last value is the correct one. A parser that silently keeps the last duplicate accepts a record that a reviewer reading the first value would read differently.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p02-duplicate-nested-key.json",
+      "group": "parser",
+      "trap": "duplicate-key",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "134bbd495ec911257067c76ae013c055d3b5492c8e7c4fb97965208603b43a31",
+      "why": "Nested key 'outcome' appears twice inside 'baseline' with conflicting values. Duplicate detection must apply at every depth.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p03-nan.json",
+      "group": "parser",
+      "trap": "non-finite-number",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "61c19b97e74cfa988e4fba7abdbacf29664e2d41edec82c482dd5eb2c48d7a45",
+      "why": "NaN is not JSON. Python's json module accepts it unless parse_constant rejects it; JavaScript JSON.parse rejects it.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p04-infinity.json",
+      "group": "parser",
+      "trap": "non-finite-number",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "266e66df29e49c896f1371324778e9bfef19fc484762f22011394fecf239e3fd",
+      "why": "Infinity is not JSON. Python accepts it by default.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p05-negative-infinity.json",
+      "group": "parser",
+      "trap": "non-finite-number",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "4a8802f7422d4d53acc50aea1dc8a6310d86504a8fd6a9fc8dd70fba7bab14b7",
+      "why": "-Infinity is not JSON. Python accepts it by default.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p06-trailing-garbage.json",
+      "group": "parser",
+      "trap": "trailing-data",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "40d22504764d967b370aa230eca2e01cdb84a5f01620dd67c0dafc5d46ae6e33",
+      "why": "Text follows the closing brace of the JSON object. Nothing may follow the single document.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p07-trailing-second-object.json",
+      "group": "parser",
+      "trap": "trailing-data",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "33bf84d8b3fa1b41203c4ef5c365f150a26e2c3c179a88e7b4ea992c0b224403",
+      "why": "A second JSON object follows the first. A line-oriented reader that stops after the first object would silently accept it.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p08-invalid-utf8-bytes.json",
+      "group": "parser",
+      "trap": "invalid-utf8",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "2e35f4133398c4095d08707208b93ecfd7f57ea66bd9566b6a55674063b02614",
+      "why": "Bytes 0xFF 0xFE inside a string are not valid UTF-8. Decoding must be strict (no replacement characters).",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p09-unescaped-control-char.json",
+      "group": "parser",
+      "trap": "control-character",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "7609482db70dc22d499dcb48980183b9638f6b8b6bd1f07c5da616511931a674",
+      "why": "A raw U+0001 control character appears inside a string. JSON requires control characters to be escaped.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p10-raw-newline-in-string.json",
+      "group": "parser",
+      "trap": "control-character",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "39a88effdfdfedc914e382f13478b7fc9fff3f2731850f230f06e2edd4ca9403",
+      "why": "A literal line feed appears inside a string. JSON requires it to be written as the two characters backslash n.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p11-bom-corrupt-json.json",
+      "group": "parser",
+      "trap": "bom",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "e07b879ccfc2dad3ee59330cb67461980b09267b2941e08baebdbd74a83e6dd7",
+      "why": "A UTF-8 byte-order mark followed by JSON with the final closing brace missing. The BOM must be rejected, and the corruption must be rejected independently of it.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p12-bom-valid-json.json",
+      "group": "parser",
+      "trap": "bom",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "525528779429b286bf553c59e258c47161f2d02ea5c9f2b47feb601be1412354",
+      "why": "A UTF-8 BOM followed by an otherwise valid record. Python's utf-8-sig decoding strips the BOM and accepts it; JavaScript JSON.parse rejects it. The contract requires UTF-8 without BOM.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p13-root-array.json",
+      "group": "parser",
+      "trap": "non-object-root",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "why": "The root is an array, not an object.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p14-root-string.json",
+      "group": "parser",
+      "trap": "non-object-root",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "26780c0786555af6ce2c6186a361947b7e84083f05281bcc36cc2f1975605ab2",
+      "why": "The root is a string, not an object.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p15-root-null.json",
+      "group": "parser",
+      "trap": "non-object-root",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "why": "The root is null, not an object.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p16-unsafe-integer.json",
+      "group": "parser",
+      "trap": "integer-token",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "5e3f6c2542fd310d85a1d09fde40f4c58f39c90ade21f541ccbcbe6a9fe8907d",
+      "why": "Integer above 2^53 - 1. JavaScript rounds it to 9007199254740992 while Python keeps it exactly, so the two languages would disagree on the value.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p17-integer-as-float-5-0.json",
+      "group": "parser",
+      "trap": "integer-token",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "180d7696591d3704a73efe844e012423c5e89d5a71bf0693f10a91cda033a4a6",
+      "why": "The window is written 5.0. The contract says integer. A float token that happens to be whole must not be accepted as an integer.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p18-integer-as-exponent.json",
+      "group": "parser",
+      "trap": "integer-token",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "5e9cdf5b9cf7736bb654858e7b914537f89356541173008da5f113158105278b",
+      "why": "The window is written 1e1 (ten). Exponent notation is a float token, not an integer token.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p19-integer-near-float-rounding.json",
+      "group": "parser",
+      "trap": "integer-token",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "323d4ada8c6fe75fa021124881ce480997782eb5e8b6d8fdd5d1e1236f5653e2",
+      "why": "5.0000000000000001 reads as exactly 5 in Python and in JavaScript after rounding, so the written token and the value differ. The token is a float, not an integer.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p20-integer-negative-zero.json",
+      "group": "parser",
+      "trap": "integer-token",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "eb2af068e6fb15041ea2798cf6e154b9bf1a7c5cb9cc183fdf5e85710b484801",
+      "why": "Negative zero. It is not a positive integer and its sign is lost differently in different languages.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "p21-lone-surrogate-escape.json",
+      "group": "parser",
+      "trap": "lone-surrogate",
+      "rejectLayer": "strict-parse",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "578a34af27247935a0f0af366bb46948ee5ad44118badafd49947a306063f3a3",
+      "why": "An escaped lone UTF-16 surrogate in a string. It decodes to a value that cannot be encoded as UTF-8.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "accepted"
+      }
+    },
+    {
+      "file": "s01-wrong-schema-version.json",
+      "group": "contract",
+      "trap": "schema-version",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "31974aaf5570e8faf1045a04f855ea36a73d3ebe65e94fbf1217716f4a2f34aa",
+      "why": "schemaVersion is 2.0. Only 1.0 is defined.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s02-extra-top-level-property.json",
+      "group": "contract",
+      "trap": "additional-property",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "fc0a4cc4f8f9b3debf0f1207ab77a0958c21786e5727a3ea6acef0e1c2f27035",
+      "why": "An unlisted top-level property. The contract is closed.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s03-extra-side-property.json",
+      "group": "contract",
+      "trap": "additional-property",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "f7a01120029b8831dbd08c90d6f452ae8504b978b1b69c38357ddcd6ab15b3e2",
+      "why": "An unlisted property inside a side. The side object is closed.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s04-missing-required-top-level.json",
+      "group": "contract",
+      "trap": "missing-field",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "e061199d1b38e7e9b03e99b42b61af386bb8ef205b3bf30cd83f061df6c5b02e",
+      "why": "The required field 'limitations' is missing.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s05-missing-required-side-field.json",
+      "group": "contract",
+      "trap": "missing-field",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "40f5c304e2e44edf5e695421502e5d412b1e8d64aa849b09a67da60c4683be01",
+      "why": "The required side field 'reason' is missing.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s06-unhealthy-observer-with-pass.json",
+      "group": "contract",
+      "trap": "observer-health",
+      "rejectLayer": "semantic",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "02c38982d881ebfdef199b0be0ca91459032fb914809c0052b15a922415bf3d3",
+      "why": "observerHealthy is false while the outcome is PASS. An unavailable observer may only produce BLOCKED.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s07-comparison-mismatch.json",
+      "group": "contract",
+      "trap": "comparison",
+      "rejectLayer": "semantic",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "d1bc24acc5de580e982f0c01cfc3fbf83afb28d17b870868bc4253a43a54246e",
+      "why": "Outcomes are PASS and PASS but the stored comparison is CLIENT_GAP. The comparison must equal the derivation from the two outcomes.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s08-identical-correlation-id.json",
+      "group": "contract",
+      "trap": "distinct-sides",
+      "rejectLayer": "semantic",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "f3acf55df5c028af12e6c0ebc5c86654c9a22208b5c73f7aad1401b0ac0515d4",
+      "why": "Both sides share one correlationId, so the profiles are not isolated attempts.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s09-identical-profile-digest.json",
+      "group": "contract",
+      "trap": "distinct-sides",
+      "rejectLayer": "semantic",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "b8bafe8d4fad27f5ad3a2e61221f075bf29663b819062ff8f103a701757d8213",
+      "why": "Both sides share one profileDigest, so they are not distinct configurations.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s10-window-zero.json",
+      "group": "contract",
+      "trap": "window",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "64aece178f7c7c74c1a6e76a8ea84447a93f8605726e86d71aaae282ac7da6ca",
+      "why": "windowSeconds is 0. The minimum is 1.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s11-window-fraction.json",
+      "group": "contract",
+      "trap": "window",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "cc5517703a1d010d84294b61ab39bdb570a6bac690990364caaed6627ffadc04",
+      "why": "windowSeconds is 1.5. It must be an integer.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s12-started-missing-z.json",
+      "group": "contract",
+      "trap": "timestamp",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "193692936898d453bddba16820f88caa83d852db1271037f3e4c23022b3e0c2a",
+      "why": "startedUtc has no trailing Z. Only UTC timestamps are allowed.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s13-started-impossible-date.json",
+      "group": "contract",
+      "trap": "timestamp",
+      "rejectLayer": "semantic",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "90a8cfb7520814b0092e84fd86305b35f65221add230a2b58faead61b082c7a9",
+      "why": "startedUtc is 2026-02-30, a date that does not exist. The pattern accepts it; a real date check must reject it.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s14-limitations-empty.json",
+      "group": "contract",
+      "trap": "limitations",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "2657a562b26a1149daf92c374e1b265b230c08ff2aafd3b4b652daded2ce7a3e",
+      "why": "limitations is empty. At least one limitation is required.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s15-limitations-whitespace-only.json",
+      "group": "contract",
+      "trap": "limitations",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "f4b5939ee69d93360fe1f5babc58087c6532bb6911ed09f52f71311cc07d69fa",
+      "why": "The only limitation is whitespace. Each limitation must contain a non-space character.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s16-limitations-duplicate.json",
+      "group": "contract",
+      "trap": "limitations",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "262d794707fd318e51cb26b9d27d58c71b5f24817f78232031ff1a29799a2b94",
+      "why": "limitations contains the same string twice. Items must be unique.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s17-evidence-ids-duplicate.json",
+      "group": "contract",
+      "trap": "evidence-ids",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "7f8aa7caf6bdd99c39a6b06c98cbdc232a7154bfa4de0d6371c195d18af13eb9",
+      "why": "evidenceIds repeats one id within a side. Ids must be unique.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s18-evidence-ids-shared-across-sides.json",
+      "group": "contract",
+      "trap": "evidence-ids",
+      "rejectLayer": "semantic",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "c55e48a6427d0cbd82c965c9f642807986455acb2cbfc8ccd434f1d8d4fe9aa5",
+      "why": "Both sides cite the same evidence id, so the sides are not independent. Ids must be disjoint across sides.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s19-sha256-uppercase.json",
+      "group": "contract",
+      "trap": "digest",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "2d928a61a87c37cc387496ce6e0149f018e2a21407997a47b6739d8aa52cc272",
+      "why": "artifact digest uses uppercase hex. Only lowercase is allowed.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s20-sha256-wrong-length.json",
+      "group": "contract",
+      "trap": "digest",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "8e6a09e5dbb575d511b11743471c998e771e6d99c11ecae9464eb7a6244cd56d",
+      "why": "plan digest has 63 hex characters instead of 64.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s21-mode-invalid.json",
+      "group": "contract",
+      "trap": "enum",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "60de44f24ec6f0af9e0f0d5e10ec0c6381d53665db730adf45ed821ad9ae75ae",
+      "why": "mode is 'live'. Only 'simulation' and 'local_fixture' exist.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s22-outcome-lowercase.json",
+      "group": "contract",
+      "trap": "enum",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "44320ac782ad525316e471ddb21307932e7c879a6fbf3d4e5a641c3b4eabb188",
+      "why": "outcome is lowercase 'pass'. Enum values are case-sensitive.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s23-correlation-id-trailing-newline.json",
+      "group": "contract",
+      "trap": "trailing-newline",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "198fa8af4227e74c94b7918f924b75fa8b030ef0bb919c88be73510ff7bdbd36",
+      "why": "clientOnly.correlationId is the baseline value plus a trailing newline. A regex whose $ also matches before a final newline (Python re.search) accepts it and counts it as distinct, defeating the distinctness rule.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s24-profile-digest-trailing-newline.json",
+      "group": "contract",
+      "trap": "trailing-newline",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "6003da99a7143aed84c368e4c65c278e278292413bc1409441f504e9f06c73fc",
+      "why": "clientOnly.profileDigest is the baseline value plus a trailing newline. Same $-before-newline trap.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s25-pair-id-trailing-newline.json",
+      "group": "contract",
+      "trap": "trailing-newline",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "6b3713e1b0e3c167357d461ff21548033520838ac3a0fc6c827571b2ddc4ce0d",
+      "why": "pairId ends with a newline. IDs must match the whole string.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s26-id-line-separator.json",
+      "group": "contract",
+      "trap": "line-separator",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "38fa5b4fa5337c14784e44b481faa3d93a742062ee574dabe833201e82d640cb",
+      "why": "correlationId ends with U+2028 (line separator). Not in the ID alphabet.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s27-window-revision-mismatch.json",
+      "group": "contract",
+      "trap": "window-revision",
+      "rejectLayer": "registry",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "63e45c1cd51bc3f623d77101ea381af11df58a81063d879a51fe18d67cb8c374",
+      "why": "Revision v1 of R-02 is the 120 second agreement but windowSeconds is 5. The criterion registry binds each revision to one window.",
+      "observedM0": {
+        "python": "accepted",
+        "javascript": "accepted"
+      }
+    },
+    {
+      "file": "s28-id-too-long.json",
+      "group": "contract",
+      "trap": "id-length",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "3d6ef27d36cb6253c490e8f5208cbe54b1e9fca79f5faa6380ef99168cc5f5ac",
+      "why": "pairId has 101 characters. The maximum is 100.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    },
+    {
+      "file": "s29-observer-healthy-not-boolean.json",
+      "group": "contract",
+      "trap": "type",
+      "rejectLayer": "schema",
+      "mustReject": true,
+      "pythonMustReject": true,
+      "javascriptMustReject": true,
+      "sha256": "4de5dc6ccf5bcfa58f5e1b83513838263b0494933b4c418d98a0c0220235164e",
+      "why": "observerHealthy is the string 'true' instead of a boolean.",
+      "observedM0": {
+        "python": "rejected",
+        "javascript": "rejected"
+      }
+    }
+  ],
+  "counts": {
+    "invalid": 50,
+    "valid": 3,
+    "invalidParser": 21,
+    "invalidContract": 29,
+    "m0PythonAcceptsInvalid": 13,
+    "m0JavascriptAcceptsInvalid": 2,
+    "m0PythonRejectsValid": 0,
+    "m0JavascriptRejectsValid": 0
+  }
+}

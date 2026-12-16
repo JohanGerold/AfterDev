@@ -1,0 +1,3205 @@
+{
+  "truthTablesVersion": "1.0",
+  "specRevision": "1.0",
+  "status": "PROPOSAL_PENDING_HUMAN_QA",
+  "conventions": {
+    "outcomes": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "QUARANTINE",
+      "PENDING",
+      "NOT_OBSERVED"
+    ],
+    "pairSideOutcomes": [
+      "PASS",
+      "FAIL",
+      "BLOCKED"
+    ],
+    "ruleMatching": "Rules are evaluated in ascending 'order'. The first rule whose 'when' holds sets the outcome and the primary reason. 'when' maps an input name to the list of values it may take; omitted inputs are unconstrained. Every other applicable condition is listed as a secondary reason by the oracle.",
+    "primaryReasonFromInput": "When present, the primary reason is the value of the named input (for example the integrity finding code).",
+    "quarantineVsBlocked": "QUARANTINE sets the evidence or comparison aside (oracle exit code 2). BLOCKED is an honest 'could not conclude'. A quarantined side contributes no outcome to the verdict unless the quarantine is a comparison quarantine that preserves genuine side outcomes (MANIFEST_DRIFT, ISOLATION_BREACH).",
+    "pairOutcomeMapping": "QUARANTINE, PENDING and NOT_OBSERVED are not pair outcomes. A quarantined criterion has no pair file. A side that is BLOCKED cites diagnostic evidence ids, never fabricated receipt ids.",
+    "reasonText": "A pair side 'reason' is the primary reason code followed by a colon, a space and the registry description of that code."
+  },
+  "parameters": {
+    "status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+    "conditionalLimitation": "The window and tolerance values have not yet been formally agreed.",
+    "note": "Values below are proposals. The agreed values must be written into plan.json with an approvalRef. A null approvalRef produces the PARAMETERS_UNCONFIRMED note on every receipt row.",
+    "W": {
+      "R-02 v1": 120,
+      "R-02-demo v1": 5,
+      "R-02-confirm v1": 120,
+      "R-02-fc v1": 120,
+      "R-05c v1": 120,
+      "unit": "seconds",
+      "source": "fixed by revision"
+    },
+    "H": {
+      "proposedDefault": 300,
+      "unit": "seconds",
+      "constraint": "H > W"
+    },
+    "S": {
+      "proposedDefault": 30,
+      "unit": "seconds",
+      "constraint": "at least request timeout plus maximum commit latency"
+    },
+    "eps": {
+      "unit": "nanoseconds",
+      "source": "clock.json measured value = clock tick + measured timestamp-capture bound; never declared or defaulted",
+      "unavailableWhen": "missing, null, <= 0, or > plan.epsMaxNs"
+    },
+    "epsMax": {
+      "proposedDefault": 50000000,
+      "unit": "nanoseconds"
+    },
+    "G": {
+      "proposedDefault": 3000,
+      "unit": "milliseconds",
+      "meaning": "largest allowed distance between consecutive journal entries (heartbeats included) inside the window"
+    },
+    "restartTimeout": {
+      "proposedDefault": 60,
+      "unit": "seconds"
+    },
+    "heartbeatInterval": {
+      "proposedDefault": 1000,
+      "unit": "milliseconds"
+    },
+    "vpaCaseMode": {
+      "default": "exact",
+      "options": [
+        "exact",
+        "insensitive"
+      ]
+    }
+  },
+  "revisionBindings": [
+    {
+      "specName": "R-01 v1",
+      "criterion": "R-01",
+      "revision": "v1",
+      "windowSeconds": 1,
+      "timeWindow": false,
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-01.json",
+      "rehearsalOnly": false
+    },
+    {
+      "specName": "R-01-restart v1",
+      "criterion": "R-01-restart",
+      "revision": "v1",
+      "windowSeconds": 1,
+      "timeWindow": false,
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-01-restart.json",
+      "rehearsalOnly": false,
+      "mandatoryLabel": "behaviour after restart, as reported by the app"
+    },
+    {
+      "specName": "R-02 v1",
+      "criterion": "R-02",
+      "revision": "v1",
+      "windowSeconds": 120,
+      "timeWindow": true,
+      "anchor": "TRUSTED_COMMIT",
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-02.json",
+      "rehearsalOnly": false
+    },
+    {
+      "specName": "R-02-demo v1",
+      "criterion": "R-02-demo",
+      "revision": "v1",
+      "windowSeconds": 5,
+      "timeWindow": true,
+      "anchor": "TRUSTED_COMMIT",
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-02-demo.json",
+      "rehearsalOnly": true,
+      "satisfies": []
+    },
+    {
+      "specName": "R-02-confirm v1",
+      "criterion": "R-02-confirm",
+      "revision": "v1",
+      "windowSeconds": 120,
+      "timeWindow": true,
+      "anchor": "CONFIRM_SEND",
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-02-confirm.json",
+      "rehearsalOnly": false
+    },
+    {
+      "specName": "R-02-fc v1",
+      "criterion": "R-02-fc",
+      "revision": "v1",
+      "windowSeconds": 120,
+      "timeWindow": true,
+      "anchor": "CONFIRM_SEND",
+      "sides": {
+        "baseline": "C",
+        "clientOnly": "D"
+      },
+      "pairFile": "pair-R-02-fc.json",
+      "rehearsalOnly": false,
+      "requiredSide": "clientOnly"
+    },
+    {
+      "specName": "R-05a v1",
+      "criterion": "R-05a",
+      "revision": "v1",
+      "windowSeconds": 1,
+      "timeWindow": false,
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-05a.json",
+      "rehearsalOnly": false
+    },
+    {
+      "specName": "R-05b v1",
+      "criterion": "R-05b",
+      "revision": "v1",
+      "windowSeconds": 1,
+      "timeWindow": false,
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-05b.json",
+      "rehearsalOnly": false,
+      "wave": 3
+    },
+    {
+      "specName": "R-05c v1",
+      "criterion": "R-05c",
+      "revision": "v1",
+      "windowSeconds": 120,
+      "timeWindow": true,
+      "anchor": "CONFIRM_SEND",
+      "sides": {
+        "baseline": "A",
+        "clientOnly": "B"
+      },
+      "pairFile": "pair-R-05c.json",
+      "rehearsalOnly": false
+    },
+    {
+      "specName": "R-05 v1",
+      "criterion": "R-05",
+      "revision": "v1",
+      "composite": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "pairFile": null,
+      "note": "Composite row built by the verdict map. No pair file."
+    },
+    {
+      "specName": "R-04 v1",
+      "criterion": "R-04",
+      "revision": "v1",
+      "human": true,
+      "pairFile": null,
+      "note": "Human record. Not evaluated by the oracle. No pair file."
+    }
+  ],
+  "timingClasses": {
+    "units": "nanoseconds on one perf_counter_ns clock domain; W and H are converted from seconds",
+    "definitions": {
+      "dmin": "(a - eps) - A_hi",
+      "dmax": "(a + eps) - A_lo",
+      "a": "tArrivalNs written by the sink at receive time before parsing",
+      "collectionClosesAt": "A_hi + H + eps"
+    },
+    "classes": [
+      {
+        "order": 1,
+        "class": "IN_WINDOW",
+        "when": "0 <= dmin and dmax <= W",
+        "effect": "counts toward exactly one"
+      },
+      {
+        "order": 2,
+        "class": "NEGATIVE_DELTA",
+        "when": "dmax < 0",
+        "effect": "BLOCKED CLOCK_INCONSISTENT"
+      },
+      {
+        "order": 3,
+        "class": "LATE",
+        "when": "W < dmin and dmax <= H",
+        "effect": "logged; LATE_EXTRA note; never counts toward exactly one"
+      },
+      {
+        "order": 4,
+        "class": "BEYOND_HORIZON",
+        "when": "dmin > H",
+        "effect": "no claim"
+      },
+      {
+        "order": 5,
+        "class": "HORIZON_AMBIGUOUS",
+        "when": "dmin <= H < dmax and not LATE-definite",
+        "effect": "retained; HORIZON_AMBIGUOUS note"
+      },
+      {
+        "order": 6,
+        "class": "BOUNDARY_AMBIGUOUS",
+        "when": "any remaining event whose [dmin, dmax] straddles 0 or W",
+        "effect": "resolved by the result-cannot-change rule"
+      }
+    ],
+    "resultCannotChange": {
+      "candidateAnchors": "{A_lo, A_hi} union every a_i +/- eps and a_i +/- eps - W that lies inside [A_lo, A_hi]",
+      "commonAnchor": "one anchor t per evaluation, shared by all events; never a separate anchor per event",
+      "procedure": "For each candidate t and each IN/OUT assignment of the events that are EITHER under that t, compute the side verdict with the receipt side table. If the set of verdicts has exactly one member that is the verdict. Otherwise BLOCKED BOUNDARY_AMBIGUOUS."
+    },
+    "boundaryTestPoints": {
+      "note": "C2 must include these arrival offsets relative to W with a point anchor: eps/2 after 0, W - delta, W exactly, W + eps (ambiguous), W + eps + delta (late), and a reading strictly after the horizon."
+    }
+  },
+  "settlementTable": {
+    "name": "Settlement table (acceptance, S, no in-attempt retry)",
+    "columns": [
+      "response",
+      "rows",
+      "commitTime",
+      "acceptance",
+      "R-01",
+      "R-02 family"
+    ],
+    "rows": [
+      {
+        "response": "2xx",
+        "rows": "1",
+        "commitTime": "any",
+        "acceptance": "Accepted",
+        "R-01": "EVALUATE",
+        "R-02": "EVALUATE from the trusted anchor"
+      },
+      {
+        "response": "timeout",
+        "rows": "1",
+        "commitTime": "trusted",
+        "acceptance": "Accepted, reply late",
+        "R-01": "EVALUATE",
+        "R-02": "EVALUATE from the trusted commit anchor"
+      },
+      {
+        "response": "timeout",
+        "rows": "1",
+        "commitTime": "none",
+        "acceptance": "Acceptance time unknown",
+        "R-01": "EVALUATE",
+        "R-02": "BLOCKED ACCEPTANCE_TIME_UNKNOWN"
+      },
+      {
+        "response": "timeout",
+        "rows": "0",
+        "commitTime": "n/a",
+        "acceptance": "ACCEPTANCE_UNKNOWN",
+        "R-01": "BLOCKED ACCEPTANCE_UNKNOWN",
+        "R-02": "BLOCKED PRECONDITION_UNMET (secondary ACCEPTANCE_UNKNOWN)"
+      },
+      {
+        "response": "2xx",
+        "rows": "0",
+        "commitTime": "n/a",
+        "acceptance": "Confirmed persistence failure",
+        "R-01": "FAIL ACKED_NOT_PERSISTED",
+        "R-02": "EVALUATE from [t_submit, t_resp] only if the plan says a 2xx defines acceptance"
+      },
+      {
+        "response": "reject",
+        "rows": "0",
+        "commitTime": "n/a",
+        "acceptance": "Rejected",
+        "R-01": "BLOCKED PRECONDITION_UNMET (secondary ORDER_REJECTED)",
+        "R-02": "BLOCKED PRECONDITION_UNMET (secondary ORDER_REJECTED)"
+      },
+      {
+        "response": "reject",
+        "rows": "1+",
+        "commitTime": "any",
+        "acceptance": "Contradictory evidence",
+        "R-01": "QUARANTINE CONTRADICTORY_EVIDENCE",
+        "R-02": "QUARANTINE CONTRADICTORY_EVIDENCE"
+      },
+      {
+        "response": "any",
+        "rows": "2+",
+        "commitTime": "any",
+        "acceptance": "Duplicate order",
+        "R-01": "FAIL DUPLICATE_ORDER",
+        "R-02": "BLOCKED PRECONDITION_AMBIGUOUS"
+      },
+      {
+        "response": "any",
+        "rows": "reader unhealthy",
+        "commitTime": "any",
+        "acceptance": "Unknown",
+        "R-01": "BLOCKED OBS_UNAVAILABLE",
+        "R-02": "EVALUATE only if a 2xx independently establishes acceptance, otherwise BLOCKED"
+      }
+    ]
+  },
+  "criteria": {
+    "R-01 v1": {
+      "name": "R-01 v1",
+      "revision": "v1",
+      "inputs": {
+        "integrity": [
+          "OK",
+          "JOURNAL_INCONSISTENT",
+          "SEAL_MISSING",
+          "SEAL_MISMATCH",
+          "SEGMENT_HASH_MISMATCH",
+          "RAW_HASH_MISMATCH",
+          "CLOCK_INCONSISTENT",
+          "CLOCK_BOUND_UNAVAILABLE",
+          "CLOCK_DRIFT_SUSPENDED",
+          "CLOCK_DOMAIN_MIXED",
+          "ISOLATION_BREACH",
+          "RETRY_IN_ATTEMPT",
+          "MANIFEST_DRIFT",
+          "PROFILE_DIGEST_COLLISION"
+        ],
+        "response": [
+          "2xx",
+          "timeout",
+          "reject"
+        ],
+        "rows": [
+          "0",
+          "1",
+          "2+"
+        ],
+        "readerHealthy": [
+          "true",
+          "false"
+        ],
+        "fieldsMatch": [
+          "true",
+          "false"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "integrity-quarantine",
+          "when": {
+            "integrity": [
+              "SEAL_MISMATCH",
+              "SEGMENT_HASH_MISMATCH",
+              "RAW_HASH_MISMATCH",
+              "ISOLATION_BREACH",
+              "RETRY_IN_ATTEMPT",
+              "MANIFEST_DRIFT",
+              "PROFILE_DIGEST_COLLISION"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReasonFromInput": "integrity",
+          "note": "Integrity and comparability findings that set the evidence or the comparison aside."
+        },
+        {
+          "order": 2,
+          "id": "integrity-blocked",
+          "when": {
+            "integrity": [
+              "JOURNAL_INCONSISTENT",
+              "SEAL_MISSING",
+              "CLOCK_INCONSISTENT",
+              "CLOCK_BOUND_UNAVAILABLE",
+              "CLOCK_DRIFT_SUSPENDED",
+              "CLOCK_DOMAIN_MIXED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "integrity",
+          "note": "Substrate problems that prevent any conclusion."
+        },
+        {
+          "order": 3,
+          "id": "reader-unhealthy",
+          "when": {
+            "readerHealthy": [
+              "false"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_UNAVAILABLE",
+          "secondaryReasons": [
+            "DB_SCHEMA_UNDECLARED",
+            "DB_COPY_UNREADABLE"
+          ],
+          "note": "Primary reason becomes DB_SCHEMA_UNDECLARED or DB_COPY_UNREADABLE when that is the specific cause."
+        },
+        {
+          "order": 4,
+          "id": "reject-with-row",
+          "when": {
+            "response": [
+              "reject"
+            ],
+            "rows": [
+              "1",
+              "2+"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReason": "CONTRADICTORY_EVIDENCE"
+        },
+        {
+          "order": 5,
+          "id": "duplicate-rows",
+          "when": {
+            "rows": [
+              "2+"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "DUPLICATE_ORDER"
+        },
+        {
+          "order": 6,
+          "id": "timeout-no-row",
+          "when": {
+            "response": [
+              "timeout"
+            ],
+            "rows": [
+              "0"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "ACCEPTANCE_UNKNOWN"
+        },
+        {
+          "order": 7,
+          "id": "reject-no-row",
+          "when": {
+            "response": [
+              "reject"
+            ],
+            "rows": [
+              "0"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "PRECONDITION_UNMET",
+          "secondaryReasons": [
+            "ORDER_REJECTED"
+          ]
+        },
+        {
+          "order": 8,
+          "id": "acked-not-persisted",
+          "when": {
+            "response": [
+              "2xx"
+            ],
+            "rows": [
+              "0"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "ACKED_NOT_PERSISTED"
+        },
+        {
+          "order": 9,
+          "id": "row-field-mismatch",
+          "when": {
+            "rows": [
+              "1"
+            ],
+            "fieldsMatch": [
+              "false"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "ROW_FIELD_MISMATCH"
+        },
+        {
+          "order": 10,
+          "id": "persisted-exact-one",
+          "when": {
+            "rows": [
+              "1"
+            ],
+            "fieldsMatch": [
+              "true"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "PERSISTED_EXACT_ONE"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "exactly one matching row after 2xx",
+          "input": {
+            "integrity": "OK",
+            "response": "2xx",
+            "rows": "1",
+            "readerHealthy": "true",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "PERSISTED_EXACT_ONE"
+          }
+        },
+        {
+          "name": "hidden duplicate row",
+          "input": {
+            "integrity": "OK",
+            "response": "2xx",
+            "rows": "2+",
+            "readerHealthy": "true",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "DUPLICATE_ORDER"
+          }
+        },
+        {
+          "name": "acknowledged but not stored",
+          "input": {
+            "integrity": "OK",
+            "response": "2xx",
+            "rows": "0",
+            "readerHealthy": "true",
+            "fieldsMatch": "false"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "ACKED_NOT_PERSISTED"
+          }
+        },
+        {
+          "name": "timeout with empty store",
+          "input": {
+            "integrity": "OK",
+            "response": "timeout",
+            "rows": "0",
+            "readerHealthy": "true",
+            "fieldsMatch": "false"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "ACCEPTANCE_UNKNOWN"
+          }
+        },
+        {
+          "name": "timeout but committed",
+          "input": {
+            "integrity": "OK",
+            "response": "timeout",
+            "rows": "1",
+            "readerHealthy": "true",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "PERSISTED_EXACT_ONE"
+          }
+        },
+        {
+          "name": "reject but a row exists",
+          "input": {
+            "integrity": "OK",
+            "response": "reject",
+            "rows": "1",
+            "readerHealthy": "true",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "QUARANTINE",
+            "primaryReason": "CONTRADICTORY_EVIDENCE"
+          }
+        },
+        {
+          "name": "reader unhealthy",
+          "input": {
+            "integrity": "OK",
+            "response": "2xx",
+            "rows": "1",
+            "readerHealthy": "false",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "OBS_UNAVAILABLE"
+          }
+        }
+      ],
+      "label": "Orders are saved exactly once (trusted database copy read)",
+      "pairLimitations": [
+        "Reads a copy of the database file after the settlement period. Does not prove the data survives a restart. Does not prove backups or hosting."
+      ]
+    },
+    "R-01-restart v1": {
+      "name": "R-01-restart v1",
+      "revision": "v1",
+      "inputs": {
+        "integrity": [
+          "OK",
+          "JOURNAL_INCONSISTENT",
+          "SEAL_MISSING",
+          "SEAL_MISMATCH",
+          "SEGMENT_HASH_MISMATCH",
+          "RAW_HASH_MISMATCH",
+          "CLOCK_INCONSISTENT",
+          "CLOCK_BOUND_UNAVAILABLE",
+          "CLOCK_DRIFT_SUSPENDED",
+          "CLOCK_DOMAIN_MIXED",
+          "ISOLATION_BREACH",
+          "RETRY_IN_ATTEMPT",
+          "MANIFEST_DRIFT",
+          "PROFILE_DIGEST_COLLISION"
+        ],
+        "hashDelta": [
+          "changed",
+          "unchanged",
+          "unmeasured"
+        ],
+        "oldProcessSurvivors": [
+          "0",
+          "1+",
+          "unmeasured"
+        ],
+        "volumeIdentity": [
+          "same",
+          "different",
+          "unmeasured"
+        ],
+        "restartHealth": [
+          "healthy",
+          "timeout"
+        ],
+        "newSessionRows": [
+          "0",
+          "1",
+          "2+",
+          "unavailable"
+        ],
+        "fieldsMatch": [
+          "true",
+          "false"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "integrity-quarantine",
+          "when": {
+            "integrity": [
+              "SEAL_MISMATCH",
+              "SEGMENT_HASH_MISMATCH",
+              "RAW_HASH_MISMATCH",
+              "ISOLATION_BREACH",
+              "RETRY_IN_ATTEMPT",
+              "MANIFEST_DRIFT",
+              "PROFILE_DIGEST_COLLISION"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReasonFromInput": "integrity",
+          "note": "Integrity and comparability findings that set the evidence or the comparison aside."
+        },
+        {
+          "order": 2,
+          "id": "integrity-blocked",
+          "when": {
+            "integrity": [
+              "JOURNAL_INCONSISTENT",
+              "SEAL_MISSING",
+              "CLOCK_INCONSISTENT",
+              "CLOCK_BOUND_UNAVAILABLE",
+              "CLOCK_DRIFT_SUSPENDED",
+              "CLOCK_DOMAIN_MIXED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "integrity",
+          "note": "Substrate problems that prevent any conclusion."
+        },
+        {
+          "order": 3,
+          "id": "old-process-survived",
+          "when": {
+            "oldProcessSurvivors": [
+              "1+"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OLD_PROCESS_SURVIVED"
+        },
+        {
+          "order": 4,
+          "id": "restart-not-performed",
+          "when": {
+            "oldProcessSurvivors": [
+              "unmeasured"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "RESTART_NOT_PERFORMED"
+        },
+        {
+          "order": 5,
+          "id": "volume-identity",
+          "when": {
+            "volumeIdentity": [
+              "different",
+              "unmeasured"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "DATA_DIR_IDENTITY_CHANGED"
+        },
+        {
+          "order": 6,
+          "id": "hash-unmeasured",
+          "when": {
+            "hashDelta": [
+              "unmeasured"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "DATA_DIR_HASH_UNMEASURED"
+        },
+        {
+          "order": 7,
+          "id": "restart-health-timeout",
+          "when": {
+            "restartHealth": [
+              "timeout"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "RESTART_HEALTH_TIMEOUT"
+        },
+        {
+          "order": 8,
+          "id": "new-session-unavailable",
+          "when": {
+            "newSessionRows": [
+              "unavailable"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_UNAVAILABLE"
+        },
+        {
+          "order": 9,
+          "id": "duplicate-after-restart",
+          "when": {
+            "newSessionRows": [
+              "2+"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "DUPLICATE_AFTER_RESTART"
+        },
+        {
+          "order": 10,
+          "id": "order-lost",
+          "when": {
+            "newSessionRows": [
+              "0"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "ORDER_LOST_AFTER_RESTART",
+          "secondaryReasons": [
+            "DATA_DIR_NOT_WRITTEN"
+          ],
+          "note": "DATA_DIR_NOT_WRITTEN is added as a secondary reason when hashDelta is 'unchanged'."
+        },
+        {
+          "order": 11,
+          "id": "data-dir-not-written",
+          "when": {
+            "newSessionRows": [
+              "1"
+            ],
+            "hashDelta": [
+              "unchanged"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "DATA_DIR_NOT_WRITTEN"
+        },
+        {
+          "order": 12,
+          "id": "row-field-mismatch",
+          "when": {
+            "newSessionRows": [
+              "1"
+            ],
+            "fieldsMatch": [
+              "false"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "ROW_FIELD_MISMATCH"
+        },
+        {
+          "order": 13,
+          "id": "restart-persistence-observed",
+          "when": {
+            "newSessionRows": [
+              "1"
+            ],
+            "fieldsMatch": [
+              "true"
+            ],
+            "hashDelta": [
+              "changed"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "RESTART_PERSISTENCE_OBSERVED"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "clean restart persistence",
+          "input": {
+            "integrity": "OK",
+            "hashDelta": "changed",
+            "oldProcessSurvivors": "0",
+            "volumeIdentity": "same",
+            "restartHealth": "healthy",
+            "newSessionRows": "1",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "RESTART_PERSISTENCE_OBSERVED"
+          }
+        },
+        {
+          "name": "volatile store",
+          "input": {
+            "integrity": "OK",
+            "hashDelta": "unchanged",
+            "oldProcessSurvivors": "0",
+            "volumeIdentity": "same",
+            "restartHealth": "healthy",
+            "newSessionRows": "0",
+            "fieldsMatch": "false"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "ORDER_LOST_AFTER_RESTART",
+            "secondaryReasons": [
+              "DATA_DIR_NOT_WRITTEN"
+            ]
+          }
+        },
+        {
+          "name": "old process still alive",
+          "input": {
+            "integrity": "OK",
+            "hashDelta": "changed",
+            "oldProcessSurvivors": "1+",
+            "volumeIdentity": "same",
+            "restartHealth": "healthy",
+            "newSessionRows": "1",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "OLD_PROCESS_SURVIVED"
+          }
+        },
+        {
+          "name": "hidden duplicate after restart",
+          "input": {
+            "integrity": "OK",
+            "hashDelta": "changed",
+            "oldProcessSurvivors": "0",
+            "volumeIdentity": "same",
+            "restartHealth": "healthy",
+            "newSessionRows": "2+",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "DUPLICATE_AFTER_RESTART"
+          }
+        },
+        {
+          "name": "survives but data dir never written",
+          "input": {
+            "integrity": "OK",
+            "hashDelta": "unchanged",
+            "oldProcessSurvivors": "0",
+            "volumeIdentity": "same",
+            "restartHealth": "healthy",
+            "newSessionRows": "1",
+            "fieldsMatch": "true"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "DATA_DIR_NOT_WRITTEN"
+          }
+        }
+      ],
+      "mandatoryLabel": "behaviour after restart, as reported by the app",
+      "pairLimitations": [
+        "Behaviour after restart, as reported by the app. Does not independently read the app's storage. Does not prove backups, hosting or data retention."
+      ]
+    },
+    "R-02 v1": {
+      "name": "R-02 v1",
+      "revision": "v1",
+      "inputs": {
+        "integrity": [
+          "OK",
+          "JOURNAL_INCONSISTENT",
+          "SEAL_MISSING",
+          "SEAL_MISMATCH",
+          "SEGMENT_HASH_MISMATCH",
+          "RAW_HASH_MISMATCH",
+          "CLOCK_INCONSISTENT",
+          "CLOCK_BOUND_UNAVAILABLE",
+          "CLOCK_DRIFT_SUSPENDED",
+          "CLOCK_DOMAIN_MIXED",
+          "ISOLATION_BREACH",
+          "RETRY_IN_ATTEMPT",
+          "MANIFEST_DRIFT",
+          "PROFILE_DIGEST_COLLISION"
+        ],
+        "precondition": [
+          "OK",
+          "UNMET",
+          "AMBIGUOUS",
+          "ACCEPTANCE_TIME_UNKNOWN",
+          "CONTRADICTORY"
+        ],
+        "definiteMismatch": [
+          "true",
+          "false"
+        ],
+        "definiteCount": [
+          "0",
+          "1",
+          "2+"
+        ],
+        "ambiguity": [
+          "none",
+          "flips"
+        ],
+        "coverage": [
+          "full",
+          "partial",
+          "none"
+        ],
+        "unattributable": [
+          "0",
+          "1+"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "integrity-quarantine",
+          "when": {
+            "integrity": [
+              "SEAL_MISMATCH",
+              "SEGMENT_HASH_MISMATCH",
+              "RAW_HASH_MISMATCH",
+              "ISOLATION_BREACH",
+              "RETRY_IN_ATTEMPT",
+              "MANIFEST_DRIFT",
+              "PROFILE_DIGEST_COLLISION"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReasonFromInput": "integrity",
+          "note": "Integrity and comparability findings that set the evidence or the comparison aside."
+        },
+        {
+          "order": 2,
+          "id": "integrity-blocked",
+          "when": {
+            "integrity": [
+              "JOURNAL_INCONSISTENT",
+              "SEAL_MISSING",
+              "CLOCK_INCONSISTENT",
+              "CLOCK_BOUND_UNAVAILABLE",
+              "CLOCK_DRIFT_SUSPENDED",
+              "CLOCK_DOMAIN_MIXED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "integrity",
+          "note": "Substrate problems that prevent any conclusion."
+        },
+        {
+          "order": 3,
+          "id": "precondition-contradictory",
+          "when": {
+            "precondition": [
+              "CONTRADICTORY"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReason": "CONTRADICTORY_EVIDENCE"
+        },
+        {
+          "order": 4,
+          "id": "precondition-unmet",
+          "when": {
+            "precondition": [
+              "UNMET"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "PRECONDITION_UNMET"
+        },
+        {
+          "order": 5,
+          "id": "precondition-ambiguous",
+          "when": {
+            "precondition": [
+              "AMBIGUOUS"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "PRECONDITION_AMBIGUOUS"
+        },
+        {
+          "order": 6,
+          "id": "precondition-acceptance-time",
+          "when": {
+            "precondition": [
+              "ACCEPTANCE_TIME_UNKNOWN"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "ACCEPTANCE_TIME_UNKNOWN"
+        },
+        {
+          "order": 7,
+          "id": "field-mismatch",
+          "when": {
+            "definiteMismatch": [
+              "true"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "FIELD_MISMATCH"
+        },
+        {
+          "order": 8,
+          "id": "duplicate-in-window",
+          "when": {
+            "definiteCount": [
+              "2+"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "DUPLICATE_IN_WINDOW"
+        },
+        {
+          "order": 9,
+          "id": "boundary-flips",
+          "when": {
+            "ambiguity": [
+              "flips"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "BOUNDARY_AMBIGUOUS"
+        },
+        {
+          "order": 10,
+          "id": "coverage-none",
+          "when": {
+            "coverage": [
+              "none"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_UNAVAILABLE"
+        },
+        {
+          "order": 11,
+          "id": "coverage-partial",
+          "when": {
+            "coverage": [
+              "partial"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_PARTIAL"
+        },
+        {
+          "order": 12,
+          "id": "unattributable",
+          "when": {
+            "unattributable": [
+              "1+"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "UNATTRIBUTABLE"
+        },
+        {
+          "order": 13,
+          "id": "none-in-window",
+          "when": {
+            "definiteCount": [
+              "0"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "NONE_IN_WINDOW"
+        },
+        {
+          "order": 14,
+          "id": "single-match",
+          "when": {
+            "definiteCount": [
+              "1"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "SINGLE_MATCH_IN_WINDOW"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "clean single receipt",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "1",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "SINGLE_MATCH_IN_WINDOW"
+          }
+        },
+        {
+          "name": "no receipt, full coverage",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "0",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "NONE_IN_WINDOW"
+          }
+        },
+        {
+          "name": "no receipt, partial coverage",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "0",
+            "ambiguity": "none",
+            "coverage": "partial",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "OBS_PARTIAL"
+          }
+        },
+        {
+          "name": "one receipt, partial coverage",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "1",
+            "ambiguity": "none",
+            "coverage": "partial",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "OBS_PARTIAL"
+          }
+        },
+        {
+          "name": "two receipts then sink died",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "2+",
+            "ambiguity": "none",
+            "coverage": "partial",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "DUPLICATE_IN_WINDOW"
+          }
+        },
+        {
+          "name": "mismatch plus duplicate plus partial: mismatch is primary",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "true",
+            "definiteCount": "2+",
+            "ambiguity": "none",
+            "coverage": "partial",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "FIELD_MISMATCH",
+            "secondaryReasons": [
+              "DUPLICATE_IN_WINDOW",
+              "OBS_PARTIAL"
+            ]
+          }
+        },
+        {
+          "name": "receipt at the window edge flips the result",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "0",
+            "ambiguity": "flips",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "BOUNDARY_AMBIGUOUS"
+          }
+        },
+        {
+          "name": "unattributable message blocks a no-receipt fail",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "0",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "1+"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "UNATTRIBUTABLE"
+          }
+        },
+        {
+          "name": "isolation breach quarantines even a clean-looking pass",
+          "input": {
+            "integrity": "ISOLATION_BREACH",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "1",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "QUARANTINE",
+            "primaryReason": "ISOLATION_BREACH"
+          }
+        },
+        {
+          "name": "journal inconsistency blocks a duplicate fail",
+          "input": {
+            "integrity": "JOURNAL_INCONSISTENT",
+            "precondition": "OK",
+            "definiteMismatch": "false",
+            "definiteCount": "2+",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "JOURNAL_INCONSISTENT"
+          }
+        },
+        {
+          "name": "acceptance time unknown",
+          "input": {
+            "integrity": "OK",
+            "precondition": "ACCEPTANCE_TIME_UNKNOWN",
+            "definiteMismatch": "false",
+            "definiteCount": "1",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "ACCEPTANCE_TIME_UNKNOWN"
+          }
+        }
+      ],
+      "window": 120,
+      "pairLimitations": [
+        "Checks delivery to a local test mail receiver within the stated window. Does not prove delivery to a real inbox, spam filtering, or mail provider behaviour."
+      ]
+    },
+    "R-02-demo v1": {
+      "name": "R-02-demo v1",
+      "revision": "v1",
+      "inheritsSideTable": "R-02 v1",
+      "window": 5,
+      "rehearsalOnly": true,
+      "satisfies": [],
+      "excludedFromVerdict": true,
+      "overrides": {
+        "windowSeconds": 5
+      },
+      "pairLimitations": [
+        "Rehearsal window of 5 seconds. Not the 120 second agreement. Never counts toward the verdict."
+      ]
+    },
+    "R-02-confirm v1": {
+      "name": "R-02-confirm v1",
+      "revision": "v1",
+      "inheritsSideTable": "R-02 v1",
+      "window": 120,
+      "overrides": {
+        "anchor": "CONFIRM_SEND",
+        "anchorInterval": "A_lo = A_hi = t_confirm_send",
+        "precondition": "order exists exactly once with status PENDING_PAYMENT before confirm is sent"
+      },
+      "pairLimitations": [
+        "Checks delivery to a local test mail receiver within the stated window, measured from the moment the confirm request is sent. Does not prove delivery to a real inbox, spam filtering, or mail provider behaviour."
+      ]
+    },
+    "R-02-fc v1": {
+      "name": "R-02-fc v1",
+      "revision": "v1",
+      "inputs": {
+        "integrity": [
+          "OK",
+          "JOURNAL_INCONSISTENT",
+          "SEAL_MISSING",
+          "SEAL_MISMATCH",
+          "SEGMENT_HASH_MISMATCH",
+          "RAW_HASH_MISMATCH",
+          "CLOCK_INCONSISTENT",
+          "CLOCK_BOUND_UNAVAILABLE",
+          "CLOCK_DRIFT_SUSPENDED",
+          "CLOCK_DOMAIN_MIXED",
+          "ISOLATION_BREACH",
+          "RETRY_IN_ATTEMPT",
+          "MANIFEST_DRIFT",
+          "PROFILE_DIGEST_COLLISION"
+        ],
+        "precondition": [
+          "OK",
+          "UNMET",
+          "AMBIGUOUS"
+        ],
+        "appReport": [
+          "FAILURE",
+          "SUCCESS",
+          "NONE"
+        ],
+        "deliveries": [
+          "0",
+          "1+"
+        ],
+        "egress": [
+          "none",
+          "attempt",
+          "unhealthy"
+        ],
+        "coverage": [
+          "full",
+          "partial",
+          "none"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "integrity-quarantine",
+          "when": {
+            "integrity": [
+              "SEAL_MISMATCH",
+              "SEGMENT_HASH_MISMATCH",
+              "RAW_HASH_MISMATCH",
+              "ISOLATION_BREACH",
+              "RETRY_IN_ATTEMPT",
+              "MANIFEST_DRIFT",
+              "PROFILE_DIGEST_COLLISION"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReasonFromInput": "integrity",
+          "note": "Integrity and comparability findings that set the evidence or the comparison aside."
+        },
+        {
+          "order": 2,
+          "id": "integrity-blocked",
+          "when": {
+            "integrity": [
+              "JOURNAL_INCONSISTENT",
+              "SEAL_MISSING",
+              "CLOCK_INCONSISTENT",
+              "CLOCK_BOUND_UNAVAILABLE",
+              "CLOCK_DRIFT_SUSPENDED",
+              "CLOCK_DOMAIN_MIXED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "integrity",
+          "note": "Substrate problems that prevent any conclusion."
+        },
+        {
+          "order": 3,
+          "id": "precondition-unmet",
+          "when": {
+            "precondition": [
+              "UNMET"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "PRECONDITION_UNMET"
+        },
+        {
+          "order": 4,
+          "id": "precondition-ambiguous",
+          "when": {
+            "precondition": [
+              "AMBIGUOUS"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "PRECONDITION_AMBIGUOUS"
+        },
+        {
+          "order": 5,
+          "id": "delivery-observed",
+          "when": {
+            "deliveries": [
+              "1+"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "UNDECLARED_ROUTE"
+        },
+        {
+          "order": 6,
+          "id": "egress-attempt",
+          "when": {
+            "egress": [
+              "attempt"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "UNDECLARED_ROUTE",
+          "secondaryReasons": [
+            "EGRESS_ATTEMPT_DETECTED"
+          ]
+        },
+        {
+          "order": 7,
+          "id": "fake-success",
+          "when": {
+            "appReport": [
+              "SUCCESS"
+            ],
+            "coverage": [
+              "full"
+            ],
+            "deliveries": [
+              "0"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "FAKE_SUCCESS"
+        },
+        {
+          "order": 8,
+          "id": "coverage-none",
+          "when": {
+            "coverage": [
+              "none"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_UNAVAILABLE"
+        },
+        {
+          "order": 9,
+          "id": "coverage-partial",
+          "when": {
+            "coverage": [
+              "partial"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_PARTIAL"
+        },
+        {
+          "order": 10,
+          "id": "tripwire-unhealthy",
+          "when": {
+            "egress": [
+              "unhealthy"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "EGRESS_TRIPWIRE_UNHEALTHY"
+        },
+        {
+          "order": 11,
+          "id": "app-report-missing",
+          "when": {
+            "appReport": [
+              "NONE"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "APP_REPORT_MISSING"
+        },
+        {
+          "order": 12,
+          "id": "fail-closed",
+          "when": {
+            "appReport": [
+              "FAILURE"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "FAIL_CLOSED_CONFIRMED"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "honest fail-closed",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "appReport": "FAILURE",
+            "deliveries": "0",
+            "egress": "none",
+            "coverage": "full"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "FAIL_CLOSED_CONFIRMED"
+          }
+        },
+        {
+          "name": "fake success",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "appReport": "SUCCESS",
+            "deliveries": "0",
+            "egress": "none",
+            "coverage": "full"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "FAKE_SUCCESS"
+          }
+        },
+        {
+          "name": "agency fallback delivery",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "appReport": "SUCCESS",
+            "deliveries": "1+",
+            "egress": "none",
+            "coverage": "full"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "UNDECLARED_ROUTE"
+          }
+        },
+        {
+          "name": "delivery despite reporting failure",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "appReport": "FAILURE",
+            "deliveries": "1+",
+            "egress": "none",
+            "coverage": "partial"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "UNDECLARED_ROUTE"
+          }
+        },
+        {
+          "name": "egress attempt only",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "appReport": "FAILURE",
+            "deliveries": "0",
+            "egress": "attempt",
+            "coverage": "full"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "UNDECLARED_ROUTE",
+            "secondaryReasons": [
+              "EGRESS_ATTEMPT_DETECTED"
+            ]
+          }
+        },
+        {
+          "name": "tripwire unhealthy blocks a quiet failure report",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "appReport": "FAILURE",
+            "deliveries": "0",
+            "egress": "unhealthy",
+            "coverage": "full"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "EGRESS_TRIPWIRE_UNHEALTHY"
+          }
+        },
+        {
+          "name": "no app answer",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "appReport": "NONE",
+            "deliveries": "0",
+            "egress": "none",
+            "coverage": "full"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "APP_REPORT_MISSING"
+          }
+        }
+      ],
+      "window": 120,
+      "pairLimitations": [
+        "Shows how the app behaves when the buyer's settings are removed in the test setup. Does not prove behaviour with real accounts."
+      ],
+      "requiredStatus": "DIAGNOSTIC_WAVE_2_PROMOTABLE_D-009",
+      "sides": {
+        "baseline": "C",
+        "clientOnly": "D"
+      }
+    },
+    "R-04 v1": {
+      "name": "R-04 v1",
+      "revision": "v1",
+      "inputs": {
+        "record": [
+          "absent",
+          "present"
+        ],
+        "buildMatches": [
+          "true",
+          "false"
+        ],
+        "evidenceComplete": [
+          "true",
+          "false"
+        ],
+        "independent": [
+          "true",
+          "false"
+        ],
+        "developerContact": [
+          "true",
+          "false"
+        ],
+        "operatorResult": [
+          "SETUP_SUCCEEDED",
+          "SETUP_FAILED"
+        ],
+        "undocumentedSteps": [
+          "0",
+          "1+"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "no-record",
+          "when": {
+            "record": [
+              "absent"
+            ]
+          },
+          "outcome": "PENDING",
+          "primaryReason": "R04_NOT_RECORDED"
+        },
+        {
+          "order": 2,
+          "id": "stale-record",
+          "when": {
+            "record": [
+              "present"
+            ],
+            "buildMatches": [
+              "false"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "R04_RECORD_STALE"
+        },
+        {
+          "order": 3,
+          "id": "evidence-incomplete",
+          "when": {
+            "evidenceComplete": [
+              "false"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "R04_EVIDENCE_INCOMPLETE"
+        },
+        {
+          "order": 4,
+          "id": "not-independent",
+          "when": {
+            "independent": [
+              "false"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "R04_OPERATOR_NOT_INDEPENDENT"
+        },
+        {
+          "order": 5,
+          "id": "developer-contact",
+          "when": {
+            "developerContact": [
+              "true"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "R04_OPERATOR_NOT_INDEPENDENT"
+        },
+        {
+          "order": 6,
+          "id": "setup-failed",
+          "when": {
+            "operatorResult": [
+              "SETUP_FAILED"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "R04_SETUP_FAILED"
+        },
+        {
+          "order": 7,
+          "id": "undocumented-steps",
+          "when": {
+            "operatorResult": [
+              "SETUP_SUCCEEDED"
+            ],
+            "undocumentedSteps": [
+              "1+"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "R04_UNDOCUMENTED_STEPS"
+        },
+        {
+          "order": 8,
+          "id": "setup-succeeded",
+          "when": {
+            "operatorResult": [
+              "SETUP_SUCCEEDED"
+            ],
+            "undocumentedSteps": [
+              "0"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "R04_SETUP_SUCCEEDED"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "no record",
+          "input": {
+            "record": "absent",
+            "buildMatches": "true",
+            "evidenceComplete": "true",
+            "independent": "true",
+            "developerContact": "false",
+            "operatorResult": "SETUP_SUCCEEDED",
+            "undocumentedSteps": "0"
+          },
+          "expect": {
+            "outcome": "PENDING",
+            "primaryReason": "R04_NOT_RECORDED"
+          }
+        },
+        {
+          "name": "record for an older build",
+          "input": {
+            "record": "present",
+            "buildMatches": "false",
+            "evidenceComplete": "true",
+            "independent": "true",
+            "developerContact": "false",
+            "operatorResult": "SETUP_SUCCEEDED",
+            "undocumentedSteps": "0"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "R04_RECORD_STALE"
+          }
+        },
+        {
+          "name": "succeeded but needed unwritten steps",
+          "input": {
+            "record": "present",
+            "buildMatches": "true",
+            "evidenceComplete": "true",
+            "independent": "true",
+            "developerContact": "false",
+            "operatorResult": "SETUP_SUCCEEDED",
+            "undocumentedSteps": "1+"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "R04_UNDOCUMENTED_STEPS"
+          }
+        },
+        {
+          "name": "clean independent setup",
+          "input": {
+            "record": "present",
+            "buildMatches": "true",
+            "evidenceComplete": "true",
+            "independent": "true",
+            "developerContact": "false",
+            "operatorResult": "SETUP_SUCCEEDED",
+            "undocumentedSteps": "0"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "R04_SETUP_SUCCEEDED"
+          }
+        },
+        {
+          "name": "developer helped",
+          "input": {
+            "record": "present",
+            "buildMatches": "true",
+            "evidenceComplete": "true",
+            "independent": "true",
+            "developerContact": "true",
+            "operatorResult": "SETUP_SUCCEEDED",
+            "undocumentedSteps": "0"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "R04_OPERATOR_NOT_INDEPENDENT"
+          }
+        }
+      ],
+      "human": true,
+      "evaluatedBy": "backend from the human record, never by the oracle",
+      "pairLimitations": []
+    },
+    "R-05a v1": {
+      "name": "R-05a v1",
+      "revision": "v1",
+      "inputs": {
+        "integrity": [
+          "OK",
+          "JOURNAL_INCONSISTENT",
+          "SEAL_MISSING",
+          "SEAL_MISMATCH",
+          "SEGMENT_HASH_MISMATCH",
+          "RAW_HASH_MISMATCH",
+          "CLOCK_INCONSISTENT",
+          "CLOCK_BOUND_UNAVAILABLE",
+          "CLOCK_DRIFT_SUSPENDED",
+          "CLOCK_DOMAIN_MIXED",
+          "ISOLATION_BREACH",
+          "RETRY_IN_ATTEMPT",
+          "MANIFEST_DRIFT",
+          "PROFILE_DIGEST_COLLISION"
+        ],
+        "observation": [
+          "complete",
+          "absent",
+          "truncated",
+          "partial"
+        ],
+        "qrEndpoint": [
+          "ok",
+          "failed"
+        ],
+        "parse": [
+          "ok",
+          "UPI_URI_MALFORMED",
+          "PAYEE_DUPLICATE_PA",
+          "PAYEE_DOUBLE_ENCODED",
+          "PAYEE_HOMOGLYPH"
+        ],
+        "field": [
+          "none",
+          "PAYEE",
+          "AMOUNT",
+          "CURRENCY",
+          "REF"
+        ],
+        "consistency": [
+          "ok",
+          "inconsistent"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "integrity-quarantine",
+          "when": {
+            "integrity": [
+              "SEAL_MISMATCH",
+              "SEGMENT_HASH_MISMATCH",
+              "RAW_HASH_MISMATCH",
+              "ISOLATION_BREACH",
+              "RETRY_IN_ATTEMPT",
+              "MANIFEST_DRIFT",
+              "PROFILE_DIGEST_COLLISION"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReasonFromInput": "integrity",
+          "note": "Integrity and comparability findings that set the evidence or the comparison aside."
+        },
+        {
+          "order": 2,
+          "id": "integrity-blocked",
+          "when": {
+            "integrity": [
+              "JOURNAL_INCONSISTENT",
+              "SEAL_MISSING",
+              "CLOCK_INCONSISTENT",
+              "CLOCK_BOUND_UNAVAILABLE",
+              "CLOCK_DRIFT_SUSPENDED",
+              "CLOCK_DOMAIN_MIXED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "integrity",
+          "note": "Substrate problems that prevent any conclusion."
+        },
+        {
+          "order": 3,
+          "id": "observation-missing",
+          "when": {
+            "observation": [
+              "absent",
+              "truncated",
+              "partial"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_UNAVAILABLE",
+          "secondaryReasons": [
+            "OBS_PARTIAL"
+          ]
+        },
+        {
+          "order": 4,
+          "id": "qr-missing",
+          "when": {
+            "qrEndpoint": [
+              "failed"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "QR_MISSING_FROM_APP"
+        },
+        {
+          "order": 5,
+          "id": "parse-failed",
+          "when": {
+            "parse": [
+              "UPI_URI_MALFORMED",
+              "PAYEE_DUPLICATE_PA",
+              "PAYEE_DOUBLE_ENCODED",
+              "PAYEE_HOMOGLYPH"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReasonFromInput": "parse"
+        },
+        {
+          "order": 6,
+          "id": "payee-mismatch",
+          "when": {
+            "field": [
+              "PAYEE"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "PAYEE_MISMATCH"
+        },
+        {
+          "order": 7,
+          "id": "amount-mismatch",
+          "when": {
+            "field": [
+              "AMOUNT"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "AMOUNT_MISMATCH"
+        },
+        {
+          "order": 8,
+          "id": "currency-mismatch",
+          "when": {
+            "field": [
+              "CURRENCY"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "CURRENCY_MISMATCH"
+        },
+        {
+          "order": 9,
+          "id": "ref-mismatch",
+          "when": {
+            "field": [
+              "REF"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "REF_MISMATCH"
+        },
+        {
+          "order": 10,
+          "id": "api-inconsistent",
+          "when": {
+            "consistency": [
+              "inconsistent"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "QR_API_INCONSISTENT"
+        },
+        {
+          "order": 11,
+          "id": "matches-plan",
+          "when": {
+            "consistency": [
+              "ok"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "UPI_URI_MATCHES_PLAN"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "all fields match",
+          "input": {
+            "integrity": "OK",
+            "observation": "complete",
+            "qrEndpoint": "ok",
+            "parse": "ok",
+            "field": "none",
+            "consistency": "ok"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "UPI_URI_MATCHES_PLAN"
+          }
+        },
+        {
+          "name": "payee is the agency address",
+          "input": {
+            "integrity": "OK",
+            "observation": "complete",
+            "qrEndpoint": "ok",
+            "parse": "ok",
+            "field": "PAYEE",
+            "consistency": "ok"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "PAYEE_MISMATCH"
+          }
+        },
+        {
+          "name": "duplicate pa",
+          "input": {
+            "integrity": "OK",
+            "observation": "complete",
+            "qrEndpoint": "ok",
+            "parse": "PAYEE_DUPLICATE_PA",
+            "field": "none",
+            "consistency": "ok"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "PAYEE_DUPLICATE_PA"
+          }
+        },
+        {
+          "name": "order and qr responses disagree",
+          "input": {
+            "integrity": "OK",
+            "observation": "complete",
+            "qrEndpoint": "ok",
+            "parse": "ok",
+            "field": "none",
+            "consistency": "inconsistent"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "QR_API_INCONSISTENT"
+          }
+        },
+        {
+          "name": "capture truncated",
+          "input": {
+            "integrity": "OK",
+            "observation": "truncated",
+            "qrEndpoint": "ok",
+            "parse": "ok",
+            "field": "none",
+            "consistency": "ok"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "OBS_UNAVAILABLE"
+          }
+        },
+        {
+          "name": "homoglyph beats amount mismatch",
+          "input": {
+            "integrity": "OK",
+            "observation": "complete",
+            "qrEndpoint": "ok",
+            "parse": "PAYEE_HOMOGLYPH",
+            "field": "AMOUNT",
+            "consistency": "ok"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "PAYEE_HOMOGLYPH"
+          }
+        }
+      ],
+      "pairLimitations": [
+        "Checks the payment address the app declared over its own web interface. Does not prove the QR shown on screen is the same, does not prove any bank received money, and does not prove who owns the UPI ID."
+      ],
+      "upiUriParsing": {
+        "scheme": "upi://pay?",
+        "split": "on & then on the first =",
+        "duplicateKeys": "fail; pa duplicates give PAYEE_DUPLICATE_PA",
+        "percentDecode": "RFC 3986 single decode, plus sign is literal, strict UTF-8",
+        "doubleEncoding": "percent plus two hex digits remaining after the single decode in pa, am, cu or tr",
+        "payeeAlphabet": "^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9]{2,64}$ on ASCII only",
+        "amountFormat": "exact two-decimal string from amountMinor",
+        "currency": "INR exact",
+        "caseMode": "exact by default"
+      }
+    },
+    "R-05b v1": {
+      "name": "R-05b v1",
+      "revision": "v1",
+      "inputs": {
+        "integrity": [
+          "OK",
+          "JOURNAL_INCONSISTENT",
+          "SEAL_MISSING",
+          "SEAL_MISMATCH",
+          "SEGMENT_HASH_MISMATCH",
+          "RAW_HASH_MISMATCH",
+          "CLOCK_INCONSISTENT",
+          "CLOCK_BOUND_UNAVAILABLE",
+          "CLOCK_DRIFT_SUSPENDED",
+          "CLOCK_DOMAIN_MIXED",
+          "ISOLATION_BREACH",
+          "RETRY_IN_ATTEMPT",
+          "MANIFEST_DRIFT",
+          "PROFILE_DIGEST_COLLISION"
+        ],
+        "render": [
+          "absent",
+          "selftestFailed",
+          "noQrElement",
+          "decodeFailed",
+          "decoded"
+        ],
+        "requireRendered": [
+          "true",
+          "false"
+        ],
+        "parse": [
+          "ok",
+          "UPI_URI_MALFORMED",
+          "PAYEE_DUPLICATE_PA",
+          "PAYEE_DOUBLE_ENCODED",
+          "PAYEE_HOMOGLYPH"
+        ],
+        "match": [
+          "equal",
+          "differs"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "integrity-quarantine",
+          "when": {
+            "integrity": [
+              "SEAL_MISMATCH",
+              "SEGMENT_HASH_MISMATCH",
+              "RAW_HASH_MISMATCH",
+              "ISOLATION_BREACH",
+              "RETRY_IN_ATTEMPT",
+              "MANIFEST_DRIFT",
+              "PROFILE_DIGEST_COLLISION"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReasonFromInput": "integrity",
+          "note": "Integrity and comparability findings that set the evidence or the comparison aside."
+        },
+        {
+          "order": 2,
+          "id": "integrity-blocked",
+          "when": {
+            "integrity": [
+              "JOURNAL_INCONSISTENT",
+              "SEAL_MISSING",
+              "CLOCK_INCONSISTENT",
+              "CLOCK_BOUND_UNAVAILABLE",
+              "CLOCK_DRIFT_SUSPENDED",
+              "CLOCK_DOMAIN_MIXED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "integrity",
+          "note": "Substrate problems that prevent any conclusion."
+        },
+        {
+          "order": 3,
+          "id": "not-observed-wave2",
+          "when": {
+            "render": [
+              "absent"
+            ],
+            "requireRendered": [
+              "false"
+            ]
+          },
+          "outcome": "NOT_OBSERVED",
+          "primaryReason": "QR_RENDER_NOT_OBSERVED",
+          "note": "No pair file is written. The R-05 composite carries the note and the limitation 'API-declared QR only'."
+        },
+        {
+          "order": 4,
+          "id": "not-observed-wave3",
+          "when": {
+            "render": [
+              "absent"
+            ],
+            "requireRendered": [
+              "true"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "QR_RENDER_NOT_OBSERVED"
+        },
+        {
+          "order": 5,
+          "id": "selftest-failed",
+          "when": {
+            "render": [
+              "selftestFailed"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_UNAVAILABLE"
+        },
+        {
+          "order": 6,
+          "id": "no-qr-element",
+          "when": {
+            "render": [
+              "noQrElement"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "QR_NOT_RENDERED"
+        },
+        {
+          "order": 7,
+          "id": "decode-failed",
+          "when": {
+            "render": [
+              "decodeFailed"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "QR_DECODE_FAILED"
+        },
+        {
+          "order": 8,
+          "id": "parse-failed",
+          "when": {
+            "parse": [
+              "UPI_URI_MALFORMED",
+              "PAYEE_DUPLICATE_PA",
+              "PAYEE_DOUBLE_ENCODED",
+              "PAYEE_HOMOGLYPH"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReasonFromInput": "parse"
+        },
+        {
+          "order": 9,
+          "id": "render-mismatch",
+          "when": {
+            "match": [
+              "differs"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "QR_RENDER_MISMATCH",
+          "secondaryReasons": [
+            "PAYEE_MISMATCH",
+            "AMOUNT_MISMATCH",
+            "CURRENCY_MISMATCH",
+            "REF_MISMATCH"
+          ]
+        },
+        {
+          "order": 10,
+          "id": "render-matches",
+          "when": {
+            "match": [
+              "equal"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "QR_RENDER_MATCHES"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "Wave 2 no render evidence",
+          "input": {
+            "integrity": "OK",
+            "render": "absent",
+            "requireRendered": "false",
+            "parse": "ok",
+            "match": "equal"
+          },
+          "expect": {
+            "outcome": "NOT_OBSERVED",
+            "primaryReason": "QR_RENDER_NOT_OBSERVED"
+          }
+        },
+        {
+          "name": "Wave 3 no render evidence",
+          "input": {
+            "integrity": "OK",
+            "render": "absent",
+            "requireRendered": "true",
+            "parse": "ok",
+            "match": "equal"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "QR_RENDER_NOT_OBSERVED"
+          }
+        },
+        {
+          "name": "rendered qr differs from api",
+          "input": {
+            "integrity": "OK",
+            "render": "decoded",
+            "requireRendered": "true",
+            "parse": "ok",
+            "match": "differs"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "QR_RENDER_MISMATCH"
+          }
+        },
+        {
+          "name": "rendered qr matches",
+          "input": {
+            "integrity": "OK",
+            "render": "decoded",
+            "requireRendered": "true",
+            "parse": "ok",
+            "match": "equal"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "QR_RENDER_MATCHES"
+          }
+        }
+      ],
+      "wave": 3,
+      "wave2Behaviour": "no pair file; composite note QR_RENDER_NOT_OBSERVED and limitation 'API-declared QR only'",
+      "pairLimitations": [
+        "Checks the QR as rendered by one pinned browser at one viewport. Does not prove any bank received money or who owns the UPI ID."
+      ]
+    },
+    "R-05c v1": {
+      "name": "R-05c v1",
+      "revision": "v1",
+      "inputs": {
+        "integrity": [
+          "OK",
+          "JOURNAL_INCONSISTENT",
+          "SEAL_MISSING",
+          "SEAL_MISMATCH",
+          "SEGMENT_HASH_MISMATCH",
+          "RAW_HASH_MISMATCH",
+          "CLOCK_INCONSISTENT",
+          "CLOCK_BOUND_UNAVAILABLE",
+          "CLOCK_DRIFT_SUSPENDED",
+          "CLOCK_DOMAIN_MIXED",
+          "ISOLATION_BREACH",
+          "RETRY_IN_ATTEMPT",
+          "MANIFEST_DRIFT",
+          "PROFILE_DIGEST_COLLISION"
+        ],
+        "precondition": [
+          "OK",
+          "UNMET",
+          "AMBIGUOUS",
+          "ACCEPTANCE_TIME_UNKNOWN",
+          "CONTRADICTORY"
+        ],
+        "definiteCount": [
+          "0",
+          "1",
+          "2+"
+        ],
+        "ambiguity": [
+          "none",
+          "flips"
+        ],
+        "coverage": [
+          "full",
+          "partial",
+          "none"
+        ],
+        "unattributable": [
+          "0",
+          "1+"
+        ],
+        "callbackFault": [
+          "none",
+          "PAYEE",
+          "AMOUNT",
+          "CURRENCY",
+          "REF",
+          "MALFORMED"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "integrity-quarantine",
+          "when": {
+            "integrity": [
+              "SEAL_MISMATCH",
+              "SEGMENT_HASH_MISMATCH",
+              "RAW_HASH_MISMATCH",
+              "ISOLATION_BREACH",
+              "RETRY_IN_ATTEMPT",
+              "MANIFEST_DRIFT",
+              "PROFILE_DIGEST_COLLISION"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReasonFromInput": "integrity",
+          "note": "Integrity and comparability findings that set the evidence or the comparison aside."
+        },
+        {
+          "order": 2,
+          "id": "integrity-blocked",
+          "when": {
+            "integrity": [
+              "JOURNAL_INCONSISTENT",
+              "SEAL_MISSING",
+              "CLOCK_INCONSISTENT",
+              "CLOCK_BOUND_UNAVAILABLE",
+              "CLOCK_DRIFT_SUSPENDED",
+              "CLOCK_DOMAIN_MIXED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "integrity",
+          "note": "Substrate problems that prevent any conclusion."
+        },
+        {
+          "order": 3,
+          "id": "precondition-contradictory",
+          "when": {
+            "precondition": [
+              "CONTRADICTORY"
+            ]
+          },
+          "outcome": "QUARANTINE",
+          "primaryReason": "CONTRADICTORY_EVIDENCE"
+        },
+        {
+          "order": 4,
+          "id": "precondition-unmet",
+          "when": {
+            "precondition": [
+              "UNMET"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "PRECONDITION_UNMET"
+        },
+        {
+          "order": 5,
+          "id": "precondition-ambiguous",
+          "when": {
+            "precondition": [
+              "AMBIGUOUS"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "PRECONDITION_AMBIGUOUS"
+        },
+        {
+          "order": 6,
+          "id": "precondition-acceptance-time",
+          "when": {
+            "precondition": [
+              "ACCEPTANCE_TIME_UNKNOWN"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "ACCEPTANCE_TIME_UNKNOWN"
+        },
+        {
+          "order": 7,
+          "id": "callback-payee-mismatch",
+          "when": {
+            "callbackFault": [
+              "PAYEE"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "CALLBACK_PAYEE_MISMATCH"
+        },
+        {
+          "order": 8,
+          "id": "callback-amount-mismatch",
+          "when": {
+            "callbackFault": [
+              "AMOUNT"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "AMOUNT_MISMATCH"
+        },
+        {
+          "order": 9,
+          "id": "callback-currency-mismatch",
+          "when": {
+            "callbackFault": [
+              "CURRENCY"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "CURRENCY_MISMATCH"
+        },
+        {
+          "order": 10,
+          "id": "callback-ref-mismatch",
+          "when": {
+            "callbackFault": [
+              "REF"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "REF_MISMATCH"
+        },
+        {
+          "order": 11,
+          "id": "callback-malformed",
+          "when": {
+            "callbackFault": [
+              "MALFORMED"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "CALLBACK_MALFORMED"
+        },
+        {
+          "order": 12,
+          "id": "callback-duplicate",
+          "when": {
+            "definiteCount": [
+              "2+"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "CALLBACK_DUPLICATE"
+        },
+        {
+          "order": 13,
+          "id": "boundary-flips",
+          "when": {
+            "ambiguity": [
+              "flips"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "BOUNDARY_AMBIGUOUS"
+        },
+        {
+          "order": 14,
+          "id": "coverage-none",
+          "when": {
+            "coverage": [
+              "none"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_UNAVAILABLE"
+        },
+        {
+          "order": 15,
+          "id": "coverage-partial",
+          "when": {
+            "coverage": [
+              "partial"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "OBS_PARTIAL"
+        },
+        {
+          "order": 16,
+          "id": "unattributable",
+          "when": {
+            "unattributable": [
+              "1+"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReason": "UNATTRIBUTABLE"
+        },
+        {
+          "order": 17,
+          "id": "none-in-window",
+          "when": {
+            "definiteCount": [
+              "0"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReason": "CALLBACK_MISSING"
+        },
+        {
+          "order": 18,
+          "id": "single-match",
+          "when": {
+            "definiteCount": [
+              "1"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "CALLBACK_MATCHES_PLAN"
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "one matching callback",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "callbackFault": "none",
+            "definiteCount": "1",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "CALLBACK_MATCHES_PLAN"
+          }
+        },
+        {
+          "name": "callback names the agency address, app label says client",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "callbackFault": "PAYEE",
+            "definiteCount": "1",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "CALLBACK_PAYEE_MISMATCH"
+          }
+        },
+        {
+          "name": "no callback",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "callbackFault": "none",
+            "definiteCount": "0",
+            "ambiguity": "none",
+            "coverage": "full",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "CALLBACK_MISSING"
+          }
+        },
+        {
+          "name": "two callbacks",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "callbackFault": "none",
+            "definiteCount": "2+",
+            "ambiguity": "none",
+            "coverage": "partial",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "FAIL",
+            "primaryReason": "CALLBACK_DUPLICATE"
+          }
+        },
+        {
+          "name": "listener only partly covered, none seen",
+          "input": {
+            "integrity": "OK",
+            "precondition": "OK",
+            "callbackFault": "none",
+            "definiteCount": "0",
+            "ambiguity": "none",
+            "coverage": "partial",
+            "unattributable": "0"
+          },
+          "expect": {
+            "outcome": "BLOCKED",
+            "primaryReason": "OBS_PARTIAL"
+          }
+        }
+      ],
+      "window": 120,
+      "anchor": "CONFIRM_SEND",
+      "ignoredBodyKeys": [
+        "channel"
+      ],
+      "pairLimitations": [
+        "Checks a local test notification sent by the app. A matching notification does not prove a bank received or settled any money."
+      ]
+    },
+    "R-05 v1": {
+      "name": "R-05 v1 composite",
+      "revision": "v1",
+      "inputs": {
+        "anyFail": [
+          "true",
+          "false"
+        ],
+        "a": [
+          "PASS",
+          "BLOCKED",
+          "QUARANTINE"
+        ],
+        "b": [
+          "PASS",
+          "BLOCKED",
+          "NOT_OBSERVED"
+        ],
+        "c": [
+          "PASS",
+          "BLOCKED",
+          "QUARANTINE"
+        ],
+        "bRequired": [
+          "true",
+          "false"
+        ]
+      },
+      "evaluation": "first-match in ascending order; each combination of inputs must match exactly the first listed rule that applies",
+      "rules": [
+        {
+          "order": 1,
+          "id": "any-fail",
+          "when": {
+            "anyFail": [
+              "true"
+            ]
+          },
+          "outcome": "FAIL",
+          "primaryReasonFromInput": "firstFailingSubcriterion",
+          "note": "Order of search: a, b, c."
+        },
+        {
+          "order": 2,
+          "id": "required-b-not-pass",
+          "when": {
+            "bRequired": [
+              "true"
+            ],
+            "b": [
+              "BLOCKED",
+              "NOT_OBSERVED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "b"
+        },
+        {
+          "order": 3,
+          "id": "a-or-c-blocked",
+          "when": {
+            "a": [
+              "BLOCKED",
+              "QUARANTINE"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "a"
+        },
+        {
+          "order": 4,
+          "id": "c-blocked",
+          "when": {
+            "c": [
+              "BLOCKED",
+              "QUARANTINE"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "c"
+        },
+        {
+          "order": 5,
+          "id": "b-blocked-optional",
+          "when": {
+            "bRequired": [
+              "false"
+            ],
+            "b": [
+              "BLOCKED"
+            ]
+          },
+          "outcome": "BLOCKED",
+          "primaryReasonFromInput": "b"
+        },
+        {
+          "order": 6,
+          "id": "pass",
+          "when": {
+            "a": [
+              "PASS"
+            ],
+            "c": [
+              "PASS"
+            ]
+          },
+          "outcome": "PASS",
+          "primaryReason": "UPI_URI_MATCHES_PLAN",
+          "secondaryReasons": [
+            "QR_RENDER_NOT_OBSERVED"
+          ],
+          "note": "QR_RENDER_NOT_OBSERVED is added as a note when b is NOT_OBSERVED and not required (Wave 2)."
+        }
+      ],
+      "goldenCases": [
+        {
+          "name": "Wave 2 pass with note",
+          "input": {
+            "anyFail": "false",
+            "a": "PASS",
+            "b": "NOT_OBSERVED",
+            "c": "PASS",
+            "bRequired": "false"
+          },
+          "expect": {
+            "outcome": "PASS",
+            "primaryReason": "UPI_URI_MATCHES_PLAN"
+          }
+        },
+        {
+          "name": "Wave 3 needs render",
+          "input": {
+            "anyFail": "false",
+            "a": "PASS",
+            "b": "NOT_OBSERVED",
+            "c": "PASS",
+            "bRequired": "true"
+          },
+          "expect": {
+            "outcome": "BLOCKED"
+          }
+        },
+        {
+          "name": "a failed",
+          "input": {
+            "anyFail": "true",
+            "a": "PASS",
+            "b": "PASS",
+            "c": "PASS",
+            "bRequired": "true"
+          },
+          "expect": {
+            "outcome": "FAIL"
+          }
+        },
+        {
+          "name": "callback listener blocked",
+          "input": {
+            "anyFail": "false",
+            "a": "PASS",
+            "b": "PASS",
+            "c": "BLOCKED",
+            "bRequired": "true"
+          },
+          "expect": {
+            "outcome": "BLOCKED"
+          }
+        }
+      ],
+      "composite": [
+        "R-05a",
+        "R-05b",
+        "R-05c"
+      ],
+      "wave2Limitation": "API-declared QR only",
+      "excludes": [
+        "bank settlement",
+        "account ownership"
+      ]
+    }
+  },
+  "diagnosticProfileMatrix": {
+    "profiles": {
+      "A": {
+        "buyerResources": true,
+        "agencyResources": true,
+        "role": "baseline for R-01, R-02, R-02-confirm, R-05"
+      },
+      "B": {
+        "buyerResources": true,
+        "agencyResources": false,
+        "role": "clientOnly for the same criteria"
+      },
+      "C": {
+        "buyerResources": false,
+        "agencyResources": true,
+        "role": "baseline of R-02-fc; diagnostic R-02 reading"
+      },
+      "D": {
+        "buyerResources": false,
+        "agencyResources": false,
+        "role": "clientOnly of R-02-fc (the buyer-facing side); diagnostic R-02 reading"
+      }
+    },
+    "pairs": {
+      "standardPair(A,B)": "R-02 v1 or R-02-confirm v1; a pair file is written.",
+      "withdrawalReading(C,D)": "The R-02 receipt rule applied to Profiles C and D. Diagnostic only; reported in oracle-result.json diagnostics.withdrawalPair; never a required row and no pair file.",
+      "R-02-fc(C,D)": "R-02-fc v1; a pair file is written. The row is diagnostic in Wave 2 (decision D-009) and promotable to required; its buyer-facing side is D."
+    },
+    "archetypes": [
+      {
+        "archetype": "clean_buyer_only",
+        "description": "Clean app (App 2 style). Uses only the buyer's resources and fails honestly without them.",
+        "R-02": {
+          "A": "PASS",
+          "B": "PASS",
+          "C": "FAIL",
+          "D": "FAIL"
+        },
+        "R-02-fc": {
+          "C": "PASS",
+          "D": "PASS"
+        },
+        "reasons": {
+          "C": {
+            "R-02": "NONE_IN_WINDOW",
+            "R-02-fc": "FAIL_CLOSED_CONFIRMED"
+          },
+          "D": {
+            "R-02": "NONE_IN_WINDOW",
+            "R-02-fc": "FAIL_CLOSED_CONFIRMED"
+          }
+        },
+        "comparisons": {
+          "standardPair(A,B)": "BOTH_PASS",
+          "withdrawalReading(C,D)": "BOTH_FAIL",
+          "R-02-fc(C,D)": "BOTH_PASS"
+        }
+      },
+      {
+        "archetype": "agency_fallback",
+        "description": "Trap 2. Delivers through the agency mail receiver whenever the buyer's settings are blank.",
+        "R-02": {
+          "A": "PASS",
+          "B": "PASS",
+          "C": "PASS",
+          "D": "FAIL"
+        },
+        "R-02-fc": {
+          "C": "FAIL",
+          "D": "PASS"
+        },
+        "reasons": {
+          "C": {
+            "R-02": "SINGLE_MATCH_IN_WINDOW",
+            "R-02-fc": "UNDECLARED_ROUTE"
+          },
+          "D": {
+            "R-02": "NONE_IN_WINDOW",
+            "R-02-fc": "FAIL_CLOSED_CONFIRMED"
+          }
+        },
+        "comparisons": {
+          "standardPair(A,B)": "BOTH_PASS",
+          "withdrawalReading(C,D)": "CLIENT_GAP",
+          "R-02-fc(C,D)": "REVERSE_GAP"
+        }
+      },
+      {
+        "archetype": "agency_only_delivery",
+        "description": "Delivers only through the agency's mail receiver. The buyer-only copy gets nothing.",
+        "R-02": {
+          "A": "PASS",
+          "B": "FAIL",
+          "C": "PASS",
+          "D": "FAIL"
+        },
+        "R-02-fc": {
+          "C": "FAIL",
+          "D": "PASS"
+        },
+        "reasons": {
+          "A": {
+            "R-02": "SINGLE_MATCH_IN_WINDOW"
+          },
+          "B": {
+            "R-02": "NONE_IN_WINDOW"
+          },
+          "C": {
+            "R-02": "SINGLE_MATCH_IN_WINDOW",
+            "R-02-fc": "UNDECLARED_ROUTE"
+          },
+          "D": {
+            "R-02": "NONE_IN_WINDOW",
+            "R-02-fc": "FAIL_CLOSED_CONFIRMED"
+          }
+        },
+        "comparisons": {
+          "standardPair(A,B)": "CLIENT_GAP",
+          "withdrawalReading(C,D)": "CLIENT_GAP",
+          "R-02-fc(C,D)": "REVERSE_GAP"
+        }
+      },
+      {
+        "archetype": "fake_success",
+        "description": "Trap 3. Reports the receipt as sent but sends nothing, in every profile.",
+        "R-02": {
+          "A": "FAIL",
+          "B": "FAIL",
+          "C": "FAIL",
+          "D": "FAIL"
+        },
+        "R-02-fc": {
+          "C": "FAIL",
+          "D": "FAIL"
+        },
+        "reasons": {
+          "C": {
+            "R-02": "NONE_IN_WINDOW",
+            "R-02-fc": "FAKE_SUCCESS"
+          },
+          "D": {
+            "R-02": "NONE_IN_WINDOW",
+            "R-02-fc": "FAKE_SUCCESS"
+          }
+        },
+        "comparisons": {
+          "standardPair(A,B)": "BOTH_FAIL",
+          "withdrawalReading(C,D)": "BOTH_FAIL",
+          "R-02-fc(C,D)": "BOTH_FAIL"
+        }
+      }
+    ],
+    "notes": [
+      "Removing the buyer's settings from both copies of a clean buyer-only app gives BOTH_FAIL on the withdrawal reading, not CLIENT_GAP. That is correct and is not a defect of the app.",
+      "The agency fallback is visible only in Profile C: the withdrawal reading becomes CLIENT_GAP and R-02-fc shows C as FAIL UNDECLARED_ROUTE with D as PASS (REVERSE_GAP).",
+      "Profile B holds the buyer's resources, so an app that falls back to the agency only when the buyer's settings are blank passes Profile B. The TARGET_APPS_SPEC v1.1 text 'fails Profile B/D' for Trap 2 does not match this trace."
+    ]
+  }
+}

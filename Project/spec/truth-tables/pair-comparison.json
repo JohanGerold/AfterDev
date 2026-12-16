@@ -1,0 +1,232 @@
+{
+  "pairComparisonVersion": "1.0",
+  "specRevision": "1.0",
+  "contract": "Project/contracts/pair.schema.json v1.0",
+  "outcomeDomain": [
+    "PASS",
+    "FAIL",
+    "BLOCKED"
+  ],
+  "comparisonDomain": [
+    "BOTH_PASS",
+    "CLIENT_GAP",
+    "REVERSE_GAP",
+    "BOTH_FAIL",
+    "INCONCLUSIVE"
+  ],
+  "orderedPairCount": 9,
+  "derivation": "comparison = BOTH_PASS if (PASS,PASS); CLIENT_GAP if (PASS,FAIL); REVERSE_GAP if (FAIL,PASS); BOTH_FAIL if (FAIL,FAIL); otherwise INCONCLUSIVE. Order is (baseline, clientOnly). A record whose stored comparison differs from this derivation is invalid.",
+  "table": [
+    {
+      "id": "01",
+      "baseline": "PASS",
+      "clientOnly": "PASS",
+      "comparison": "BOTH_PASS",
+      "exampleFile": "01-pass-pass.json",
+      "confirmedFailureSides": [],
+      "confirmedFailurePresent": false,
+      "baselineAnswer": "PASSED",
+      "clientOnlyAnswer": "PASSED",
+      "labelKey": "PASS|PASS",
+      "sidePreservation": null,
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "pass"
+    },
+    {
+      "id": "02",
+      "baseline": "PASS",
+      "clientOnly": "FAIL",
+      "comparison": "CLIENT_GAP",
+      "exampleFile": "02-pass-fail.json",
+      "confirmedFailureSides": [
+        "clientOnly"
+      ],
+      "confirmedFailurePresent": true,
+      "baselineAnswer": "PASSED",
+      "clientOnlyAnswer": "FAILED",
+      "labelKey": "PASS|FAIL",
+      "sidePreservation": null,
+      "dependencyClaim": "observed_only",
+      "reachesVerdictAs": "confirmed_failure"
+    },
+    {
+      "id": "03",
+      "baseline": "FAIL",
+      "clientOnly": "PASS",
+      "comparison": "REVERSE_GAP",
+      "exampleFile": "03-fail-pass.json",
+      "confirmedFailureSides": [
+        "baseline"
+      ],
+      "confirmedFailurePresent": true,
+      "baselineAnswer": "FAILED",
+      "clientOnlyAnswer": "PASSED",
+      "labelKey": "FAIL|PASS",
+      "sidePreservation": null,
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "confirmed_failure"
+    },
+    {
+      "id": "04",
+      "baseline": "FAIL",
+      "clientOnly": "FAIL",
+      "comparison": "BOTH_FAIL",
+      "exampleFile": "04-fail-fail.json",
+      "confirmedFailureSides": [
+        "baseline",
+        "clientOnly"
+      ],
+      "confirmedFailurePresent": true,
+      "baselineAnswer": "FAILED",
+      "clientOnlyAnswer": "FAILED",
+      "labelKey": "FAIL|FAIL",
+      "sidePreservation": null,
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "confirmed_failure"
+    },
+    {
+      "id": "05",
+      "baseline": "BLOCKED",
+      "clientOnly": "BLOCKED",
+      "comparison": "INCONCLUSIVE",
+      "exampleFile": "05-blocked-blocked.json",
+      "confirmedFailureSides": [],
+      "confirmedFailurePresent": false,
+      "baselineAnswer": "UNOBSERVED",
+      "clientOnlyAnswer": "UNOBSERVED",
+      "labelKey": "BLOCKED|BLOCKED",
+      "sidePreservation": "No side has a confirmed failure.",
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "unfinished"
+    },
+    {
+      "id": "06",
+      "baseline": "FAIL",
+      "clientOnly": "BLOCKED",
+      "comparison": "INCONCLUSIVE",
+      "exampleFile": "06-fail-blocked.json",
+      "confirmedFailureSides": [
+        "baseline"
+      ],
+      "confirmedFailurePresent": true,
+      "baselineAnswer": "FAILED",
+      "clientOnlyAnswer": "UNOBSERVED",
+      "labelKey": "FAIL|BLOCKED",
+      "sidePreservation": "A confirmed failure is present on the baseline side and must be shown as a failure, never as a neutral inconclusive result.",
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "confirmed_failure"
+    },
+    {
+      "id": "07",
+      "baseline": "PASS",
+      "clientOnly": "BLOCKED",
+      "comparison": "INCONCLUSIVE",
+      "exampleFile": "07-pass-blocked.json",
+      "confirmedFailureSides": [],
+      "confirmedFailurePresent": false,
+      "baselineAnswer": "PASSED",
+      "clientOnlyAnswer": "UNOBSERVED",
+      "labelKey": "PASS|BLOCKED",
+      "sidePreservation": "No side has a confirmed failure.",
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "unfinished"
+    },
+    {
+      "id": "08",
+      "baseline": "BLOCKED",
+      "clientOnly": "FAIL",
+      "comparison": "INCONCLUSIVE",
+      "exampleFile": "08-blocked-fail.json",
+      "confirmedFailureSides": [
+        "clientOnly"
+      ],
+      "confirmedFailurePresent": true,
+      "baselineAnswer": "UNOBSERVED",
+      "clientOnlyAnswer": "FAILED",
+      "labelKey": "BLOCKED|FAIL",
+      "sidePreservation": "A confirmed failure is present on the clientOnly side and must be shown as a failure, never as a neutral inconclusive result.",
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "confirmed_failure"
+    },
+    {
+      "id": "09",
+      "baseline": "BLOCKED",
+      "clientOnly": "PASS",
+      "comparison": "INCONCLUSIVE",
+      "exampleFile": "09-blocked-pass.json",
+      "confirmedFailureSides": [],
+      "confirmedFailurePresent": false,
+      "baselineAnswer": "UNOBSERVED",
+      "clientOnlyAnswer": "PASSED",
+      "labelKey": "BLOCKED|PASS",
+      "sidePreservation": "No side has a confirmed failure.",
+      "dependencyClaim": "none",
+      "reachesVerdictAs": "unfinished"
+    }
+  ],
+  "sidePreservationRules": [
+    {
+      "id": "SP1",
+      "when": {
+        "baseline": "BLOCKED",
+        "clientOnly": "FAIL"
+      },
+      "rule": "The comparison is INCONCLUSIVE but the confirmed client-only failure is preserved. It counts as a confirmed failure in the verdict and is labelled as a failure of the client-only setup."
+    },
+    {
+      "id": "SP2",
+      "when": {
+        "baseline": "FAIL",
+        "clientOnly": "BLOCKED"
+      },
+      "rule": "The comparison is INCONCLUSIVE but the confirmed baseline failure is preserved. It counts as a confirmed failure. The client-only answer is unknown."
+    },
+    {
+      "id": "SP3",
+      "when": {
+        "baseline": "PASS",
+        "clientOnly": "BLOCKED"
+      },
+      "rule": "The client-only answer is unknown. Never shown as a pass. The baseline pass is preserved."
+    },
+    {
+      "id": "SP4",
+      "when": {
+        "baseline": "BLOCKED",
+        "clientOnly": "PASS"
+      },
+      "rule": "The client-only side passed and the baseline was not observed. Shown as 'client-only passed, baseline unobserved'. It does not show that the agency is or is not needed."
+    },
+    {
+      "id": "SP5",
+      "when": {
+        "baseline": "BLOCKED",
+        "clientOnly": "BLOCKED"
+      },
+      "rule": "Nothing is known. Shown as unfinished."
+    },
+    {
+      "id": "SP6",
+      "when": "any",
+      "rule": "INCONCLUSIVE never hides a FAIL on either side and never counts as a pass."
+    },
+    {
+      "id": "SP7",
+      "when": "any",
+      "rule": "A single CLIENT_GAP is an observed use of the agency resource, not proven dependence. No label may state that the agency is required."
+    },
+    {
+      "id": "SP8",
+      "when": "any",
+      "rule": "A comparison quarantined for manifest drift or isolation breach has no comparison value. Each side's genuine outcome is kept in oracle-result.json and a FAIL side still counts as a confirmed failure flagged as not representative of the intended setup."
+    },
+    {
+      "id": "SP9",
+      "when": "any",
+      "rule": "A decisive FAIL under partial observer coverage cannot be written as a valid v1.0 side (observerHealthy must be true unless BLOCKED). The real outcome stays in oracle-result.json, no pair file is written, and the failure still counts."
+    }
+  ],
+  "limitations": [
+    "Frozen contract v1.0 is a summary format. Lifecycle, freshness, dispute and drift detail live in the ledger and oracle-result.json."
+  ]
+}

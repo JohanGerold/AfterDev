@@ -61,6 +61,18 @@ Use a trusted local fixture and synthetic artifacts. Start with explicit evidenc
 - **Rationale:** Guarantees that buyer-facing verdicts in `check.html` and technical evidence in `01`–`06` remain independently verifiable from sealed raw observations while preventing multi-AI write conflicts across Claude, Codex, Antigravity, and Friends 1–3.
 - **Affected tasks & evidence:** [[Implementation Architecture and Build Plan]], [[20261216-007-PLAN-Claude]], [[20261216-008-PLAN-Codex]]. All implementation tasks (`C1`–`G1`) remain `OPEN` on [[Task board]] pending human review of the 5 Wave 1 decision items.
 
+## 2026-12-16 · D-009 · Autonomous multi-AI build launch (recommended defaults approved)
+
+- **Proposer / Approver:** Human project lead (explicitly authorized starting the full build-audit-fix loop immediately with `claude-sonnet-5-5` High for Claude, `gpt-6.2-sol` High for Codex, and Antigravity coordinating, auditing, and building the viewer).
+- **Decision:** Launch Wave 1 → Wave 2 → Wave 3 implementation sequentially (one AI works exclusively on its active task until audited and fixed) adopting the 5 recommended defaults from [[Implementation Architecture and Build Plan]]:
+  1. Publish `TARGET_APPS_SPEC.md` v1.1 (separated ports `7101/7102/7111/7201/7202`, `test-confirm`, `?correlationId=` array, tags-only blind runs) and include `R-02-fc v1` as diagnostic in Wave 2 / promotable to required.
+  2. `R-05 v1` checks QR + callback routing only (excluding bank settlement/ownership), exact-case VPA comparison by default, `R-05a/c` in Wave 2 and `R-05b` rendered QR decode in Wave 3.
+  3. Support both trusted `R-01 v1` (owned fixture / declared SQLite schema) and honestly labeled behavioural `R-01-restart v1` (external storefronts).
+  4. Use supervised local processes + Windows Job Objects for owned fixture (Wave 2) and WSL2/Docker default-deny egress container execution for external storefronts (Wave 3).
+  5. Keep App 1 / App 2 in separate private repos outside `C:\WoxHack` and keep [[G1 - Review release and disclosure]] strictly `OPEN` for human sign-off.
+- **Safety boundaries preserved:** No real money, no personal UPI IDs, no external publication, no runner-generated fallback verdicts, strict `AGENTS.md` write-root isolation.
+- **Affected tasks & evidence:** Unlocks `C1`, `A1`, `C2`, `D1`, `D2`, `A2`, `I1`, `C3`, `D3`/`A3` preparation; `TARGET_APPS_SPEC.md` v1.1. `G1` remains `OPEN`.
+
 ## Pending human decisions
 
 Confirm event rules and constraints, disclosure strategy, allowed accounts, real pilot timing and commitments before they matter. See [[Human decisions]]. No approvals are inferred from silence.
