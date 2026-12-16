@@ -3,339 +3,194 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#040406">
+  <meta name="theme-color" content="#050507">
   <meta name="referrer" content="no-referrer">
-  <title>AfterDev — Independent handover verification</title>
+  <title>AfterDev — Check your app before you pay</title>
   <link rel="stylesheet" href="codex-startup.css">
-  <link id="fonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
   <script defer src="codex-startup.js"></script>
 </head>
 <body>
-<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="logo" viewBox="0 0 36 32"><path fill="#ff5500" d="M0 30 16 2h8L8 30z"/><path fill="#ff913c" d="m15 30 11-19 4 7-7 12z"/><path fill="#ffd3a5" d="m27 30 5-8 4 8z"/></symbol>
-  <symbol id="spark" viewBox="0 0 320 48"><path d="M0 39H24L33 32L40 37H55L66 19L72 40L80 35H100L110 17L118 29L128 26L140 39L148 36H162L175 23L185 27L197 6L204 25L214 23L225 39L236 34L240 20L248 15L260 32H274L283 24L292 27L302 9L310 19H320"/></symbol>
-  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+<svg class="symbols" aria-hidden="true">
+  <symbol id="store" viewBox="0 0 24 24"><path d="M4 11v10h16V11M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 9l1-6m5 6-1-6M9 21v-6h6v6"/></symbol>
+  <symbol id="pay" viewBox="0 0 24 24"><path d="M6 4h13M6 9h13M7 4c11 0 11 10 0 10l8 7"/></symbol>
+  <symbol id="upi" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M9 7h7m-7 3h7m-7-3c7 0 7 6 0 6l5 5"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v5m10-5v5M3 10h18m-12 5 2 2 4-4"/></symbol>
+  <symbol id="portal" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 8h20m-5 9c0-3-6-3-6 0M7 8v13"/><circle cx="14" cy="12" r="1.6"/></symbol>
+  <symbol id="apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="m14 6 4-4 4 4-4 4z"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
   <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></symbol>
-  <symbol id="data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
-  <symbol id="pay" viewBox="0 0 24 24"><path d="M6 4h13M6 9h13M6 4c11 0 11 10 0 10l8 7"/></symbol>
-  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="orders" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.3l9 5"/></symbol>
+  <symbol id="access" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6c0 8 2 12 9 16 7-4 9-8 9-16zM8 12l3 3 5-6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="chip" viewBox="0 0 48 38"><rect x="1" y="1" width="46" height="36" rx="7" fill="url(#metal)"/><path d="M1 13h14l5-5h8l5 5h14M1 25h14l5 5h8l5-5h14M15 13v12m18-12v12M10 1l10 7m8 22 10 7M10 37l10-7M28 8l10-7"/></symbol>
+  <symbol id="tap" viewBox="0 0 24 24"><path d="M4 9q2 3 0 6m4-8q3 5 0 10m4-12q4 7 0 14m4-17q6 10 0 20"/></symbol>
+  <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#757982"/><stop offset=".42" stop-color="#f4f5f7"/><stop offset=".74" stop-color="#9b9fa7"/><stop offset="1" stop-color="#d2d4db"/></linearGradient>
 </svg>
-<header>
-  <a href="#top" class="brand"><svg><use href="#logo"/></svg>AfterDev</a>
+<header class="topbar wrap" id="top">
+  <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 30 16 2h8L8 30z"/><path opacity=".76" d="m15 30 11-19 4 7-7 12z"/><path opacity=".52" d="m27 30 5-8 4 8z"/></svg>AfterDev</a>
   <nav id="links" aria-label="Main">
-    <a href="#risk">The Risk</a><a href="#split">3D Split</a><a href="#upi-trap">UPI Trap</a><a href="#workspaces">Workspaces</a>
+    <a href="#how">How it works</a><a href="#checks">What we check</a><a href="#scenarios">Scenarios</a><a href="#faq">FAQ</a>
   </nav>
-  <a class="btn white" href="04-handover-report.html">Inspect a Build <span>→</span></a>
-  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+  <a class="pill" href="check.html">Check My App</a>
+  <button id="menu" aria-label="Toggle menu" aria-controls="links" aria-expanded="false"><span></span><span></span></button>
 </header>
 <main>
-  <section id="top">
-    <div class="rays"></div>
-    <div class="intro">
-      <div class="status"><i></i>Independent handover verification <b>·</b> Zero trust in demos</div>
-      <h1>Your agency demo passed.<br> Will your app survive <em>tomorrow?</em></h1>
-      <p>Before you wire the final milestone, AfterDev runs your exact build twice—with agency access vs. buyer-only—and proves whether your UPI payments, emails, and database actually belong to you.</p>
-      <div class="actions">
-        <a class="btn hot" href="04-handover-report.html">Inspect a Build <span>→</span></a>
-        <a class="btn" href="#upi-trap">Test the UPI Trap <span>↓</span></a>
+  <section class="hero">
+    <h1>Know What You're Paying For <span>Before You Pay</span></h1>
+    <p>Before you send the final payment, AfterDev tests your app with and without your developer—confirming that payments, emails, and customer orders truly belong to you.</p>
+    <a class="pill" href="check.html">Check My App</a>
+    <div class="stage" aria-label="Example handover checks">
+      <div class="fan">
+        <div class="plastic access"><canvas aria-hidden="true"></canvas><div><svg aria-hidden="true"><use href="#access"/></svg>Account Access</div></div>
+        <div class="plastic storage"><canvas aria-hidden="true"></canvas><div><svg aria-hidden="true"><use href="#orders"/></svg>Order Storage</div></div>
+        <div class="plastic payment">
+          <canvas aria-hidden="true"></canvas>
+          <div class="brand"><svg class="mark" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 30 16 2h8L8 30z"/><path opacity=".76" d="m15 30 11-19 4 7-7 12z"/><path opacity=".52" d="m27 30 5-8 4 8z"/></svg>AfterDev</div>
+          <div class="chip"><svg aria-hidden="true"><use href="#chip"/></svg><svg aria-hidden="true"><use href="#tap"/></svg></div>
+          <div class="routing">Payment Routing<small>Your UPI Confirmed</small></div>
+        </div>
+        <div class="plastic email"><canvas aria-hidden="true"></canvas><div><svg aria-hidden="true"><use href="#mail"/></svg>Customer Emails</div></div>
+        <div class="plastic proof"><canvas aria-hidden="true"></canvas><div><svg aria-hidden="true"><use href="#shield"/></svg>Independent Proof</div></div>
       </div>
     </div>
-    <div class="cinema">
-      <canvas id="solar" aria-label="Five metal emblems pass through an orange beam above a solar eclipse"></canvas>
-      <canvas id="flow" hidden aria-label="Imported video frames"></canvas>
-      <div class="controls"><button id="mode">3D Live Shader</button><button id="pause" aria-label="Pause motion" aria-pressed="false">Ⅱ</button></div>
+  </section>
+  <section class="categories wrap" aria-label="Types of businesses">
+    <p>Built for founders commissioning custom websites and online stores</p>
+    <div><span><svg aria-hidden="true"><use href="#store"/></svg>Online Stores</span><span><svg aria-hidden="true"><use href="#upi"/></svg>UPI Checkouts</span><span><svg aria-hidden="true"><use href="#calendar"/></svg>Booking Sites</span><span><svg aria-hidden="true"><use href="#portal"/></svg>Client Portals</span><span><svg aria-hidden="true"><use href="#apps"/></svg>Custom Apps</span></div>
+  </section>
+  <section class="section wrap" id="risk">
+    <h2>The Real Cost of Skipping <span>a Handover Check</span></h2>
+    <p>Published industry benchmarks showing why founders verify before final payout.</p>
+    <div class="metrics">
+      <article>Diverted Payments<strong>$3.04B+</strong><p>Email &amp; vendor payment fraud in 2025</p><a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=8">FBI IC3 2025 <svg aria-hidden="true"><use href="#arrow"/></svg></a></article>
+      <article>Delivery Risk<strong>69%</strong><p>Software projects challenged or failed</p><a href="https://hennyportman.wordpress.com/wp-content/uploads/2021/01/project-success-qrc-standish-group-chaos-report-2020.pdf">Standish CHAOS <svg aria-hidden="true"><use href="#arrow"/></svg></a></article>
+      <article>Digital Fraud<strong>13,516</strong><p>Card and online bank fraud cases in India</p><a href="https://rbi.org.in/scripts/AnnualReportPublications.aspx?Id=1436">RBI FY 2024-25 <svg aria-hidden="true"><use href="#arrow"/></svg></a></article>
+      <article>Budget Overrun<strong>45%</strong><p>Average overrun on large IT builds</p><a href="https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/delivering-large-scale-it-projects-on-time-on-budget-and-on-value">McKinsey <svg aria-hidden="true"><use href="#arrow"/></svg></a></article>
     </div>
-    <div class="deck">
-      <article class="dashboard" id="hero-dash">
-        <div class="dash-head">
-          <div class="dash-title">
-            <svg class="dash-mark" aria-hidden="true"><use href="#logo"/></svg>
-            <strong>UrbanCraft</strong>
-            <span>Checkout</span>
-          </div>
-          <div class="dash-meta">
-            <span class="dash-pill"><i aria-hidden="true"></i>Simulation</span>
-            <a href="03-paired-run.html">Paired run ↗</a>
+  </section>
+  <div id="how" class="features wrap">
+    <section class="feature">
+      <figure class="studio chart" aria-label="Example showing payments dropping to zero after the developer leaves">
+        <figcaption>Payments to your UPI <strong>₹0 reached you</strong></figcaption>
+        <small>Example</small>
+        <div class="bars" aria-hidden="true"><i style="--h:23%"></i><i style="--h:35%"></i><i style="--h:56%"></i><i style="--h:48%"></i><i style="--h:71%"></i><i style="--h:98%"></i><i style="--h:82%"></i><i style="--h:52%"></i><i style="--h:24%"></i><i style="--h:7%"></i><i style="--h:1%"></i><i style="--h:1%"></i><i style="--h:1%"></i><i style="--h:1%"></i></div>
+        <div class="axis"><span>With developer</span><span>After developer leaves</span></div>
+      </figure>
+      <div>
+        <h2>Will It Still Work <span>When Your Developer Leaves?</span></h2>
+        <p>We test your exact app twice. First we use your developer's accounts, then we repeat the same order using only the accounts you keep.</p>
+        <a class="pill" href="check.html">Check My App</a>
+      </div>
+    </section>
+    <section class="feature" id="payments">
+      <div>
+        <h2>Protect Your Payments with <span>Independent Checks</span></h2>
+        <p>A green “Order Confirmed” screen can be wrong. We check where the payment QR sends money, whether receipts reach a real inbox, and whether orders survive a restart.</p>
+        <a class="pill" href="check.html?demo=issues">See Sample Check</a>
+      </div>
+      <figure class="studio chamber" aria-label="Illustration of a payment card and confirmation code">
+        <div class="bank"><svg class="mark" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 30 16 2h8L8 30z"/><path opacity=".76" d="m15 30 11-19 4 7-7 12z"/><path opacity=".52" d="m27 30 5-8 4 8z"/></svg><svg aria-hidden="true"><use href="#chip"/></svg><svg viewBox="0 0 21 21" class="qr"><path d="M1 1h6v6H1zM14 1h6v6h-6zM1 14h6v6H1zM10 0v4h1v5h5v3h4M0 10h5v1h4v5h3v4h4v-3h4v-3h-6v-2h-3M4 3v2m13-2v2M4 16v2m15 0v3"/></svg></div>
+        <div class="digits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </figure>
+    </section>
+    <section class="feature" id="start">
+      <div>
+        <h2>Check Any App Without <span>Touching Code or Technical Files</span></h2>
+        <ul>
+          <li>Enter your business name, email, and UPI ID</li>
+          <li>Send a private setup link to your developer</li>
+          <li>Read a plain-English pass or fix list before you pay</li>
+        </ul>
+        <a class="pill" href="check.html">Start a Check</a>
+      </div>
+      <figure class="studio dashboard" aria-label="Sample client dashboard">
+        <div class="window">
+          <div class="side"><div class="brand"><svg class="mark" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 30 16 2h8L8 30z"/><path opacity=".76" d="m15 30 11-19 4 7-7 12z"/><path opacity=".52" d="m27 30 5-8 4 8z"/></svg>AfterDev</div><span><svg aria-hidden="true"><use href="#apps"/></svg>Overview</span><span><svg aria-hidden="true"><use href="#orders"/></svg>Orders</span><span><svg aria-hidden="true"><use href="#upi"/></svg>Payments</span><span><svg aria-hidden="true"><use href="#mail"/></svg>Receipts</span></div>
+          <div class="preview">
+            <div>Client Dashboard <small>Sample store</small></div>
+            <div class="tiles"><span>Store Opens<b>Passed</b></span><span>Orders Saved<b>Passed</b></span><span>Payments<b>Review</b></span></div>
+            <div class="area">Test orders
+              <svg viewBox="0 0 360 104" preserveAspectRatio="none">
+                <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".38"/><stop offset="1" stop-color="#ffffff" stop-opacity=".01"/></linearGradient>
+                <path id="curve" d="M0 92Q23 91 33 82T59 80C91 87 88 54 104 57S132 77 148 57S167 50 180 52S192 13 204 17S225 26 236 19S260 6 269 35S294 44 300 37S322 51 330 30S348 9 360 5"/>
+                <path fill="url(#silver)" stroke="none" d="M0 92Q23 91 33 82T59 80C91 87 88 54 104 57S132 77 148 57S167 50 180 52S192 13 204 17S225 26 236 19S260 6 269 35S294 44 300 37S322 51 330 30S348 9 360 5V104H0Z"/>
+              </svg>
+            </div>
           </div>
         </div>
-        <div class="dash-stage">
-          <div class="dash-legend">
-            <span class="leg leg-a"><i aria-hidden="true"></i>Agency</span>
-            <span class="leg leg-b"><i aria-hidden="true"></i>Buyer</span>
-            <span class="leg-sep" id="dash-phase">After handover</span>
-          </div>
-          <svg id="dash-chart" viewBox="0 0 820 210" role="img" aria-label="Paired execution graph comparing agency demo vs buyer-only handover">
-            <defs>
-              <linearGradient id="g-a" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffb36b" stop-opacity=".26"/>
-                <stop offset="100%" stop-color="#ffb36b" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="g-b" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ff453a" stop-opacity=".28"/>
-                <stop offset="100%" stop-color="#ff453a" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="g-ok" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#30d158" stop-opacity=".24"/>
-                <stop offset="100%" stop-color="#30d158" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="g-cut" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ff8a3d" stop-opacity="0"/>
-                <stop offset="35%" stop-color="#ff8a3d" stop-opacity=".75"/>
-                <stop offset="100%" stop-color="#ff8a3d" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <g class="chart-grid">
-              <line x1="24" y1="42" x2="796" y2="42"/>
-              <line x1="24" y1="108" x2="796" y2="108"/>
-              <line x1="24" y1="174" x2="796" y2="174"/>
-            </g>
-            <rect class="chart-after" x="410" y="18" width="386" height="162" rx="10"/>
-            <line class="chart-cut" x1="410" y1="18" x2="410" y2="182" stroke="url(#g-cut)"/>
-            <text class="chart-lbl" x="217" y="198" text-anchor="middle">Agency demo</text>
-            <text class="chart-lbl chart-lbl-cut" x="410" y="13" text-anchor="middle">Dev leaves</text>
-            <text class="chart-lbl" x="603" y="198" text-anchor="middle">Buyer only</text>
-            <path id="area-a" class="chart-area" d="M24 58 C160 54 270 50 410 48 C540 46 660 46 796 44 L796 174 L24 174 Z" fill="url(#g-a)"/>
-            <path id="area-b" class="chart-area" d="M24 62 C160 58 270 54 410 52 C455 54 480 166 545 170 C635 174 715 174 796 174 L796 174 L24 174 Z" fill="url(#g-b)"/>
-            <path id="line-a" class="chart-line line-a" d="M24 58 C160 54 270 50 410 48 C540 46 660 46 796 44"/>
-            <path id="line-b" class="chart-line line-b" d="M24 62 C160 58 270 54 410 52 C455 54 480 166 545 170 C635 174 715 174 796 174"/>
-            <circle id="dot-a" class="chart-dot dot-a" cx="796" cy="44" r="4.5"/>
-            <circle id="dot-b-ring" class="chart-ring" cx="796" cy="174" r="10"/>
-            <circle id="dot-b" class="chart-dot dot-b" cx="796" cy="174" r="4.5"/>
-            <text id="tag-a" class="chart-val val-a" x="784" y="34" text-anchor="end">100%</text>
-            <text id="tag-b" class="chart-val val-b" x="784" y="160" text-anchor="end">₹0</text>
-          </svg>
-        </div>
-        <div class="dash-foot">
-          <div class="dash-stat"><span>Agency</span><strong id="dash-a">100%</strong></div>
-          <div class="dash-stat"><span>Buyer</span><strong id="dash-b" class="bad">₹0</strong></div>
-          <div class="dash-verdict" id="dash-alert"><svg class="icon"><use id="dash-icon" href="#pay"/></svg><span id="dash-detail">Diverted to dev</span></div>
-        </div>
+      </figure>
+    </section>
+  </div>
+  <section class="section" id="checks">
+    <h2>Every Critical Layer Checked <span>From Outside the App</span></h2>
+    <p>We inspect the same customer order across four independent layers before you sign off.</p>
+    <div class="orbit">
+      <div class="stack" aria-hidden="true"><i class="lit"></i><i></i><i></i><i></i></div>
+      <button aria-pressed="true" data-note="We compare the UPI ID in the payment QR with the one you gave us."><svg aria-hidden="true"><use href="#pay"/></svg><span>Payments</span></button>
+      <button aria-pressed="false" data-note="We check that the receipt arrives in your test inbox."><svg aria-hidden="true"><use href="#mail"/></svg><span>Emails</span></button>
+      <button aria-pressed="false" data-note="We look for the same order in the records you keep."><svg aria-hidden="true"><use href="#orders"/></svg><span>Saved Orders</span></button>
+      <button aria-pressed="false" data-note="We restart the app and look for the order again."><svg aria-hidden="true"><use href="#restart"/></svg><span>Restart Test</span></button>
+    </div>
+    <p id="explain" aria-live="polite">We compare the UPI ID in the payment QR with the one you gave us.</p>
+  </section>
+  <section class="section" id="scenarios" aria-roledescription="carousel" aria-label="Handover scenarios">
+    <h2>Real Handover Traps <span>Found Before Final Payment</span></h2>
+    <p>Illustrative handover scenarios AfterDev is designed to catch.</p>
+    <div class="stories" aria-live="polite">
+      <article data-place="0" aria-hidden="false">
+        <p>“The payment QR worked during the agency demo—but it still pointed to the developer's UPI ID instead of ours.”</p>
+        <div><svg aria-hidden="true"><use href="#upi"/></svg>Scenario 01 · Diverted UPI Payment</div>
+      </article>
+      <article data-place="1" aria-hidden="true">
+        <p>“Order confirmation emails arrived on demo day, then stopped completely once the agency removed their mail account.”</p>
+        <div><svg aria-hidden="true"><use href="#mail"/></svg>Scenario 02 · Agency Email Cutoff</div>
+      </article>
+      <article data-place="2" aria-hidden="true">
+        <p>“The store flashed Payment Confirmed, yet restarting the server wiped every single customer order.”</p>
+        <div><svg aria-hidden="true"><use href="#orders"/></svg>Scenario 03 · Unsaved Orders</div>
       </article>
     </div>
-  </section>
-  <section id="risk">
-    <div class="wrap">
-      <h2>What if you paid the agency—and never checked who controls your app?</h2>
-      <div class="reports">
-        <div class="planet"><canvas id="earth" aria-label="A dotted globe in an orange solar corona"></canvas></div>
-        <div class="stats">
-          <article><strong>$3.04B+</strong><p>Business email compromise, including diverted vendor payments, drew 24,768 complaints in 2025. Losses averaged about $123,000 each, part of over $20.8B across all complaints.</p><a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=7">FBI IC3 · 2025 Annual Report ↗</a></article>
-          <article><strong>69%</strong><p>Of software projects fell short in the CHAOS study. It classified 50% as challenged, 19% as failed and 31% as successful on timing, budget and satisfaction.</p><a href="https://hennyportman.wordpress.com/wp-content/uploads/2021/01/project-success-qrc-standish-group-chaos-report-2020.pdf">Standish · CHAOS 2020 summary ↗</a></article>
-          <article><strong>13,516</strong><p>Card and internet fraud cases in India in FY 2024–25 accounted for 56.5% of reported bank fraud cases and ₹520 crore, down from 29,082 cases involving ₹1,457 crore in FY 2023–24.</p><a href="https://rbi.org.in/scripts/AnnualReportPublications.aspx?Id=1436">RBI · Annual Report, Table VI.3 ↗</a></article>
-          <article><strong>45% / 56%</strong><p>Large IT projects averaged 45% above budget and delivered 56% less value than planned. The overruns in 17% of projects could threaten the company’s survival.</p><a href="https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/delivering-large-scale-it-projects-on-time-on-budget-and-on-value">McKinsey &amp; Company · 2012 ↗</a></article>
-        </div>
-      </div>
-      <p class="note">These studies cover different industries and time periods. They describe wider risks. AfterDev has no measured pilot savings to report.</p>
+    <div class="controls">
+      <button aria-label="Previous scenario"><svg aria-hidden="true"><use href="#next"/></svg></button>
+      <button aria-label="Scenario 1" aria-pressed="true"></button>
+      <button aria-label="Scenario 2" aria-pressed="false"></button>
+      <button aria-label="Scenario 3" aria-pressed="false"></button>
+      <button aria-label="Next scenario"><svg aria-hidden="true"><use href="#next"/></svg></button>
     </div>
   </section>
-  <section id="split">
-    <div class="stage wrap">
-      <div>
-        <h2>One build.<br>Two isolated realities.</h2>
-        <div class="chapters" aria-label="Split walkthrough">
-          <button aria-pressed="true"><span>01</span>Demo passes</button>
-          <button aria-pressed="false"><span>02</span>Developer leaves</button>
-          <button aria-pressed="false"><span>03</span>Independent sinks</button>
-          <button aria-pressed="false"><span>04</span>Proof locked</button>
-        </div>
-        <p id="story" aria-live="polite"></p>
-      </div>
-      <div class="vault"><canvas id="stack" aria-label="Corrugated metal service vaults split apart, orbit independently and lock together"></canvas><output id="signal"></output></div>
+  <section class="section" id="faq">
+    <h2>Frequently Asked <span>Questions</span></h2>
+    <p>Plain answers for business owners commissioning a website or app.</p>
+    <div class="questions">
+      <details name="faq" id="answer-1" open><summary>What does AfterDev actually do?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>AfterDev checks whether your app still works when your developer steps away. You see what passed, what needs fixing, and anything we couldn’t check. You decide when to pay.</p></details>
+      <details name="faq" id="answer-2"><summary>Do I need any technical knowledge or a GitHub account?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. You provide your business name, UPI ID, and email. Your developer handles the setup. You get the results in plain English.</p></details>
+      <details name="faq" id="answer-3"><summary>How do you check where my customer UPI payments go?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>We read the payment address in the QR code and compare it with the UPI ID you provided. We can spot a different address without sending money.</p></details>
+      <details name="faq" id="answer-4"><summary>Does AfterDev move real money or affect live customers?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. Checks use test orders in a separate copy of your app. No money moves and no receipts go to customers. The samples here don’t contact your website or send email.</p></details>
+      <details name="faq" id="answer-5"><summary>Does AfterDev release my final payment automatically?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. Only you can approve the final payment. Review the agreed checks and ask your developer to fix any issues before you sign off.</p></details>
     </div>
   </section>
-  <section id="integrity" class="lit">
-    <div class="wrap">
-      <h2>A success screen can lie.<br>Check the evidence.</h2>
-      <div class="features">
-        <article class="glass bento-card">
-          <div class="visual"><div id="belt" aria-hidden="true"></div><canvas id="cube" aria-label="Amber verification prism illuminating each protocol"></canvas></div>
-          <div class="bento-head">
-            <h3>Independent checks</h3>
-            <p>Three live probes outside the app.</p>
-          </div>
-          <div class="probe-viz" aria-label="Animated signal flow checking QR payee, inbox receipt, and order after restart">
-            <div class="probe-row">
-              <span class="probe-node"><svg class="icon"><use href="#pay"/></svg>QR</span>
-              <span class="probe-rail"><i class="pulse p1"></i></span>
-              <span class="probe-end">Payee</span>
-            </div>
-            <div class="probe-row">
-              <span class="probe-node"><svg class="icon"><use href="#mail"/></svg>Mail</span>
-              <span class="probe-rail"><i class="pulse p2"></i></span>
-              <span class="probe-end">Inbox</span>
-            </div>
-            <div class="probe-row">
-              <span class="probe-node"><svg class="icon"><use href="#data"/></svg>DB</span>
-              <span class="probe-rail"><i class="pulse p3"></i></span>
-              <span class="probe-end">Restart</span>
-            </div>
-          </div>
-        </article>
-        <article class="glass bento-card">
-          <div class="visual"><canvas id="shield" aria-label="Silver shield in concentric amber rings"></canvas></div>
-          <div class="bento-head">
-            <h3>Human-gated proof</h3>
-            <p>Hash-chained evidence. You approve payout.</p>
-          </div>
-          <div class="ladder-viz" aria-label="Four-stage evidence ladder ending at human approval">
-            <div class="ladder-track"><i class="ladder-glow"></i></div>
-            <div class="ladder-steps">
-              <span class="lstep"><i></i><b>Sim</b></span>
-              <span class="lstep"><i></i><b>Summary</b></span>
-              <span class="lstep"><i></i><b>Ledger</b></span>
-              <span class="lstep lstep-gate"><i></i><b>Human</b></span>
-            </div>
-            <div class="ladder-tags">
-              <span>No auto-verify</span>
-              <span>Append-only chain</span>
-              <span>Human pays</span>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="traps">
-        <a class="glass trap-card" href="#upi-trap">
-          <div class="trap-stage" aria-hidden="true">
-            <svg viewBox="0 0 240 120" class="t-svg t-upi">
-              <rect class="tnode" x="14" y="42" width="46" height="36" rx="10"/>
-              <text class="ttxt" x="37" y="64" text-anchor="middle">QR</text>
-              <path class="tpath tpath-hot" d="M60 56 C104 56 116 32 162 32"/>
-              <path class="tpath tpath-dead" d="M60 64 C104 64 116 88 162 88"/>
-              <circle class="tdot tdot-upi1" r="3.5" cx="60" cy="56"/>
-              <circle class="tdot tdot-upi2" r="3.5" cx="60" cy="56"/>
-              <rect class="tnode tnode-warn" x="162" y="16" width="64" height="32" rx="10"/>
-              <text class="ttxt ttxt-warn" x="194" y="36" text-anchor="middle">Dev ₹</text>
-              <rect class="tnode tnode-dim" x="162" y="72" width="64" height="32" rx="10"/>
-              <text class="ttxt ttxt-dim" x="194" y="92" text-anchor="middle">You ₹0</text>
-            </svg>
-          </div>
-          <h3>Diverted UPI</h3>
-          <p>QR still pays dev</p>
-        </a>
-        <a class="glass trap-card" href="#upi-trap">
-          <div class="trap-stage" aria-hidden="true">
-            <svg viewBox="0 0 240 120" class="t-svg t-mail">
-              <rect class="tnode" x="14" y="42" width="48" height="36" rx="10"/>
-              <text class="ttxt" x="38" y="64" text-anchor="middle">App</text>
-              <line class="tpath tpath-soft" x1="62" y1="60" x2="94" y2="60"/>
-              <g class="mail-bridge">
-                <rect class="tnode tnode-warn" x="94" y="42" width="52" height="36" rx="10"/>
-                <text class="ttxt ttxt-warn" x="120" y="64" text-anchor="middle">Dev</text>
-              </g>
-              <line class="tpath tpath-dead" x1="146" y1="60" x2="178" y2="60"/>
-              <circle class="tdot tdot-mail" cx="64" cy="60" r="3.5"/>
-              <path class="tbreak" d="M158 53 L166 67 M166 53 L158 67"/>
-              <rect class="tnode tnode-dim" x="178" y="42" width="48" height="36" rx="10"/>
-              <text class="ttxt ttxt-dim" x="202" y="64" text-anchor="middle">Inbox</text>
-            </svg>
-          </div>
-          <h3>Mail Cutoff</h3>
-          <p>Stops after exit</p>
-        </a>
-        <a class="glass trap-card" href="#upi-trap">
-          <div class="trap-stage" aria-hidden="true">
-            <svg viewBox="0 0 240 120" class="t-svg t-fake">
-              <rect class="tnode tnode-dim" x="136" y="34" width="84" height="58" rx="12"/>
-              <text class="ttxt ttxt-dim" x="178" y="59" text-anchor="middle">DB</text>
-              <text class="ttxt ttxt-bad" x="178" y="77" text-anchor="middle">0 rows</text>
-              <line class="tpath tpath-dead" x1="106" y1="60" x2="136" y2="60"/>
-              <g class="fake-ui">
-                <rect class="tnode tnode-ok" x="20" y="38" width="88" height="44" rx="12"/>
-                <circle class="tcheck-bg" cx="42" cy="60" r="9"/>
-                <path class="tcheck" d="M38 60 L41 63 L46 57"/>
-                <text class="ttxt ttxt-ok" x="77" y="64" text-anchor="middle">Paid</text>
-              </g>
-            </svg>
-          </div>
-          <h3>Fake Success</h3>
-          <p>UI passes, DB empty</p>
-        </a>
-        <a class="glass trap-card" href="#upi-trap">
-          <div class="trap-stage" aria-hidden="true">
-            <svg viewBox="0 0 240 120" class="t-svg t-ram">
-              <defs>
-                <linearGradient id="g-sweep" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#ff453a" stop-opacity="0"/>
-                  <stop offset="50%" stop-color="#ff453a" stop-opacity=".65"/>
-                  <stop offset="100%" stop-color="#ff453a" stop-opacity="0"/>
-                </linearGradient>
-                <clipPath id="c-ram"><rect x="48" y="18" width="144" height="78" rx="14"/></clipPath>
-              </defs>
-              <rect class="tnode" x="48" y="18" width="144" height="78" rx="14"/>
-              <g clip-path="url(#c-ram)">
-                <rect class="ram-bar rb1" x="64" y="32" width="112" height="12" rx="6"/>
-                <rect class="ram-bar rb2" x="64" y="51" width="90" height="12" rx="6"/>
-                <rect class="ram-bar rb3" x="64" y="70" width="102" height="12" rx="6"/>
-                <rect class="ram-sweep" x="48" y="18" width="38" height="78" fill="url(#g-sweep)"/>
-              </g>
-              <text class="ttxt ttxt-ram-lbl" x="120" y="112" text-anchor="middle">↻ Restart sweep</text>
-            </svg>
-          </div>
-          <h3>RAM-Only Data</h3>
-          <p>Wiped on restart</p>
-        </a>
-      </div>
-    </div>
-  </section>
-  <section id="upi-trap">
-    <div class="wrap">
-      <h2>The Morning After Handover</h2>
-      <div class="switch">
-        <button aria-pressed="false">During Agency Demo <span>(Dev Connected)</span></button>
-        <button aria-pressed="true">The Morning After Payment <span>(Dev Leaves)</span></button>
-      </div>
-      <label class="select">Build
-        <select id="build">
-          <option>Trap 1: Hardcoded Dev UPI VPA</option><option>Trap 2: Agency Mail Fallback</option><option>Trap 3: Fake Success Screen</option><option>Trap 4: RAM-Only Store</option><option>Clean Handover-Ready Build</option>
-        </select>
-      </label>
-      <div class="sim">
-        <article class="glass store">
-          <div class="bar"><svg class="icon"><use href="#lock"/></svg>UrbanCraft <small>Test checkout</small></div>
-          <strong>₹49.00</strong>
-          <svg id="qr" viewBox="-3 -3 31 31" aria-label="Illustrative QR pattern, no payment link"></svg>
-          <small>Illustrative UPI QR</small>
-          <div class="success"><svg class="icon"><use href="#check"/></svg>Payment Confirmed · Receipt Sent!</div>
-        </article>
-        <article class="glass xray">
-          <div class="bar"><div class="brand"><svg><use href="#logo"/></svg>AfterDev X-Ray</div><small id="profile"></small></div>
-          <div class="inspection" aria-live="polite">
-            <code>upi://pay?pa=<b id="vpa"></b></code>
-            <div class="expected">Expected buyer <code>buyer-store@testupi</code></div>
-            <table><thead><tr><th>Independent check</th><th>Copy A</th><th>Copy B</th></tr></thead><tbody id="checks"></tbody></table>
-            <div class="trace"><svg class="spark"><use href="#spark"/></svg><code id="reason"></code></div>
-            <strong id="verdict"></strong><p id="explain"></p>
-          </div>
-        </article>
-      </div>
-      <p class="note">Simulation only. buyer-store@testupi and dev-agency@testupi are synthetic test VPAs. No real money moves.</p>
-      <div class="actions"><a class="btn hot" href="04-handover-report.html">Inspect a Build <span>→</span></a><a class="btn" href="03-paired-run.html">Launch Paired Run</a></div>
-    </div>
-  </section>
-  <section id="workspaces" class="lit">
-    <div class="wrap">
-      <h2>Handover workspaces</h2>
-      <div class="spaces">
-        <a class="glass" href="01-overview-setup.html"><div class="mini"><span>UrbanCraft</span><span>Build selected</span></div><h3>Overview &amp; setup</h3><p>Choose the build and prepare both copies.</p></a>
-        <a class="glass" href="02-agreement.html"><div class="mini"><span>R-01 · Order saved</span><span>R-02 · Receipt sent</span></div><h3>Agreement</h3><p>Define what the buyer needs to keep working.</p></a>
-        <a class="glass" href="03-paired-run.html"><div class="mini"><span>Copy A</span><span>Copy B</span><svg class="spark"><use href="#spark"/></svg></div><h3>Paired run</h3><p>Compare agency access with buyer access.</p></a>
-        <a class="glass" href="04-handover-report.html"><div class="mini"><span>Client gap</span><span>0 receipts</span></div><h3>Handover report</h3><p>See what broke before signing off.</p></a>
-        <a class="glass" href="05-evidence-detail.html"><div class="mini"><span>QR · pa=dev-agency@testupi</span><span>PAYEE_MISMATCH</span></div><h3>Evidence detail</h3><p>Trace a finding to the original observation.</p></a>
-        <a class="glass" href="06-history-inventory.html"><div class="mini"><span>Latest run</span><span>Previous run</span></div><h3>History &amp; inventory</h3><p>Review earlier results and open disputes.</p></a>
-      </div>
-      <div class="horizon"><h2>Inspect your build before you wire the final milestone.</h2><div class="actions"><a class="btn white" href="04-handover-report.html">Open Handover Report <span>→</span></a><a class="btn" href="03-paired-run.html">Launch Paired Run</a></div></div>
-    </div>
+  <section class="closing studio">
+    <h2>Verify Your App Before <span>Your Final Milestone</span></h2>
+    <p>Know whether your payments, emails, and customer orders belong to you—before you pay.</p>
+    <a class="pill white" href="check.html">Check My App</a>
   </section>
 </main>
-<footer class="wrap"><a class="brand" href="#top"><svg><use href="#logo"/></svg>AfterDev</a><p>Synthetic sandbox · Payment approval stays with you.</p><code>20261216-005-CODEXWEB-Codex</code></footer>
-<dialog aria-labelledby="modal-title">
-  <form method="dialog"><button aria-label="Close">×</button></form>
-  <h3 id="modal-title">Meshy AI / Google Flow</h3>
-  <p>From the project root, extract your video with FFmpeg installed. This replaces the original design’s frame sequence.</p>
-  <code>python Tools/extract_frames.py video.mp4</code>
-  <p>Reload to use the frames. You can also place the generated frames folder beside this page. For a custom local sequence, choose its manifest and WebPs together.</p>
-  <input type="file" multiple accept=".json,.webp" aria-label="Choose manifest and WebP files">
-  <p role="status"></p>
-</dialog>
+<footer>
+  <div class="wrap">
+    <div class="columns">
+      <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 30 16 2h8L8 30z"/><path opacity=".76" d="m15 30 11-19 4 7-7 12z"/><path opacity=".52" d="m27 30 5-8 4 8z"/></svg>AfterDev</a>
+      <div>Product<a href="#how">How it works</a><a href="#checks">What we check</a><a href="check.html">Check My App</a></div>
+      <div>Checks<a href="#payments">UPI payments</a><a href="#checks" data-layer="1">Customer emails</a><a href="#checks" data-layer="2">Saved orders</a><a href="#checks" data-layer="3">Restart test</a></div>
+      <div>Guides<a href="#scenarios">Scenarios</a><a href="#start">Getting started</a><a href="check.html?demo=issues">Sample check</a><a href="#faq">FAQ</a></div>
+      <div>Trust<a href="#risk">Industry sources</a><a href="#answer-4">Test orders</a><a href="#answer-5">Payment approval</a></div>
+    </div>
+    <div class="baseline">
+      <nav aria-label="Quick links"><a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="check.html">Check My App <svg aria-hidden="true"><use href="#arrow"/></svg></a></nav>
+      <p>AfterDev — Independent handover inspection. Final payment approval always stays with you.</p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

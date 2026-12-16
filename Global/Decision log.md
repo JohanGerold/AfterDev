@@ -45,6 +45,14 @@ Use a trusted local fixture and synthetic artifacts. Start with explicit evidenc
 - **Rationale:** Matches the user's preferred obsidian + molten-orange hardware-WebGL2 aesthetic from the 4 reference reels while preserving all AfterDev evidence guardrails (synthetic VPAs only, real cited stats, 4-tier provenance ladder, human-only payment release, zero unsafe DOM sinks).
 - **Affected tasks & evidence:** [[Codex Web Design]], [[Website Design System and Pages]], [[20261216-005-CODEXWEB-Codex]], `Tools/extract_frames.py` (added optional `--out`). Implementation tasks `C1`–`G1` remain `OPEN` on [[Task board]].
 
+## 2026-12-16 · D-007 · Monochrome obsidian luxury frontend & zero-tech 3-step client intake (`check.html`)
+
+- **Proposer / Approver:** Human project lead (5m44s walkthrough review + uploaded OpenMint monochrome obsidian SaaS layout reference); designed jointly by [[Antigravity home|Antigravity]] and [[Codex home|Codex]] (`gpt-6.3-astra`, `medium` planning + `high` build, [[20261216-006-MONOCHROME-Codex]]).
+- **Decision:** Remake the active AfterDev frontend under `Project/viewer/codex-design/` in strict monochrome obsidian + silver-platinum minimalism (zero emojis, split-tone white/silver neo-grotesque typography with self-hosted `Inter` / `Plus Jakarta Sans`, hidden scrollbar, 100% plain English) and replace direct jumps into technical JSON pages with a 3-step zero-tech client journey (`check.html`: enter business/UPI/email -> generate private Developer Handover Link -> plain-English verdict card with optional collapsed `View technical report` drawer linking to monochrome-styled Pages `01`–`06`).
+- **Rejected alternative:** Exposing JSON uploaders, `Copy A` / `Copy B` terminology, or emoji status badges directly to non-technical buyers.
+- **Rationale:** Non-technical business owners cannot be expected to handle JSON files or developer terminology; separating the buyer's plain-English inspection from the developer's collapsed technical report makes AfterDev immediately usable while keeping the full evidence contract intact underneath.
+- **Affected tasks & evidence:** [[Codex Web Design]], [[20261216-006-MONOCHROME-Codex]], `Project/viewer/codex-design/` (including `check.html` and `Global/Design Assets/monochrome/`). `Project/viewer/design/` remains untouched; implementation tasks `C1`–`G1` remain `OPEN` on [[Task board]].
+
 ## Pending human decisions
 
 Confirm event rules and constraints, disclosure strategy, allowed accounts, real pilot timing and commitments before they matter. See [[Human decisions]]. No approvals are inferred from silence.

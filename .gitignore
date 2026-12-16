@@ -9,3 +9,5 @@ graphify-out/
 **/.venv/
 Project/runs/
 Project/private/
+
+Global/my_test/

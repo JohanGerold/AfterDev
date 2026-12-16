@@ -1,0 +1,12 @@
+@font-face {
+  font-family: Inter;
+  src: url("fonts/inter.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plusjakartasans.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}

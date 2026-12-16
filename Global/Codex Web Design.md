@@ -176,3 +176,35 @@ All 6 interactive SaaS application screens are now themed in the matching obsidi
 - **Live WebGL2 Screenshots:** `Global/Design Assets/codex/01-codex-hero.png` through `08-codex-molten-cta.png`
 - **Dispatch Record:** [[20261216-005-CODEXWEB-Codex]]
 - **Next step:** Human project lead compares `Project/viewer/codex-design/index.html` vs. `Project/viewer/design/index.html` to choose the primary landing aesthetic (and whether to restyle Pages `01`–`06` in the same obsidian/molten-orange visual system), and drops any Meshy AI / Google Flow MP4 into `Tools/extract_frames.py`.
+
+
+---
+
+## 6. Version 2 — Monochrome Obsidian Luxury Frontend & Zero-Tech Client Flow (`20261216-006-MONOCHROME-Codex`)
+
+Following the project lead's 5m44s walkthrough review and uploaded OpenMint monochrome obsidian reference image, [[Codex home|Codex]] (`gpt-6.3-astra`, `high` effort, [[20261216-006-MONOCHROME-Codex]]) rebuilt the active frontend inside `Project/viewer/codex-design/` with **zero emojis**, **100% plain English**, **hidden browser scrollbar**, **self-hosted `Inter` + `Plus Jakarta Sans` WOFF2 typography**, and a brand-new **3-step zero-tech client inspection flow** (`check.html`) that removes JSON/GitHub friction from non-technical founders.
+
+### Live Rendered Monochrome Frontend (`1440px` Desktop · Verified by Antigravity)
+
+![Monochrome Hero and Fanned Glass Cards](Design%20Assets/monochrome/01-mono-hero.png)
+
+![Monochrome Category Strip and 4-Column Cited Industry Benchmarks](Design%20Assets/monochrome/02-mono-stats-bars.png)
+
+![Monochrome Bar Telemetry and Illuminated Security Card](Design%20Assets/monochrome/03-mono-features-2-3.png)
+
+![Monochrome Client Dashboard Preview and Isometric Orbital Stack](Design%20Assets/monochrome/04b-mono-orbit-full.png)
+
+![Monochrome Stacked Handover Scenarios and Plain-English FAQ](Design%20Assets/monochrome/04c-mono-scenarios-faq.png)
+
+![Monochrome Wide Dot-Grid CTA Banner and Minimal Footer](Design%20Assets/monochrome/05-mono-faq-cta-footer.png)
+
+### Zero-Tech 3-Step Client Flow (`Project/viewer/codex-design/check.html`) & Monochrome Technical Report
+
+![Zero-Tech Client Check Step 1: Developer Handover Link Form](Design%20Assets/monochrome/06-mono-check-step1.png)
+
+![Zero-Tech Client Check Step 3: Plain-English Verdict Card](Design%20Assets/monochrome/07-mono-check-verdict.png)
+
+![Optional Collapsed Technical Report in Monochrome Obsidian](Design%20Assets/monochrome/08-mono-tech-report.png)
+
+- **Key Files:** `Project/viewer/codex-design/index.html`, `check.html`, `codex-startup.css`, `codex-startup.js`, `codex-app.css`, `fonts.css`, `fonts/*.woff2`, and monochrome-themed technical pages `01-overview-setup.html`–`06-history-inventory.html`.
+- **Verified QA:** `node --check` exit `0`, `0` console exceptions, `0` unsafe DOM sinks, `0` emojis, `0` technical jargon leaks on client pages, `0px` horizontal overflow (`1440 / 1440` desktop, `390 / 390` mobile), `scrollbar-width: none`, `Project/viewer/design/` unchanged.
