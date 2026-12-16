@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · Acceptance agreement &amp; checklist builder · AfterDev interactive sandbox</title>
+<meta name="description" content="Page 2 of 6. A plain-English request becomes measurable criteria R-01 to R-04, with revision comparison and dual sign-off. Synthetic data.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#040406">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../design/styles.css">
+<link rel="stylesheet" href="codex-app.css">
+<script src="../design/app.js" defer></script>
+</head>
+<body data-page="agreement">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">AfterDev</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <ol>
+        <li><a href="01-overview-setup.html" data-nav="overview"><span class="n" aria-hidden="true">01</span>Overview</a></li>
+        <li><a href="02-agreement.html" data-nav="agreement" aria-current="page"><span class="n" aria-hidden="true">02</span>Agreement</a></li>
+        <li><a href="03-paired-run.html" data-nav="run"><span class="n" aria-hidden="true">03</span>Paired run</a></li>
+        <li><a href="04-handover-report.html" data-nav="report"><span class="n" aria-hidden="true">04</span>Report</a></li>
+        <li><a href="05-evidence-detail.html" data-nav="evidence"><span class="n" aria-hidden="true">05</span>Evidence</a></li>
+        <li><a href="06-history-inventory.html" data-nav="history"><span class="n" aria-hidden="true">06</span>History</a></li>
+      </ol>
+    </nav>
+    <span class="proto-badge">Interactive sandbox · synthetic data</span>
+  </div>
+  <div class="proto-strip">Interactive sandbox · synthetic data</div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="crumbs"><a href="index.html">AfterDev Home</a> / Page 2 of 6</p>
+      <p class="eyebrow">Acceptance agreement &amp; checklist builder</p>
+      <h1 class="h1">From one sentence to something you can measure.</h1>
+      <p class="lede">Both business parties approve the same revision of each criterion. Keep every version, approver and timestamp. Anything new after approval goes through change review.</p>
+    </div>
+
+    <section class="section mt-0" aria-labelledby="tr-h">
+      <div class="section-label"><b>A</b><span id="tr-h">The request, and the questions that make it testable</span></div>
+      <div class="translate">
+        <blockquote class="quote">
+          <div>
+            <p class="quote-text">“Customers should get an email after purchase.”</p>
+            <cite>Original request · Mira Okonkwo, Acme Bakehouse (demo identity)</cite>
+          </div>
+          <div class="quote-map">
+            <span class="field-label">Becomes 4 testable criteria</span>
+            <ul class="quote-chips" aria-label="Mapped criteria">
+              <li><span class="mono">R-01</span> Persistence</li>
+              <li><span class="mono">R-02</span> Receipt</li>
+              <li><span class="mono">R-03</span> Export</li>
+              <li><span class="mono">R-04</span> Deployment</li>
+            </ul>
+            <p class="hint mb-0">Vague promises cannot be tested fairly. Every ambiguity on the left is answered on the right before a single run starts.</p>
+          </div>
+        </blockquote>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="card card--flat">
+          <h2 class="h3">Clarifying questions and the agreed answers</h2>
+          <ol class="qa mt-3">
+            <li><span><b>Which purchases qualify?</b> <span class="muted">Every accepted synthetic order, in integer minor units (₹49.00 is 4900 INR).</span></span></li>
+            <li><span><b>How soon must it arrive?</b> <span class="muted">Within the window W: 120 s for the pilot, 5 s for the demo.</span></span></li>
+            <li><span><b>What identifies it?</b> <span class="muted">A unique recipient and the order reference, with the right amount and currency.</span></span></li>
+            <li><span><b>Are resends allowed?</b> <span class="muted">No. Exactly one receipt counts. A duplicate fails.</span></span></li>
+            <li><span><b>Which account must operate after handover?</b> <span class="muted">The client’s own sender account.</span></span></li>
+            <li><span><b>What test provider is allowed?</b> <span class="muted">An isolated local test sink per copy. No real inboxes.</span></span></li>
+            <li><span><b>Who controls it?</b> <span class="muted">The client administrator, shown with redacted evidence.</span></span></li>
+            <li><span><b>If the inbox cannot be inspected?</b> <span class="muted">The check is BLOCKED. It is never a pass.</span></span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="crit-h">
+      <div class="section-label"><b>B</b><span id="crit-h">Criteria R-01 to R-04 · structured and measurable</span></div>
+      <div class="criteria">
+        <details class="criterion">
+          <summary><span class="cid">R-01 v1</span><span class="ctitle">Persistence<span class="cmeta">Survives a restart</span></span><span class="pill pill--sim">Approved</span></summary>
+          <div class="cbody">
+            <div><h4>Agreed example and measurement</h4><p>Create one synthetic order. Restart the app while retaining its database. From a new session read exactly one matching customer, order, currency and amount.</p></div>
+            <div><h4>Failure or unresolved condition</h4><p>Missing or incorrect record under valid observation fails. Unavailable read channel blocks.</p></div>
+          </div>
+        </details>
+        <details class="criterion" id="crit-r02" open></details>
+        <details class="criterion">
+          <summary><span class="cid">R-03 v1</span><span class="ctitle">Export<span class="cmeta">Bounded test dataset</span></span><span class="pill pill--sim">Approved</span></summary>
+          <div class="cbody">
+            <div><h4>Agreed example and measurement</h4><p>Export the bounded test dataset. Independently parse the CSV and compare IDs, currency, row counts and totals against the test fixture.</p></div>
+            <div><h4>Failure or unresolved condition</h4><p>Missing, duplicate or wrong row fails. Unsupported format or unavailable source requires explicit triage.</p></div>
+          </div>
+        </details>
+        <details class="criterion">
+          <summary><span class="cid">R-04 v1</span><span class="ctitle">Deployment<span class="cmeta">Clean authorized environment</span></span><span class="pill pill--sim">Approved</span></summary>
+          <div class="cbody">
+            <div><h4>Agreed example and measurement</h4><p>From a clean authorized test environment, a reviewer follows the delivered instructions to build, migrate, start and execute the chosen checks.</p></div>
+            <div><h4>Failure or unresolved condition</h4><p>Record each undocumented intervention. Distinguish a missing deliverable from unavailable reviewer access.</p></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="rev-h">
+      <div class="section-label"><b>C</b><span id="rev-h">Revisions · demo rehearsal versus pilot criterion</span></div>
+      <div class="stack">
+        <fieldset class="rev-radios" id="rev-selector">
+          <legend>Choose the R-02 revision to inspect</legend>
+          <label><input type="radio" name="rev" value="v1" checked><span><b><span class="mono">R-02 v1</span> · 120 s</b><small>The pilot criterion. This is what the milestone is judged against.</small></span></label>
+          <label><input type="radio" name="rev" value="demo-v1"><span><b><span class="mono">R-02 demo-v1</span> · 5 s</b><small>A short rehearsal for demos. It can never satisfy the 120-second criterion.</small></span></label>
+        </fieldset>
+        <div class="card" id="rev-detail" aria-live="off"></div>
+        <div>
+          <button type="button" class="btn btn--sm" id="diff-toggle" aria-expanded="false" aria-controls="rev-diff">Inspect diff</button>
+        </div>
+        <div class="diff" id="rev-diff" role="region" tabindex="0" aria-label="Difference between R-02 v1 and R-02 demo-v1" hidden></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="ex-h">
+      <div class="section-label"><b>D</b><span id="ex-h">Deliberate exclusions</span></div>
+      <div class="card card--flat">
+        <p class="small muted">What this agreement does not promise. Writing it down is what stops an unstated expectation becoming a dispute.</p>
+        <ul class="exclusions mt-3">
+          <li>Real delivery to customer inboxes or a production mail provider.</li>
+          <li>Email design, wording and branding. These are subjective; the client product owner decides.</li>
+          <li>Spam-filter placement and sender reputation.</li>
+          <li>Resends triggered by a customer after the window closes.</li>
+          <li>Volume and load. Each run places one order.</li>
+          <li>Anything not in writing before approval. It enters change review.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="sign-h">
+      <div class="section-label"><b>E</b><span id="sign-h">Sign-off · both parties, the same revision</span></div>
+      <div class="stack">
+        <ol class="lifecycle" id="lifecycle" aria-label="Agreement lifecycle">
+          <li data-state="done">Draft</li>
+          <li data-state="current">Reviewed</li>
+          <li data-state="idle">Approved</li>
+          <li data-state="idle">Superseded</li>
+        </ol>
+        <div id="agreement-status" role="status"></div>
+        <div class="signoff">
+          <div class="card sign-card">
+            <div class="who-line"><h3 class="h3">Client</h3><span class="muted small">Mira Okonkwo · authorized client representative <span class="mono">(demo identity)</span></span></div>
+            <div class="field">
+              <label class="field-label" for="client-approval">Approved revision</label>
+              <select id="client-approval"><option value="">Not yet approved</option><option value="v1">Approved R-02 v1 (120 s)</option><option value="demo-v1">Approved R-02 demo-v1 (5 s)</option></select>
+            </div>
+          </div>
+          <div class="card sign-card">
+            <div class="who-line"><h3 class="h3">Agency</h3><span class="muted small">Jonas Weil · lead developer <span class="mono">(demo identity)</span></span></div>
+            <div class="field">
+              <label class="field-label" for="agency-approval">Approved revision</label>
+              <select id="agency-approval"><option value="">Not yet approved</option><option value="v1">Approved R-02 v1 (120 s)</option><option value="demo-v1">Approved R-02 demo-v1 (5 s)</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="cluster">
+          <button type="button" class="btn btn--sm" id="preview-signoff" aria-pressed="false">Preview both approving</button>
+          <span class="hint">Preview only. AfterDev never infers or records an approval for anyone.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="chg-h">
+      <div class="section-label"><b>F</b><span id="chg-h">Request a change</span></div>
+      <div class="card card--flat">
+        <p class="small">A change after approval is not an edit. It becomes a change request, goes to review, and needs both parties again. Old reports stay under the criteria they were run against.</p>
+        <button type="button" class="btn btn--dark" id="open-change">Request change</button>
+        <ul class="cr-list" id="change-list" aria-label="Change requests"></ul>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="01-overview-setup.html"><small>Previous · page 1</small><span>← Overview &amp; setup</span></a>
+      <a class="next" href="03-paired-run.html"><small>Next · page 3</small><span>Paired run monitor →</span></a>
+    </nav>
+  </div>
+</main>
+
+<dialog id="change-dialog" aria-labelledby="change-h2">
+  <form id="change-form" method="dialog" novalidate>
+    <div class="dlg-head"><h2 id="change-h2">Request a change</h2></div>
+    <div class="dlg-body">
+      <div class="field">
+        <label class="field-label" for="change-crit">Criterion</label>
+        <select id="change-crit"><option>R-01</option><option selected>R-02</option><option>R-03</option><option>R-04</option><option>A new requirement</option></select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="change-what">What should change, and why?</label>
+        <textarea id="change-what" required minlength="10" placeholder="For example: extend the window to 180 s for the holiday sender."></textarea>
+      </div>
+      <label class="check"><input type="checkbox" id="change-ack" required><span>I understand old reports stay under their original criteria, and both parties must approve the new revision.</span></label>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn--ghost" id="change-cancel">Cancel</button>
+      <button type="submit" class="btn btn--dark">Submit for change review</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><b>AfterDev interactive sandbox.</b> Static HTML, CSS and JavaScript. All data is synthetic. Nothing leaves this browser tab: there are no network requests, and the only thing kept is a small tab-session note of your last scenario and import.</p>
+    <p class="mono">Dispatch 20261216-003-DESIGN-Claude · Design: Claude · Review: Antigravity</p>
+  </div>
+</footer>
+<div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

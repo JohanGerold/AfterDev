@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 · History, disputes &amp; resource control · AfterDev interactive sandbox</title>
+<meta name="description" content="Page 6 of 6. An append-only, hash-chained history and a resource control inventory. Synthetic data.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#040406">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../design/styles.css">
+<link rel="stylesheet" href="codex-app.css">
+<script src="../design/app.js" defer></script>
+</head>
+<body data-page="history">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">AfterDev</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <ol>
+        <li><a href="01-overview-setup.html" data-nav="overview"><span class="n" aria-hidden="true">01</span>Overview</a></li>
+        <li><a href="02-agreement.html" data-nav="agreement"><span class="n" aria-hidden="true">02</span>Agreement</a></li>
+        <li><a href="03-paired-run.html" data-nav="run"><span class="n" aria-hidden="true">03</span>Paired run</a></li>
+        <li><a href="04-handover-report.html" data-nav="report"><span class="n" aria-hidden="true">04</span>Report</a></li>
+        <li><a href="05-evidence-detail.html" data-nav="evidence"><span class="n" aria-hidden="true">05</span>Evidence</a></li>
+        <li><a href="06-history-inventory.html" data-nav="history" aria-current="page"><span class="n" aria-hidden="true">06</span>History</a></li>
+      </ol>
+    </nav>
+    <span class="proto-badge">Interactive sandbox · synthetic data</span>
+  </div>
+  <div class="proto-strip">Interactive sandbox · synthetic data</div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="crumbs"><a href="index.html">AfterDev Home</a> / Page 6 of 6 · M2 · task A2</p>
+      <p class="eyebrow">History, disputes &amp; resource control inventory</p>
+      <h1 class="h1">The record only grows. Nothing adverse is erased.</h1>
+      <p class="lede">A failure, an explanation, a human exception, an invalidation and a retest are separate entries, each chained to the one before. Alongside it: who really owns and operates each service.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="History and inventory">
+      <button class="tab" role="tab" id="tab-history" type="button" aria-selected="true" aria-controls="panel-history">History &amp; disputes <span class="tcount" id="count-history">5</span></button>
+      <button class="tab" role="tab" id="tab-inventory" type="button" aria-selected="false" aria-controls="panel-inventory" tabindex="-1">Resource control inventory</button>
+    </div>
+
+    <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0">
+      <div class="stack-lg">
+        <div class="custodian">
+          <div class="seal" aria-hidden="true">OFF<br>LINE</div>
+          <div>
+            <b>Offline checkpoint · held by a named human custodian</b>
+            <p>Priya Raman, Acme Bakehouse office manager <span class="mono">(demo identity)</span>, holds the head hash outside this workspace: <span class="mono" id="custodian-head">…</span> <span class="muted" id="custodian-meta"></span></p>
+            <p class="small">A chain kept only by the system that wrote it can be rewritten. The checkpoint is what makes a rewrite detectable.</p>
+          </div>
+        </div>
+
+        <dl class="chain-status" id="chain-status" aria-label="Chain status"></dl>
+
+        <div class="cluster between">
+          <div class="chips" id="history-filters" role="group" aria-label="Filter entries by type"></div>
+          <div class="cluster">
+            <button type="button" class="btn btn--sm" id="verify-chain">Verify chain</button>
+            <button type="button" class="btn btn--sm btn--dark" id="open-objection">Raise an objection or request a retest</button>
+          </div>
+        </div>
+        <p class="hint" id="filter-note" role="status"></p>
+        <p class="hint" id="verify-result" role="status"></p>
+
+        <ol class="timeline" id="timeline" aria-label="Append-only history, oldest first"></ol>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-inventory" aria-labelledby="tab-inventory" tabindex="0" hidden>
+      <div class="stack-lg inv">
+        <div class="notice">
+          <div>
+            <p><b>Four different questions, never one.</b> Who is declared as owner, who actually operates the service, who can recover it, and who pays are separate facts. An agency-managed service can be contractually allowed. Each row is compared with the agreement; “unknown” stays unknown.</p>
+          </div>
+        </div>
+        <label class="switch only-attention">
+          <span class="sw-text"><b>Only rows that need attention</b><small>Hide services that match the agreement</small></span>
+          <input type="checkbox" id="only-attention" role="switch">
+          <span class="sw-track" aria-hidden="true"></span>
+        </label>
+        <div class="table-wrap">
+          <table>
+            <caption>Resource control inventory · synthetic · redacted evidence only</caption>
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col">Declared owner</th>
+                <th scope="col">Demonstrated operator</th>
+                <th scope="col">Recovery control</th>
+                <th scope="col">Billing payer</th>
+                <th scope="col">Last review</th>
+                <th scope="col">Unknowns</th>
+              </tr>
+            </thead>
+            <tbody id="inv-body">
+              <tr data-attention="true">
+                <th scope="row"><span class="svc"><b>Email sender</b><span class="pill pill--warn pill--wrap">Differs from agreement</span></span></th>
+                <td data-label="Declared owner">Acme Bakehouse</td>
+                <td data-label="Demonstrated operator">Northwind Studio sends from its own account today<span class="cell-note">Agreement expects the client account at handover.</span></td>
+                <td data-label="Recovery control">Agency holds the recovery email and phone. Client recovery not demonstrated.</td>
+                <td data-label="Billing payer">Northwind Studio, re-billed monthly</td>
+                <td data-label="Last review" class="mono">2026-12-09 · client admin, redacted screenshots</td>
+                <td data-label="Unknowns"><ul><li>Can the client create a sender without agency help?</li><li>Who owns the signing key?</li></ul></td>
+              </tr>
+              <tr data-attention="false">
+                <th scope="row"><span class="svc"><b>Database</b><span class="pill pill--pass pill--wrap">Matches agreement</span></span></th>
+                <td data-label="Declared owner">Acme Bakehouse</td>
+                <td data-label="Demonstrated operator">Acme Bakehouse administrator signed in<span class="cell-note">Redacted evidence on file.</span></td>
+                <td data-label="Recovery control">Client. Recovery demonstrated 2026-12-10.</td>
+                <td data-label="Billing payer">Acme Bakehouse</td>
+                <td data-label="Last review" class="mono">2026-12-10 · client admin</td>
+                <td data-label="Unknowns"><ul><li>Backup restore has not been rehearsed.</li></ul></td>
+              </tr>
+              <tr data-attention="true">
+                <th scope="row"><span class="svc"><b>Domain &amp; DNS</b><span class="pill pill--warn pill--wrap">Partly matches</span></span></th>
+                <td data-label="Declared owner">Acme Bakehouse</td>
+                <td data-label="Demonstrated operator">Northwind Studio edits records through delegated access<span class="cell-note">Delegation is allowed by the agreement.</span></td>
+                <td data-label="Recovery control"><span class="unknown">Unknown.</span> Registrar recovery goes to a shared mailbox of unknown ownership.</td>
+                <td data-label="Billing payer">Acme Bakehouse</td>
+                <td data-label="Last review" class="mono">2026-11-28 · stale</td>
+                <td data-label="Unknowns"><ul><li>Who may approve a transfer out?</li><li>Is the registrar lock on?</li></ul></td>
+              </tr>
+              <tr data-attention="true">
+                <th scope="row"><span class="svc"><b>Hosting</b><span class="pill pill--warn pill--wrap">Not yet reviewed</span></span></th>
+                <td data-label="Declared owner">Northwind Studio</td>
+                <td data-label="Demonstrated operator">Northwind Studio</td>
+                <td data-label="Recovery control"><span class="unknown">Unknown.</span> Not yet shown to the client.</td>
+                <td data-label="Billing payer">Northwind Studio, passed through</td>
+                <td data-label="Last review" class="mono"><span class="unknown">Never reviewed</span></td>
+                <td data-label="Unknowns"><ul><li>Not yet inventoried by the client.</li><li>Can the deployment config be exported?</li></ul></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Comparison with the agreement is a prompt for a human conversation. It does not score anyone, and it never releases or withholds payment.</p>
+      </div>
+    </div>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="05-evidence-detail.html"><small>Previous · page 5</small><span>← Evidence detail</span></a>
+      <a class="next" href="index.html"><small>Back to</small><span>AfterDev Home →</span></a>
+    </nav>
+  </div>
+</main>
+
+<dialog id="objection-dialog" aria-labelledby="obj-h2">
+  <form id="objection-form" method="dialog" novalidate>
+    <div class="dlg-head"><h2 id="obj-h2">Add to the record</h2></div>
+    <div class="dlg-body">
+      <div class="notice"><div><p><b>This adds a new entry at the end.</b> The entry you pick is not edited, hidden or re-labelled. Its original failure stays exactly as recorded.</p></div></div>
+      <div class="field">
+        <label class="field-label" for="obj-target">About which entry?</label>
+        <select id="obj-target"></select>
+      </div>
+      <fieldset class="rev-radios">
+        <legend>What are you doing?</legend>
+        <label><input type="radio" name="obj-kind" value="objection" checked><span><b>Objection</b><small>I disagree with how an entry was recorded or read.</small></span></label>
+        <label><input type="radio" name="obj-kind" value="retest"><span><b>Request a retest</b><small>I want a fresh run linked to that entry.</small></span></label>
+      </fieldset>
+      <div class="field">
+        <label class="field-label" for="obj-text">Your statement</label>
+        <textarea id="obj-text" required minlength="10"></textarea>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn--ghost" id="obj-cancel">Cancel</button>
+      <button type="submit" class="btn btn--dark">Append to the record</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><b>AfterDev interactive sandbox.</b> Static HTML, CSS and JavaScript. All data is synthetic. Nothing leaves this browser tab: there are no network requests, and the only thing kept is a small tab-session note of your last scenario and import.</p>
+    <p class="mono">Dispatch 20261216-003-DESIGN-Claude · Design: Claude · Review: Antigravity</p>
+  </div>
+</footer>
+<div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

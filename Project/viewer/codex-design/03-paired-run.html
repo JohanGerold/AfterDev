@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 · Paired run monitor · AfterDev interactive sandbox</title>
+<meta name="description" content="Page 3 of 6. Two isolated lanes on one shared build with live controls, positive control probes and a monotonic window timer. Synthetic simulation.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#040406">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../design/styles.css">
+<link rel="stylesheet" href="codex-app.css">
+<script src="../design/app.js" defer></script>
+</head>
+<body data-page="run">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">AfterDev</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <ol>
+        <li><a href="01-overview-setup.html" data-nav="overview"><span class="n" aria-hidden="true">01</span>Overview</a></li>
+        <li><a href="02-agreement.html" data-nav="agreement"><span class="n" aria-hidden="true">02</span>Agreement</a></li>
+        <li><a href="03-paired-run.html" data-nav="run" aria-current="page"><span class="n" aria-hidden="true">03</span>Paired run</a></li>
+        <li><a href="04-handover-report.html" data-nav="report"><span class="n" aria-hidden="true">04</span>Report</a></li>
+        <li><a href="05-evidence-detail.html" data-nav="evidence"><span class="n" aria-hidden="true">05</span>Evidence</a></li>
+        <li><a href="06-history-inventory.html" data-nav="history"><span class="n" aria-hidden="true">06</span>History</a></li>
+      </ol>
+    </nav>
+    <span class="proto-badge">Interactive sandbox · synthetic data</span>
+  </div>
+  <div class="proto-strip">Interactive sandbox · synthetic data</div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="crumbs"><a href="index.html">AfterDev Home</a> / Page 3 of 6</p>
+      <p class="eyebrow">Paired run monitor &amp; live controls</p>
+      <h1 class="h1">Same build. Same order. Different resources.</h1>
+      <p class="lede">Copy A keeps agency access. Copy B has only what the client owns. Each copy has its own sink and its own independent reader. Change a control, then step through the run.</p>
+    </div>
+
+    <div class="switcher-wrap">
+      <div class="switcher-card"><div data-scenario-switcher></div></div>
+    </div>
+
+    <section class="section" aria-labelledby="art-h">
+      <h2 class="visually-hidden" id="art-h">Shared artifact</h2>
+      <div class="digest-banner on-dark">
+        <div class="lock" aria-hidden="true">⌘</div>
+        <div>
+          <p class="eyebrow">Shared artifact · both copies run this exact build</p>
+          <p class="digest">sha256:ca5c52a3031cb73a4f317471e7e83169d10a97b13785841e62aa8d51e9c0f196</p>
+          <p class="sub">Plan <span class="mono">c75bccf4…bf3354</span> · environment <span class="mono">b8ce969d…9652e5</span> · only the declared resource set differs.</p>
+        </div>
+        <button type="button" class="btn btn--sm" data-copy="sha256:ca5c52a3031cb73a4f317471e7e83169d10a97b13785841e62aa8d51e9c0f196">Copy digest</button>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="ctl-h">
+      <div class="section-label"><b>A</b><span id="ctl-h">Live controls · simulated</span></div>
+      <div class="card">
+        <div class="controls-stack">
+          <div class="controls-row-top">
+            <div class="field">
+              <label class="field-label" for="ctl-build">Application build</label>
+              <select id="ctl-build">
+                <option value="fallback">A · Uses whichever mail account works</option>
+                <option value="client">B · Uses the client account only</option>
+                <option value="fake">C · Shows success without sending</option>
+              </select>
+            </div>
+            <label class="switch">
+              <span class="sw-text"><b>Manifest drift</b><small>Change the environment mid-run</small></span>
+              <span class="sw-state" id="sw-drift-state">Off</span>
+              <input type="checkbox" id="ctl-drift" role="switch">
+              <span class="sw-track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="controls-row-switches">
+            <label class="switch">
+              <span class="sw-text"><b>Client mail sender</b><small>Account the client owns</small></span>
+              <span class="sw-state" id="sw-sender-state">Connected</span>
+              <input type="checkbox" id="ctl-sender" role="switch" checked>
+              <span class="sw-track" aria-hidden="true"></span>
+            </label>
+            <label class="switch">
+              <span class="sw-text"><b>Reader · Copy A</b><small>Independent observer process</small></span>
+              <span class="sw-state" id="sw-reader-a-state">Healthy</span>
+              <input type="checkbox" id="ctl-reader-a" role="switch" checked>
+              <span class="sw-track" aria-hidden="true"></span>
+            </label>
+            <label class="switch">
+              <span class="sw-text"><b>Reader · Copy B</b><small>Independent observer process</small></span>
+              <span class="sw-state" id="sw-reader-b-state">Healthy</span>
+              <input type="checkbox" id="ctl-reader-b" role="switch" checked>
+              <span class="sw-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+        <div class="run-actions">
+          <button type="button" class="btn btn--dark" id="btn-step">Step ▸</button>
+          <button type="button" class="btn btn--primary" id="btn-run">Run all</button>
+          <button type="button" class="btn" id="btn-timeout">Simulate timeout</button>
+          <button type="button" class="btn" id="btn-cancel">Cancel run</button>
+          <button type="button" class="btn btn--ghost" id="btn-reset">Reset</button>
+          <span class="mono" id="run-status" role="status" aria-live="polite">Idle</span>
+        </div>
+        <p class="hint mt-3">Picking a scenario above loads a matching set of controls and finishes the run. Changing a control resets it.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="lanes-h">
+      <div class="section-label"><b>B</b><span id="lanes-h">Two lanes · isolated sinks and readers</span></div>
+      <div class="lanes" id="lanes"></div>
+    </section>
+
+    <section class="section" aria-labelledby="timer-h">
+      <div class="section-label"><b>C</b><span id="timer-h">Clock · window W and late horizon H</span></div>
+      <div class="split">
+        <div class="card timer">
+          <div class="timer-track" id="timer-bar" role="progressbar" aria-label="Elapsed time against the window and late horizon" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-valuetext="0.0 seconds elapsed">
+            <div class="timer-window"></div>
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+          <div class="timer-scale" aria-hidden="true"><span>0</span><span class="at-w">W · 5 s</span><span>H · 12 s</span></div>
+          <dl class="timer-readout" id="timer-readout"></dl>
+          <p class="hint mt-3">Time is monotonic and simulated here. Late receipts inside (W, H] are logged separately and never count toward “exactly one”. Nothing is claimed after H.</p>
+        </div>
+        <div class="card card--flat">
+          <h3 class="h3">Steps</h3>
+          <ol class="step-list mt-3" id="step-list" aria-label="Run steps"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="res-h">
+      <div class="section-label"><b>D</b><span id="res-h">Result</span></div>
+      <div class="card" id="run-result" aria-live="polite"></div>
+      <p class="hint mt-3">A timeout is recorded as blocked, not as success. A cancelled or drifted run produces no paired conclusion at all.</p>
+    </section>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="02-agreement.html"><small>Previous · page 2</small><span>← Acceptance agreement</span></a>
+      <a class="next" href="04-handover-report.html"><small>Next · page 4 · M1 hero</small><span>Handover report →</span></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><b>AfterDev interactive sandbox.</b> Static HTML, CSS and JavaScript. All data is synthetic. Nothing leaves this browser tab: there are no network requests, and the only thing kept is a small tab-session note of your last scenario and import.</p>
+    <p class="mono">Dispatch 20261216-003-DESIGN-Claude · Design: Claude · Review: Antigravity</p>
+  </div>
+</footer>
+<div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

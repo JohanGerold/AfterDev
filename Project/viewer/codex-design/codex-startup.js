@@ -531,6 +531,9 @@ class ScrollFrameEngine {
   cache=new Map();
   urls=[];
   target=0;
+  targetPos=0;
+  smoothPos=0;
+  preloading=false;
   async detect(){
     for(const dir of ["frames/","../design/frames/"]){
       try{
@@ -562,32 +565,79 @@ class ScrollFrameEngine {
     return json.files;
   }
   install(urls,first){
-    this.urls=urls;this.cache.clear();this.cache.set(0,first);this.show(true);
+    this.urls=urls;this.cache.clear();this.cache.set(0,first);
+    this.target=0;this.targetPos=0;this.smoothPos=0;this.current=false;
+    this.show(true);
+    this.preloadAll();
+  }
+  preloadAll(){
+    if(this.preloading||this.urls.length>240)return;
+    this.preloading=true;
+    const order=[];
+    for(let step of [4,2,1])for(let i=0;i<this.urls.length;i+=step)if(!order.includes(i))order.push(i);
+    let idx=0;
+    const next=()=>{
+      const batch=[];
+      while(idx<order.length&&batch.length<6){
+        const k=order[idx++];
+        if(!this.cache.has(k)){
+          this.cache.set(k,null);
+          batch.push(loadImage(this.urls[k]).then(img=>{
+            if(!img){this.cache.delete(k);return;}
+            this.cache.set(k,img);
+            if(this.active&&this.target===k)this.paint(img);
+          }));
+        }
+      }
+      if(batch.length)Promise.all(batch).then(()=>setTimeout(next,16));
+      else this.preloading=false;
+    };
+    next();
   }
   show(active){
     this.active=active;solar.hidden=active;flow.hidden=!active;
     mode.textContent=active?"Flow Video Frames":solar.dataset.backend==="canvas2d"?"Canvas Live":"3D Live Shader";
-    mode.title=active?"Switch to live rendering":this.urls.length?"Show Flow frames":"Add Meshy AI or Google Flow frames";
+    mode.title=active?"Switch to live 3D shader":this.urls.length?"Show Google Flow frames":"Add Meshy AI or Google Flow frames";
     mode.setAttribute("aria-pressed",String(active));refresh();
   }
   paint(img){
+    if(!img)return;
     const ctx=flow.getContext("2d"), s=Math.max(flow.width/img.width,flow.height/img.height);
+    ctx.clearRect(0,0,flow.width,flow.height);
     ctx.drawImage(img,(flow.width-s*img.width)/2,(flow.height-s*img.height)/2,s*img.width,s*img.height);
   }
   scrub(f){
+    this.targetPos=clamp(f)*(this.urls.length-1);
+    if(paused)this.smoothPos=this.targetPos;
+    this.drawIndex(Math.round(this.smoothPos));
+  }
+  step(dt){
+    if(!this.active||!this.urls.length)return false;
+    const diff=this.targetPos-this.smoothPos;
+    if(Math.abs(diff)<.04){
+      this.smoothPos=this.targetPos;
+      this.drawIndex(Math.round(this.smoothPos));
+      return false;
+    }
+    this.smoothPos=paused?this.targetPos:mix(this.smoothPos,this.targetPos,1-Math.exp(-dt*14));
+    this.drawIndex(Math.round(this.smoothPos));
+    return true;
+  }
+  drawIndex(i){
     fitCanvas(flow);
-    const i=this.target=Math.round(clamp(f)*(this.urls.length-1));
-    const hit=this.cache.get(i);
-    if(hit)this.paint(hit);
-    else if(!this.current)this.paint(this.cache.get(0));
-    this.current=true;
-    for(const key of this.cache.keys())if(key&&Math.abs(key-i)>7)this.cache.delete(key);
-    for(const k of [i,i+1,i-1,i+2,i-2,i+3,i-3]){
-      if(!this.urls[k]||this.cache.has(k))continue;
+    this.target=clamp(i,0,this.urls.length-1);
+    const hit=this.cache.get(this.target);
+    if(hit){this.paint(hit);this.current=true;return;}
+    for(let d=1;d<12;d++){
+      const near=this.cache.get(this.target-d)||this.cache.get(this.target+d);
+      if(near){this.paint(near);this.current=true;break;}
+    }
+    if(!this.current)this.paint(this.cache.get(0));
+    if(!this.cache.has(this.target)){
+      const k=this.target;
       this.cache.set(k,null);
       loadImage(this.urls[k]).then(img=>{
-        if(!this.cache.has(k))return;
-        if(!img){if(k===this.target)this.show(false);return;}
+        if(!img){this.cache.delete(k);return;}
         this.cache.set(k,img);
         if(this.active&&this.target===k)this.paint(img);
       });
@@ -804,7 +854,9 @@ function layout(){
   const top=$(".deck").getBoundingClientRect().top;
   const frac=clamp(scrollY/Math.max(1,scrollY+top-110));
   $(".dashboard").style.transform="rotateX("+(paused?0:23*(1-frac)**2)+"deg) translateY("+(paused?0:22*(1-frac))+"px)";
-  if(frames.active&&top>-innerHeight)frames.scrub(paused?0:frac);
+  const heroSpan=Math.max(1,$("#top").offsetHeight-innerHeight*.45);
+  const flowFrac=clamp(scrollY/heroSpan);
+  if(frames.active&&$("#top").getBoundingClientRect().bottom>0)frames.scrub(paused?0:flowFrac);
   const range=split.offsetHeight-stage.offsetHeight;
   if(range>0){
     const i=clamp(Math.floor(-split.getBoundingClientRect().top/range*4),0,3);
@@ -820,7 +872,7 @@ function tick(now){
   if(dirty)layout();
   if(moving)lamp();
   splitPhase=paused?chapter:mix(splitPhase,chapter,1-Math.exp(-dt*6));
-  let animate=false;
+  let animate=frames.step(dt);
   for(const c of canvases){
     if(!c.visible||c.el.hidden)continue;
     if(!c.draw){

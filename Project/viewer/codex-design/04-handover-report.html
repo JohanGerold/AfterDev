@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · Milestone handover report · AfterDev interactive sandbox</title>
+<meta name="description" content="Page 4 of 6, the M1 hero. The buyer's question, the two copies side by side, what remains untested, and a human-only acceptance decision. Synthetic data.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#040406">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../design/styles.css">
+<link rel="stylesheet" href="codex-app.css">
+<script src="../design/app.js" defer></script>
+</head>
+<body data-page="report">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">AfterDev</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <ol>
+        <li><a href="01-overview-setup.html" data-nav="overview"><span class="n" aria-hidden="true">01</span>Overview</a></li>
+        <li><a href="02-agreement.html" data-nav="agreement"><span class="n" aria-hidden="true">02</span>Agreement</a></li>
+        <li><a href="03-paired-run.html" data-nav="run"><span class="n" aria-hidden="true">03</span>Paired run</a></li>
+        <li><a href="04-handover-report.html" data-nav="report" aria-current="page"><span class="n" aria-hidden="true">04</span>Report</a></li>
+        <li><a href="05-evidence-detail.html" data-nav="evidence"><span class="n" aria-hidden="true">05</span>Evidence</a></li>
+        <li><a href="06-history-inventory.html" data-nav="history"><span class="n" aria-hidden="true">06</span>History</a></li>
+      </ol>
+    </nav>
+    <span class="proto-badge">Interactive sandbox · synthetic data</span>
+  </div>
+  <div class="proto-strip">Interactive sandbox · synthetic data</div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <div class="page-head page-head--tight">
+      <p class="crumbs"><a href="index.html">AfterDev Home</a> / Page 4 of 6 · M1 · task A1</p>
+      <div class="switcher-card">
+        <div class="toolbar-head no-print">
+          <span class="hint mb-0" id="current-source" role="status">Showing built-in synthetic case</span>
+          <div>
+            <input type="file" id="import-input" class="visually-hidden" accept=".json,application/json" tabindex="-1" aria-label="Import a pair JSON file">
+            <button type="button" class="btn btn--sm" id="import-btn">Import JSON file…</button>
+          </div>
+        </div>
+        <div data-scenario-switcher></div>
+      </div>
+    </div>
+
+    <noscript><div class="notice notice--warn"><div><p>This prototype needs JavaScript to render the report from a scenario. The structure on this page is built by <code>app.js</code>.</p></div></div></noscript>
+
+    <div id="report-root" tabindex="-1"></div>
+
+    <section class="section" aria-labelledby="decision-h">
+      <div class="section-label"><b>E</b><span id="decision-label">Acceptance decision · human only</span></div>
+      <div class="decision">
+        <div class="cluster between">
+          <h2 class="h2" id="decision-h">Your acceptance decision</h2>
+          <span class="lock">Human-only decision</span>
+        </div>
+        <p class="mt-3">AfterDev does not approve, withhold or release payment, and it never calls anyone dishonest. Accepting a milestone is a commercial decision for the authorized client representative. Your reasoning is recorded separately. It does not change the technical result above, and a named exception never turns a failed check green.</p>
+        <div id="decision-context" class="mt-4"></div>
+        <form id="decision-form" class="mt-4" novalidate>
+          <fieldset id="decision-fields">
+            <legend>Decision</legend>
+            <label class="choice"><input type="radio" name="decision" value="accept"><span><b>Accept</b><small>I accept this milestone as delivered.</small></span></label>
+            <label class="choice"><input type="radio" name="decision" value="defer"><span><b>Defer</b><small>I need more evidence or a retest before deciding.</small></span></label>
+            <label class="choice"><input type="radio" name="decision" value="exceptions"><span><b>Accept with named exceptions</b><small>I accept, with the exceptions I name below. Failed checks stay failed.</small></span></label>
+            <div class="field mt-3">
+              <label class="field-label" for="decision-reason">Your reasoning</label>
+              <textarea id="decision-reason" aria-describedby="decision-error"></textarea>
+            </div>
+            <p id="decision-error" class="err-text mb-0" role="alert"></p>
+            <div><button type="submit" class="btn btn--dark">Record my decision (demo)</button></div>
+          </fieldset>
+        </form>
+        <ol id="decision-log" class="decision-log" aria-label="Decisions recorded in this demo, not saved"></ol>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="03-paired-run.html"><small>Previous · page 3</small><span>← Paired run monitor</span></a>
+      <a class="next" href="05-evidence-detail.html"><small>Next · page 5 · M1</small><span>Evidence detail →</span></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><b>AfterDev interactive sandbox.</b> Static HTML, CSS and JavaScript. All data is synthetic. Nothing leaves this browser tab: there are no network requests, and the only thing kept is a small tab-session note of your last scenario and import.</p>
+    <p class="mono">Dispatch 20261216-003-DESIGN-Claude · Design: Claude · Review: Antigravity</p>
+  </div>
+</footer>
+<div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
