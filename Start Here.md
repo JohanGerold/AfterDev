@@ -17,7 +17,7 @@ project: AfterDev
 | Need | Open |
 |---|---|
 | Product brief, architecture and research | [[Knowledge index]] · [[Project mandate]] |
-| What is ready to build | [[Delivery milestones]] · [[Project files]] |
+| What is ready to build | [[Implementation Architecture and Build Plan]] · [[Delivery milestones]] · [[Project files]] |
 | Who is doing what | [[Task board]] · [[Team responsibilities]] |
 | Find a problem to solve | [[Limitations register]] · [[Evaluation protocol]] |
 | Agree on what happened | [[Result semantics]] · [[Shared interface]] |

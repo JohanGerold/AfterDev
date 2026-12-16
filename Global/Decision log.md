@@ -53,6 +53,14 @@ Use a trusted local fixture and synthetic artifacts. Start with explicit evidenc
 - **Rationale:** Non-technical business owners cannot be expected to handle JSON files or developer terminology; separating the buyer's plain-English inspection from the developer's collapsed technical report makes AfterDev immediately usable while keeping the full evidence contract intact underneath.
 - **Affected tasks & evidence:** [[Codex Web Design]], [[20261216-006-MONOCHROME-Codex]], `Project/viewer/codex-design/` (including `check.html` and `Global/Design Assets/monochrome/`). `Project/viewer/design/` remains untouched; implementation tasks `C1`–`G1` remain `OPEN` on [[Task board]].
 
+## 2026-12-16 · D-008 · Phase 2 implementation architecture & multi-AI build plan (pending human review)
+
+- **Proposer / Approver:** Human project lead (requested read-only Phase 2 planning between Claude and Codex after pausing frontend tweaks); coordinated by [[Antigravity home|Antigravity]] (`PENDING HUMAN APPROVAL` before Wave 1).
+- **Decision:** Converge a 2-round read-only implementation architecture and build plan between [[Claude home|Claude]] (`claude-opus-5-5` Medium, [[20261216-007-PLAN-Claude]]) and [[Codex home|Codex]] (`gpt-6.3-astra` Medium, [[20261216-008-PLAN-Codex]]) in [[Implementation Architecture and Build Plan]]. Lock: local-first FastAPI + SQLite + Uvicorn (`http://127.0.0.1:8787`, `/api/v1/checks` canonical endpoints, same-device M1 handover), file-based Runner ↔ Oracle handoff (`runs/<runId>/`) with mandatory `inputDigest` publication gate, strict `AGENTS.md` write-root separation (zero shared code files), WSL2/Docker single-clock-domain isolation for external storefronts in Wave 3, `TARGET_APPS_SPEC` v1.1 pre-build bug fixes, 4-headline buyer verdict precedence, and 4 phased build waves.
+- **Rejected alternatives:** Writing runtime code before resolving the `TARGET_APPS_SPEC.md` `:7101` port clash, untrusted `channel` field, and clean-app `BOTH_FAIL` semantics; allowing the runner to publish verdicts without independent oracle verification; adding new top-level `Project/backend/` or `Project/observers/` write roots outside `AGENTS.md`.
+- **Rationale:** Guarantees that buyer-facing verdicts in `check.html` and technical evidence in `01`–`06` remain independently verifiable from sealed raw observations while preventing multi-AI write conflicts across Claude, Codex, Antigravity, and Friends 1–3.
+- **Affected tasks & evidence:** [[Implementation Architecture and Build Plan]], [[20261216-007-PLAN-Claude]], [[20261216-008-PLAN-Codex]]. All implementation tasks (`C1`–`G1`) remain `OPEN` on [[Task board]] pending human review of the 5 Wave 1 decision items.
+
 ## Pending human decisions
 
 Confirm event rules and constraints, disclosure strategy, allowed accounts, real pilot timing and commitments before they matter. See [[Human decisions]]. No approvals are inferred from silence.
