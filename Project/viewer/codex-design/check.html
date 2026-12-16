@@ -7,6 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>AfterDev — Check My App</title>
   <link rel="stylesheet" href="codex-startup.css">
+  <script defer src="afterdev-api.js"></script>
   <script defer src="codex-startup.js"></script>
 </head>
 <body class="client">
@@ -15,6 +16,8 @@
   <symbol id="passed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
   <symbol id="failed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
   <symbol id="pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12h6"/></symbol>
+  <symbol id="running" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="18 10"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="done-neutral" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </svg>
 <header class="topbar wrap">
@@ -26,100 +29,174 @@
 <main>
   <section id="intake">
     <h1 tabindex="-1">Let's Check What Your <span>Developer Built</span></h1>
-    <form class="sheet" autocomplete="off">
+    <form class="sheet" id="intake-form" autocomplete="off">
       <label>Business or app name
         <input id="business" required maxlength="100" pattern=".*\S.*" placeholder="UrbanCraft Store">
       </label>
-      <label>Website link <span>(optional)</span>
-        <input type="url" pattern="https?://.+" title="Start with https:// or http://" placeholder="https://yourstore.com">
+      <label>Website link <span>(optional, display only)</span>
+        <input id="website-url" type="url" pattern="https?://.+" title="Start with https:// or http://" placeholder="https://yourstore.com">
       </label>
-      <label>Where should customer payments go? <span>(Your UPI ID)</span>
-        <input required pattern="[a-zA-Z0-9.\-_]+@[a-zA-Z0-9.\-]+" title="Enter a UPI ID like yourbusiness@upi" placeholder="yourbusiness@upi" aria-describedby="hint" autocapitalize="none" spellcheck="false">
+      <label>Where should customer payments go? <span>(Display reference only — tests use synthetic IDs)</span>
+        <input id="buyer-vpa" pattern="[a-zA-Z0-9.\-_]+@[a-zA-Z0-9.\-]+" title="Enter a UPI ID like yourbusiness@upi" placeholder="yourbusiness@upi" aria-describedby="hint" autocapitalize="none" spellcheck="false">
       </label>
-      <p id="hint">Entered by you so we can verify the QR matches your account. Synthetic test IDs are used in simulations.</p>
-      <label>Where should test receipts arrive? <span>(Your email)</span>
-        <input type="email" required placeholder="you@yourbusiness.com">
+      <p id="hint">Automated checks always generate random synthetic test UPI IDs and test inboxes so no real money moves and real credentials are never sent to the app.</p>
+      <label>Where should test receipts arrive? <span>(Optional display reference)</span>
+        <input id="buyer-email" type="email" placeholder="you@yourbusiness.com">
       </label>
-      <button class="pill white">Create Developer Handover Link</button>
-      <p class="fine">Preview only. Your details stay on this page. No money moves.</p>
+      <button class="pill white" id="create-check-btn">Create Developer Handover Link</button>
+      <p class="fine" id="intake-mode-note">Connects to the local AfterDev service on this device. No real money moves.</p>
+      <p class="feedback" id="intake-error" role="alert"></p>
     </form>
     <a class="text-link" href="check.html?demo=issues">Try a sample without entering details <svg aria-hidden="true"><use href="#next"/></svg></a>
   </section>
+
   <section id="share" hidden>
     <h1 tabindex="-1">Private Developer <span>Handover Link</span></h1>
     <div class="sheet">
       <h3 id="project"></h3>
-      <p>This preview opens a setup checklist. Anyone with the link can read it. Your business details, email, and UPI ID stay out of the link.</p>
-      <p class="local-warning" hidden>This link only works on this device while the preview is available.</p>
+      <p id="share-desc">Share this one-time handover link with your developer to register the test build. Your personal UPI ID and email stay out of the link.</p>
+      <p class="local-warning" id="local-warning" hidden>Same-device M1 local demo: this localhost link works on this device while the local AfterDev service is running.</p>
       <input id="address" readonly aria-label="Developer handover link">
-      <button id="copy-link" class="pill"><svg aria-hidden="true"><use href="#copy"/></svg>Copy link for WhatsApp / Email</button>
-      <p class="feedback" role="status"></p>
+      <div class="actions">
+        <button id="copy-link" class="pill"><svg aria-hidden="true"><use href="#copy"/></svg>Copy handover link</button>
+        <button id="open-handover-local" class="pill" hidden>Open Developer Form</button>
+      </div>
+      <p class="feedback" id="share-feedback" role="status"></p>
+
+      <div class="live-box" id="live-run-box" hidden>
+        <h4>Live Handover Execution</h4>
+        <p id="handover-status-text">Waiting for developer to submit a registered test build.</p>
+        <label class="inline-check">
+          <input type="checkbox" id="opt-rehearsal" checked>
+          <span>Use 5-second rehearsal window (R-02-demo) for faster demo check</span>
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" id="opt-diagnostics">
+          <span>Include diagnostic withdrawal profiles C and D (R-02-fc)</span>
+        </label>
+        <div class="actions">
+          <button id="start-live-run" class="pill white" disabled>Run Live Handover Check</button>
+          <button id="refresh-handover-status" class="pill" type="button">Check handover status</button>
+        </div>
+        <p class="feedback" id="live-run-error" role="alert"></p>
+      </div>
+
       <div class="samples">
-        <p>Try a sample store. We won’t visit your site or move money.</p>
+        <p>Or try an illustrative sample preview. No real app is started.</p>
         <button class="pill" data-demo="issues">Run Sample Check (Tricky Store)</button>
         <button class="pill" data-demo="clean">Run Sample Check (Clean Store)</button>
       </div>
     </div>
     <button class="text-link" data-back>Edit details</button>
   </section>
+
   <section id="developer" hidden>
     <h1 tabindex="-1">Prepare the App <span>for Handover</span></h1>
     <div class="sheet">
-      <h3>Developer setup checklist</h3>
+      <h3>Developer handover submission</h3>
       <p id="reference"></p>
-      <ul>
-        <li>Prepare a test copy of the app for the buyer. Keep it separate from real customers.</li>
-        <li>Set up test payments and a test inbox. Use sample orders only.</li>
-        <li>List which accounts the buyer will keep and which ones you will remove.</li>
-        <li>Agree on a time to repeat the order and restart the test app with the buyer.</li>
+      <ul id="dev-checklist">
+        <li>Select a pre-registered test build source and approved recipe (no arbitrary shell commands).</li>
+        <li>Keep test payments and test inboxes isolated from real customers.</li>
+        <li>List agency resource names to remove during the buyer-only check (never paste secrets or passwords).</li>
       </ul>
-      <p>This is a preview. No accounts are connected. Never share passwords here.</p>
-      <a class="pill" href="check.html?demo=issues">See Sample Check</a>
+      <form id="dev-submit-form" hidden autocomplete="off">
+        <label>Registered application source
+          <select id="dev-source" required></select>
+        </label>
+        <label>Pinned tag or revision reference
+          <input id="dev-ref" required maxlength="128" value="main" pattern="[A-Za-z0-9_./-]+">
+        </label>
+        <label>Approved build recipe
+          <select id="dev-recipe" required></select>
+        </label>
+        <fieldset class="agency-checks" id="dev-agency-fieldset">
+          <legend>Agency resource names removed in Copy B (names only, never secrets)</legend>
+          <label class="inline-check"><input type="checkbox" name="agency" value="AGENCY_SMTP_HOST" checked><span>AGENCY_SMTP_HOST</span></label>
+          <label class="inline-check"><input type="checkbox" name="agency" value="AGENCY_SMTP_PORT" checked><span>AGENCY_SMTP_PORT</span></label>
+          <label class="inline-check"><input type="checkbox" name="agency" value="AGENCY_UPI_VPA" checked><span>AGENCY_UPI_VPA</span></label>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" class="pill white" id="dev-submit-btn">Submit Build for Buyer Check</button>
+          <button type="button" class="pill" id="dev-return-buyer" hidden>Return to Buyer Screen</button>
+        </div>
+      </form>
+      <p class="feedback" id="dev-feedback" role="status"></p>
+      <p class="fine" id="dev-preview-note">Never share passwords, API keys, or real bank credentials here.</p>
+      <a class="pill" id="dev-sample-link" href="check.html?demo=issues">See Sample Check</a>
     </div>
   </section>
+
   <section id="progress" hidden>
     <h1 tabindex="-1">Checking <span>Your App</span></h1>
-    <p>Illustrative preview · No real orders or payments</p>
-    <ol class="sheet checklist">
-      <li><svg aria-hidden="true"><use href="#passed"/></svg>Opened your website</li>
-      <li><svg aria-hidden="true"><use href="#passed"/></svg>Placed a test customer order</li>
-      <li><svg aria-hidden="true"><use href="#passed"/></svg>Checked where the payment QR sends money</li>
-      <li><svg aria-hidden="true"><use href="#passed"/></svg>Restarted the app to verify the order stayed saved</li>
-      <li><svg aria-hidden="true"><use href="#passed"/></svg>Repeated everything without your developer's accounts</li>
+    <p id="progress-banner">Running neutral checks — pass or fail appears only after independent evaluation finishes</p>
+    <ol class="sheet checklist" id="progress-list">
+      <li data-step="health" data-state="pending"><svg aria-hidden="true"><use href="#pending"/></svg><span>Checking app startup and health</span><em class="step-state">Pending</em></li>
+      <li data-step="order" data-state="pending"><svg aria-hidden="true"><use href="#pending"/></svg><span>Placing a synthetic customer order</span><em class="step-state">Pending</em></li>
+      <li data-step="payment" data-state="pending"><svg aria-hidden="true"><use href="#pending"/></svg><span>Inspecting payment QR and callback routing</span><em class="step-state">Pending</em></li>
+      <li data-step="restart" data-state="pending"><svg aria-hidden="true"><use href="#pending"/></svg><span>Restarting the app to check saved orders</span><em class="step-state">Pending</em></li>
+      <li data-step="client_only" data-state="pending"><svg aria-hidden="true"><use href="#pending"/></svg><span>Repeating without developer accounts</span><em class="step-state">Pending</em></li>
+      <li data-step="evaluate" data-state="pending"><svg aria-hidden="true"><use href="#pending"/></svg><span>Running independent oracle and seal checks</span><em class="step-state">Pending</em></li>
     </ol>
+    <div class="actions" id="progress-actions" hidden>
+      <button class="pill" id="cancel-run-btn" type="button">Cancel check</button>
+    </div>
+    <p class="feedback" id="progress-error" role="alert"></p>
   </section>
+
   <section id="result" hidden>
-    <p>Illustrative preview</p>
-    <div class="verdicts" role="group" aria-label="Preview a result">
+    <p id="result-mode-badge">Illustrative preview · SIMULATION</p>
+    <div class="verdicts" id="demo-verdict-tabs" role="group" aria-label="Preview a result">
       <button data-result="issues">Needs fixing</button>
       <button data-result="clean">Ready to review</button>
       <button data-result="blocked">Could not finish</button>
     </div>
     <h1 tabindex="-1" aria-live="polite"></h1>
+    <div class="meta-strip" id="result-meta" hidden></div>
     <div class="sheet">
       <ul class="findings"></ul>
       <div class="guidance"><h3>What to do next</h3><p></p></div>
+      <div class="limitations-box" id="result-limitations" hidden>
+        <h4>Scope and limitations</h4>
+        <ul id="limitations-list"></ul>
+      </div>
       <div class="actions">
         <button class="pill" id="copy-note"><svg aria-hidden="true"><use href="#copy"/></svg>Copy message for developer</button>
-        <button class="pill" data-back>Check again</button>
+        <button class="pill" id="retest-btn" hidden>Run fresh retest</button>
+        <button class="pill" data-back>Start another check</button>
       </div>
-      <p class="feedback" role="status"></p>
-      <textarea readonly hidden aria-label="Message for developer"></textarea>
+      <p class="feedback" id="result-feedback" role="status"></p>
+      <textarea readonly hidden id="note-fallback" aria-label="Message for developer"></textarea>
+
+      <div class="decision-box" id="decision-box" hidden>
+        <h4>Human-only commercial decision</h4>
+        <p class="fine">AfterDev never releases money automatically. Recording a decision here appends to your hash-chained audit history only, with zero payment or outbound side effects.</p>
+        <div class="decision-controls">
+          <select id="decision-choice" aria-label="Commercial decision">
+            <option value="defer">Defer final payment</option>
+            <option value="exceptions">Record exceptions for developer</option>
+            <option value="accept">Accept handover for manual payment</option>
+          </select>
+          <input id="decision-note" type="text" maxlength="500" placeholder="Optional note for the audit log">
+          <button class="pill" id="save-decision-btn" type="button">Record decision</button>
+        </div>
+        <p class="feedback" id="decision-feedback" role="status"></p>
+      </div>
     </div>
     <details class="reports">
       <summary>View technical report <svg aria-hidden="true"><use href="#next"/></svg></summary>
-      <p>For your developer or auditor — view test details, compare both checks, review the timeline, or import a report. These examples are separate from the preview above.</p>
-      <nav aria-label="Technical report">
-        <a href="04-handover-report.html">Handover report</a>
-        <a href="03-paired-run.html">Compare both checks</a>
-        <a href="05-evidence-detail.html">Test details</a>
-        <a href="06-history-inventory.html">Check history</a>
-        <a href="01-overview-setup.html">Setup and import</a>
-        <a href="02-agreement.html">Agreed checks</a>
+      <p id="reports-note">For your developer or auditor — view test details, compare both checks, inspect sealed evidence, or review history.</p>
+      <nav aria-label="Technical report" id="reports-nav">
+        <a data-report="04-handover-report.html" href="04-handover-report.html">Handover report</a>
+        <a data-report="03-paired-run.html" href="03-paired-run.html">Compare both checks</a>
+        <a data-report="05-evidence-detail.html" href="05-evidence-detail.html">Test details and raw seals</a>
+        <a data-report="06-history-inventory.html" href="06-history-inventory.html">Check history and resources</a>
+        <a data-report="01-overview-setup.html" href="01-overview-setup.html">Setup and JSON import</a>
+        <a data-report="02-agreement.html" href="02-agreement.html">Agreed checks</a>
       </nav>
     </details>
   </section>
-  <noscript>Turn on JavaScript to try a sample check.</noscript>
+  <noscript>Turn on JavaScript to run an AfterDev check.</noscript>
 </main>
 </body>
 </html>
