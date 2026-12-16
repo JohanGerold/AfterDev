@@ -208,3 +208,18 @@ Following the project lead's 5m44s walkthrough review and uploaded OpenMint mono
 
 - **Key Files:** `Project/viewer/codex-design/index.html`, `check.html`, `codex-startup.css`, `codex-startup.js`, `codex-app.css`, `fonts.css`, `fonts/*.woff2`, and monochrome-themed technical pages `01-overview-setup.html`–`06-history-inventory.html`.
 - **Verified QA:** `node --check` exit `0`, `0` console exceptions, `0` unsafe DOM sinks, `0` emojis, `0` technical jargon leaks on client pages, `0px` horizontal overflow (`1440 / 1440` desktop, `390 / 390` mobile), `scrollbar-width: none`, `Project/viewer/design/` unchanged.
+
+
+### Widescreen Expansion, Hero Motion & Clockwise 4-Video Orbital Theater (`Google Flow Veo 3.1 - Lite`)
+
+- **Full-Width Widescreen Layout (`min(1760px, 95%)`):** Expanded `.wrap`, hero `.stage`, `.closing`, `.questions`, `.stories`, `check.html`, and monochrome `codex-app.css` pages `01`–`06` to eliminate empty left/right margins on `1440px` and `1920px` monitors while preserving `0px` overflow at `390px` mobile.
+- **Animated Hero Fanned Cards:** Added continuous 3D floating motion, diagonal sweeping platinum studio light reflections, pointer tilt, and scroll-driven fan expansion across the 5 razor-sharp fanned cards (rejected a text-to-video fallback that hallucinated garbled text so every card stays 100% vector-sharp).
+- **Sticky Clockwise Scroll + Clickable 4-Video Orbital Theater (`#checks`):** Generated 4 dedicated monochrome 3D loops in Google Flow (`Veo 3.1 - Lite`, 10 credits each, cropped & optimized to `246–377 KB` silent fast-start H.264 MP4s under `Project/viewer/codex-design/media/`). Scrolling automatically advances clockwise (`01 · Payments` → `02 · Emails` → `03 · Saved Orders` → `04 · Restart Test`) with a glowing clockwise SVG progress ring before releasing to `#scenarios`, while clicking any node immediately activates and plays that layer's animation and plain-English explanation.
+
+![Orbital Stage 01: Payments Google Flow Animation](Design%20Assets/monochrome/04b-mono-orbit-payments.png)
+
+![Orbital Stage 02: Emails Google Flow Animation](Design%20Assets/monochrome/04b-mono-orbit-emails.png)
+
+![Orbital Stage 03: Saved Orders Google Flow Animation](Design%20Assets/monochrome/04b-mono-orbit-orders.png)
+
+![Orbital Stage 04: Restart Test Google Flow Animation](Design%20Assets/monochrome/04b-mono-orbit-restart.png)

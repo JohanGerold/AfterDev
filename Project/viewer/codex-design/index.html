@@ -123,17 +123,31 @@
       </figure>
     </section>
   </div>
-  <section class="section" id="checks">
-    <h2>Every Critical Layer Checked <span>From Outside the App</span></h2>
-    <p>We inspect the same customer order across four independent layers before you sign off.</p>
-    <div class="orbit">
-      <div class="stack" aria-hidden="true"><i class="lit"></i><i></i><i></i><i></i></div>
-      <button aria-pressed="true" data-note="We compare the UPI ID in the payment QR with the one you gave us."><svg aria-hidden="true"><use href="#pay"/></svg><span>Payments</span></button>
-      <button aria-pressed="false" data-note="We check that the receipt arrives in your test inbox."><svg aria-hidden="true"><use href="#mail"/></svg><span>Emails</span></button>
-      <button aria-pressed="false" data-note="We look for the same order in the records you keep."><svg aria-hidden="true"><use href="#orders"/></svg><span>Saved Orders</span></button>
-      <button aria-pressed="false" data-note="We restart the app and look for the order again."><svg aria-hidden="true"><use href="#restart"/></svg><span>Restart Test</span></button>
+  <section class="section checks-track" id="checks">
+    <div class="checks-sticky wrap">
+      <h2>Every Critical Layer Checked <span>From Outside the App</span></h2>
+      <p>Scroll or click any layer below to see how we inspect the same customer order from outside your app.</p>
+      <div class="orbit">
+        <svg class="orbit-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="orbit-ring-bg" cx="50" cy="50" r="49"/>
+          <circle class="orbit-ring-arc" id="orbit-arc" cx="50" cy="50" r="49"/>
+        </svg>
+        <div class="orbit-core" aria-hidden="true">
+          <video class="layer-vid is-active" data-layer-vid="0" src="media/layer-payments.mp4" poster="media/layer-payments.webp" autoplay loop muted playsinline preload="auto"></video>
+          <video class="layer-vid" data-layer-vid="1" src="media/layer-emails.mp4" poster="media/layer-emails.webp" loop muted playsinline preload="auto"></video>
+          <video class="layer-vid" data-layer-vid="2" src="media/layer-orders.mp4" poster="media/layer-orders.webp" loop muted playsinline preload="auto"></video>
+          <video class="layer-vid" data-layer-vid="3" src="media/layer-restart.mp4" poster="media/layer-restart.webp" loop muted playsinline preload="auto"></video>
+        </div>
+        <button aria-pressed="true" data-title="01 · Payments" data-note="We read the payment address inside your store's QR code and confirm it matches your own UPI ID—before a single rupee moves."><svg aria-hidden="true"><use href="#pay"/></svg><span>Payments</span></button>
+        <button aria-pressed="false" data-title="02 · Emails" data-note="We place a test order and confirm that the receipt actually arrives in your own inbox after your developer disconnects."><svg aria-hidden="true"><use href="#mail"/></svg><span>Emails</span></button>
+        <button aria-pressed="false" data-title="03 · Saved Orders" data-note="We verify that your customer's order is truly written to your own permanent storage—not just flashed on a fake success screen."><svg aria-hidden="true"><use href="#orders"/></svg><span>Saved Orders</span></button>
+        <button aria-pressed="false" data-title="04 · Restart Test" data-note="We restart your app completely and look up the same order again to prove nothing vanishes after a reboot."><svg aria-hidden="true"><use href="#restart"/></svg><span>Restart Test</span></button>
+      </div>
+      <div class="explain-box" aria-live="polite">
+        <strong id="explain-title">01 · Payments</strong>
+        <p id="explain">We read the payment address inside your store's QR code and confirm it matches your own UPI ID—before a single rupee moves.</p>
+      </div>
     </div>
-    <p id="explain" aria-live="polite">We compare the UPI ID in the payment QR with the one you gave us.</p>
   </section>
   <section class="section" id="scenarios" aria-roledescription="carousel" aria-label="Handover scenarios">
     <h2>Real Handover Traps <span>Found Before Final Payment</span></h2>

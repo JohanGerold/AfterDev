@@ -116,22 +116,87 @@ function landing() {
   });
 
   const nodes = all(".orbit button");
-  const plates = all(".stack i");
-  function illuminate(index) {
+  const videos = all(".layer-vid");
+  const track = $("#checks");
+  const sticky = $(".checks-sticky");
+  const arc = $("#orbit-arc");
+  const explainTitle = $("#explain-title");
+  const explainText = $("#explain");
+  const ringLen = 308;
+  let activeLayer = -1;
+  let clickLockUntil = 0;
+
+  function illuminate(index, syncArc = true) {
+    if (index < 0 || index >= nodes.length) return;
+    if (index === activeLayer) return;
+    activeLayer = index;
     nodes.forEach((node, i) => {
       node.setAttribute("aria-pressed", String(i === index));
-      plates[i].classList.toggle("lit", i === index);
     });
-    $("#explain").textContent = nodes[index].dataset.note;
-  }
-  nodes.forEach((node, index) => {
-    for (const event of ["pointerenter", "click", "focus"]) {
-      node.addEventListener(event, () => illuminate(index));
+    videos.forEach((vid, i) => {
+      const on = i === index;
+      vid.classList.toggle("is-active", on);
+      if (on) {
+        try { vid.currentTime = 0; } catch {}
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    });
+    explainTitle.textContent = nodes[index].dataset.title || "";
+    explainText.textContent = nodes[index].dataset.note || "";
+    if (syncArc && arc) {
+      const frac = index === 0 ? 0.02 : index / nodes.length;
+      arc.style.strokeDashoffset = String(ringLen * (1 - frac));
     }
+  }
+
+  function jumpToLayer(index) {
+    illuminate(index, true);
+    const range = track.offsetHeight - sticky.offsetHeight;
+    if (range > 40) {
+      clickLockUntil = performance.now() + 650;
+      const targetTop = track.offsetTop + range * ((index + 0.35) / nodes.length);
+      window.scrollTo({ top: targetTop, behavior: "smooth" });
+    }
+  }
+
+  nodes.forEach((node, index) => {
+    node.addEventListener("click", () => jumpToLayer(index));
   });
   all("[data-layer]").forEach(link => {
-    link.addEventListener("click", () => illuminate(Number(link.dataset.layer)));
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      jumpToLayer(Number(link.dataset.layer));
+    });
   });
+
+  // Scroll-driven hero card fan expansion + clockwise orbital layer progression
+  let rafId = 0;
+  function onScrollFrame() {
+    rafId = 0;
+    const heroRect = $(".hero").getBoundingClientRect();
+    const heroProgress = Math.min(1, Math.max(0, -heroRect.top / Math.max(1, heroRect.height * 0.65)));
+    fan.style.setProperty("--spread", (1 + heroProgress * 0.14).toFixed(4));
+
+    const range = track.offsetHeight - sticky.offsetHeight;
+    if (range > 40 && performance.now() >= clickLockUntil) {
+      const p = Math.min(1, Math.max(0, -track.getBoundingClientRect().top / range));
+      const idx = Math.min(nodes.length - 1, Math.floor(p * nodes.length));
+      if (arc) {
+        const sweep = Math.min(1, Math.max(0.02, p));
+        arc.style.strokeDashoffset = String(ringLen * (1 - sweep));
+      }
+      if (idx !== activeLayer) illuminate(idx, false);
+    }
+  }
+  function scheduleScroll() {
+    if (!rafId) rafId = requestAnimationFrame(onScrollFrame);
+  }
+  window.addEventListener("scroll", scheduleScroll, { passive: true });
+  window.addEventListener("resize", scheduleScroll, { passive: true });
+  illuminate(0, true);
+  scheduleScroll();
 
   const stories = all(".stories article");
   const controls = all(".controls button");

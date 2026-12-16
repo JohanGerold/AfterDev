@@ -38,6 +38,7 @@
     scroll-behavior: smooth;
   }
   html::-webkit-scrollbar { display: none }
+  .wrap { max-width: min(1760px, 95vw); padding-inline: clamp(16px, 2.5vw, 32px); }
   body {
     font-synthesis: none;
     background: radial-gradient(ellipse 70% 460px at 50% 0%,#ffffff13,transparent), var(--paper);
