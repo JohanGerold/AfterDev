@@ -69,7 +69,7 @@ def explanation(row):
     return VERDICT["explanations"][key]["meaning"] if key else None
 
 
-def build_view(oracle, plan, observed_utc, *, human=None, stale=False, disputes=()):
+def build_view(oracle, plan, observed_utc, *, human=None, stale=False, stale_criteria=None, disputes=()):
     metadata = {"observedUtc": observed_utc, "buildDigestShort": plan["build"]["artifactDigest"][:12],
                 "provenanceTier": "LEDGER-CONSISTENT", "stale": stale}
     quarantine_reasons = (oracle["quarantine"] or {}).get("reasons", [])
@@ -87,7 +87,8 @@ def build_view(oracle, plan, observed_utc, *, human=None, stale=False, disputes=
         if quarantined:
             reasons.extend(item["code"] for item in quarantine_reasons if not item["criteria"] or name in item["criteria"])
         rows.append({
-            **metadata, "criterion": name, "revision": revision, "criterionRevision": f"{name} {revision}",
+            **metadata, "stale": stale if stale_criteria is None else name in stale_criteria,
+            "criterion": name, "revision": revision, "criterionRevision": f"{name} {revision}",
             "kind": "composite" if name == "R-05" else "pair",
             "comparison": criterion["comparison"], "baselineOutcome": baseline.get("outcome"),
             "clientOnlyOutcome": buyer.get("outcome"), "humanStatus": None,
@@ -97,7 +98,8 @@ def build_view(oracle, plan, observed_utc, *, human=None, stale=False, disputes=
             "comparisonQuarantined": quarantined and preserved, "required": planned.get(name, {}).get("required", False),
         })
     rows.append({
-        **metadata, "criterion": "R-04", "revision": "v1", "criterionRevision": "R-04 v1", "kind": "human",
+        **metadata, "stale": stale if stale_criteria is None else "R-04" in stale_criteria,
+        "criterion": "R-04", "revision": "v1", "criterionRevision": "R-04 v1", "kind": "human",
         "comparison": None, "baselineOutcome": None, "clientOnlyOutcome": None,
         "humanStatus": human["status"] if human else "PENDING", "humanReview": human,
         "reasonCodes": [], "notes": [], "limitations": ["Records a named clean-machine setup review."],

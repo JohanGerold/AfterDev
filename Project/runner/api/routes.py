@@ -8,7 +8,7 @@ from fastapi.responses import Response, StreamingResponse
 from ..execution.canonical import PROJECT, canonical
 from ..intake.registry import RESOURCE_NAMES
 from ..jobs.store import TERMINAL
-from .models import Decision, Dispute, Exchange, Handover, NewCheck, Review, RunRequest
+from .models import Decision, Dispute, Exchange, Handover, NewCheck, ResourceUpdate, Review, RunRequest
 
 router = APIRouter(prefix="/api/v1")
 AUTH = re.compile(r"Bearer ([A-Za-z0-9_-]{40,100})", re.IGNORECASE)
@@ -57,6 +57,30 @@ def create_check(request: Request, body: NewCheck | None = None):
 def get_check(check_id: str, request: Request, actor: Actor):
     scoped(actor, check_id)
     return database(request).home(check_id)
+
+
+@router.get("/checks/{check_id}/resources")
+def get_resources(check_id: str, request: Request, actor: Actor):
+    scoped(actor, check_id, "buyer")
+    return database(request).resource_states(check_id)
+
+
+@router.post("/checks/{check_id}/resources/{resource_name}")
+def update_resource(check_id: str, resource_name: str, body: ResourceUpdate, request: Request, actor: Actor):
+    scoped(actor, check_id, "buyer")
+    return database(request).set_resource_state(check_id, resource_name, body.connected, notify=body.notify)
+
+
+@router.post("/checks/{check_id}/reconcile")
+def reconcile_resources(check_id: str, request: Request, actor: Actor):
+    scoped(actor, check_id, "buyer")
+    return database(request).reconcile(check_id)
+
+
+@router.get("/checks/{check_id}/shadow-report")
+def shadow_report(check_id: str, request: Request, actor: Actor):
+    scoped(actor, check_id, "buyer")
+    return database(request).shadow_report(check_id)
 
 
 @router.post("/handovers/exchange")

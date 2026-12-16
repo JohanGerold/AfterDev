@@ -66,7 +66,7 @@ class Worker:
                 raise RuntimeError("Registered external storefront requires the isolated execution provider")
             parameters = run["parameters"]
             options = RunOptions(diagnostics=parameters["diagnostics"], wave=parameters["wave"],
-                                 generation=run["generation"])
+                                 generation=run["generation"], resource_states=run["resourceStates"])
             if parameters["rehearsal"]:
                 options = replace(options, criteria=DEMO_CRITERIA,
                                   horizon_seconds=300 if options.diagnostics else 10, settlement_seconds=10,
@@ -74,6 +74,7 @@ class Worker:
             run_dir = self.measure_run(
                 self.root / lease / "runs", run_id, source.fault, source_ref=f"{source.handle}@{source.ref}",
                 options=options, cancelled=lambda: aborted.is_set() or self.stopped.is_set(), on_step=on_step,
+                on_plan=lambda plan, environment: self.store.prepare_replay(run_id, lease, plan, environment),
             )
             if aborted.is_set() or self.stopped.is_set():
                 raise Cancelled("Run cancelled")

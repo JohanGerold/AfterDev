@@ -205,14 +205,15 @@ def test_rendered_qr_trap_has_scannable_checkout_png(runs):
     assert parse_qs(urlsplit(decoded).query)["pa"] == [attempt["agencyVpa"]]
 
 
-def test_browser_screenshot_independently_decodes_qr_trap(runs):
+def test_rendered_observation_independently_decodes_qr_trap(runs):
     run = runs["qr"].result()
     plan = parse_canonical((run / "plan.json").read_bytes())
     assert plan["wave"] == 3 and plan["parameters"]["requireRenderedQr"]
     qr, = rows(run, "A", "qr-render", "qr-render")
-    if not qr["envelope"]["selftestOk"]:
-        assert qr["envelope"]["decodedText"] is None and not qr["rawB64"]
-        pytest.skip("The local Chromium browser did not provide a screenshot")
+    assert qr["envelope"]["selftestOk"]
+    assert qr["envelope"]["decoder"]["name"] in {
+        "OpenCV QRCodeDetector (Chromium screenshot)", "OpenCV QRCodeDetector (checkout inline PNG)",
+    }
     assert qr["envelope"]["domQrElementPresent"]
     attempt = plan["attempts"][0]
     raw = base64.b64decode(qr["rawB64"])

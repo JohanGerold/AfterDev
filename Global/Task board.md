@@ -14,7 +14,7 @@ project: AfterDev
 | [[D1 - Build independent local runner]] | [[Codex home]] | None | VERIFIED | [[20261216-011-D1-Codex]] |
 | [[A1 - Import and explain JSON]] | [[Antigravity home]] | None | OPEN | — |
 | [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | BLOCKED | [[20261216-010-C2-Claude]] (Claude 5h limit; auto-resumes 04:25 IST) |
-| [[D2 - Implement invalidation in shadow mode]] | [[Codex home]] | D1 | OPEN | — |
+| [[D2 - Implement invalidation in shadow mode]] | [[Codex home]] | D1 | VERIFIED | [[20261216-012-D2-Codex]] |
 | [[A2 - Show history and disputes]] | [[Antigravity home]] | A1 | OPEN | — |
 | [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | OPEN | — |
 | [[C3 - Audit benchmark and findings]] | [[Claude home]] | C2 D2 I1 | OPEN | — |

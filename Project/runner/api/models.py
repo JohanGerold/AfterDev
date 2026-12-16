@@ -31,6 +31,11 @@ class RunRequest(Input):
     wave: Literal[2, 3] = 2
 
 
+class ResourceUpdate(Input):
+    connected: bool
+    notify: bool = True
+
+
 class Decision(Input):
     decision: Literal["accept", "defer", "exceptions"]
     note: str = Field(default="", max_length=2000)

@@ -96,6 +96,7 @@ def inspect_inputs(run_dir, plan, inventory):
     require(state.keys() == sinks.keys(), "Missing journal channels")
     expected_manifests = {f"manifests/{phase}-{profile}.json" for profile in plan["profiles"] for phase in ("pre", "post")}
     require({item["path"] for item in inventory["manifests"]} == expected_manifests, "Invalid manifest inventory")
+    post_generations = {}
     for item in inventory["manifests"]:
         path = item["path"]
         manifest = parse_canonical(immutable_read(run_dir / path, item["sha256"]))
@@ -106,9 +107,15 @@ def inspect_inputs(run_dir, plan, inventory):
                 and manifest["environmentDigest"] == sha256(canonical(manifest["environment"]))
                 and manifest["profileDigest"] == sha256(canonical({key: manifest[key] for key in PROFILE_FIELDS})),
                 "Manifest digest mismatch")
+        require(manifest["artifactDigest"] == plan["build"]["artifactDigest"]
+                and manifest["grants"] == plan["profiles"][profile]["grants"],
+                "Manifest does not match the sealed build or profile grants")
         if phase == "pre":
             evidence["manifests"][profile] = manifest
             evidence["generations"][profile] = manifest["stateGenerations"]
+        else:
+            post_generations[profile] = manifest["stateGenerations"]
+    require(evidence["generations"] == post_generations, "Resource generations differ between profile manifests")
     return evidence
 
 

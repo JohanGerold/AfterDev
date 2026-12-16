@@ -47,6 +47,13 @@ class RunOptions:
     withdraw_smtp_profiles: frozenset[str] = frozenset()
     reader_outages: dict[str, tuple[str, ...]] = field(default_factory=dict)
     generation: int = 1
+    resource_states: dict = field(default_factory=dict)
+
+    def connected(self, resource):
+        return self.resource_states.get(resource, {}).get("connected", True)
+
+    def resource_generation(self, resource):
+        return self.resource_states.get(resource, {}).get("generation", self.generation)
 
 
 def observes_payment(criteria):
@@ -152,11 +159,10 @@ def _plan(run_id, options, files, source_ref):
             channels.append("smtp-agency")
         if "R-05b" in names and profile in "AB":
             channels.append("qr-render")
-        profiles[profile] = {
-            "channels": sorted(channels), "grants": dict(zip(manifests.RESOURCES, (
-                buyer and profile not in options.withdraw_smtp_profiles, agency, buyer, agency,
-            ))),
-        }
+        permitted = (buyer and profile not in options.withdraw_smtp_profiles, agency, buyer, agency)
+        profiles[profile] = {"channels": sorted(channels), "grants": {
+            resource: allowed and options.connected(resource) for resource, allowed in zip(manifests.RESOURCES, permitted)
+        }}
         for channel in sorted(channels):
             sinks.append({"profile": profile, "channel": channel, "sinkInstanceId": f"sink-{profile}-{channel}"})
         applicable = [row["criterion"] for row in criteria if profile in row["sides"].values()]
@@ -258,6 +264,9 @@ class ProfileExecution:
     def app_start(self, attempt):
         self.check()
         self.app_index += 1
+        if not self.options.connected("storage"):
+            self.data = self.work / f"disposable-data-{self.app_index}"
+            self.data.mkdir()
         environment = {
             "PORT": str(self.ports["app"]), "DATA_DIR": str(self.data), "AFTERDEV_TEST_MODE": "1",
             "PAYMENT_SINK_URL": f"http://127.0.0.1:{self.ports['pay']}/upi", "FIXTURE_FAULT_MODE": self.fault,
@@ -406,7 +415,7 @@ class ProfileExecution:
             }
             args = dict(profile=self.profile, run_id=self.plan["runId"], invariant=invariant,
                         grants=self.grants, endpoints=endpoints,
-                        generations={resource: self.options.generation for resource in manifests.RESOURCES})
+                        generations={resource: self.options.resource_generation(resource) for resource in manifests.RESOURCES})
             write_doc(self.run_dir / "manifests" / f"pre-{self.profile}.json", manifests.manifest(phase="pre", files=files, **args))
             for attempt in self.attempts:
                 self.run_attempt(attempt)
@@ -415,7 +424,8 @@ class ProfileExecution:
                                          **{**args, "invariant": manifests.environment(self.fault)}))
 
 
-def measure(runs_dir, run_id, fault="healthy", *, source_ref=None, options=None, cancelled=lambda: False, on_step=None):
+def measure(runs_dir, run_id, fault="healthy", *, source_ref=None, options=None, cancelled=lambda: False,
+            on_step=None, on_plan=None):
     """Return a sealed observation directory. Evaluation is a separate handoff."""
     from Project.fixture.storefront.faults import MODES
     if not RUN_ID.fullmatch(run_id) or run_id in (".", "..") or fault not in MODES:
@@ -427,19 +437,28 @@ def measure(runs_dir, run_id, fault="healthy", *, source_ref=None, options=None,
     work.mkdir(parents=True, exist_ok=False)
     fixture = PROJECT / "fixture" / "storefront"
     artifact = work / "artifact"
-    shutil.copytree(fixture, artifact, ignore=shutil.ignore_patterns(
-        *manifests.EXCLUDED_NAMES, *("*" + suffix for suffix in manifests.EXCLUDED_SUFFIXES)))
+    ignore = shutil.ignore_patterns(*manifests.EXCLUDED_NAMES, *("*" + suffix for suffix in manifests.EXCLUDED_SUFFIXES))
+
+    def ignore_fixture_metadata(directory, names):
+        ignored = ignore(directory, names)
+        if Path(directory) == fixture:
+            ignored.update(name for name in names if name.casefold() in manifests.FIXTURE_ROOT_METADATA)
+        return ignored
+
+    shutil.copytree(fixture, artifact, ignore=ignore_fixture_metadata)
     files = manifests.artifact_files(artifact)
     plan = _plan(run_id, options, files, source_ref or f"fixture:{fault}")
     progress = MeasurementProgress(plan, on_step)
     (run_dir / "manifests").mkdir(parents=True, exist_ok=False)
     write_doc(run_dir / "plan.json", plan)
     (run_dir / "plan.sha256").write_bytes(sha256((run_dir / "plan.json").read_bytes()).encode() + b"\n")
+    invariant = manifests.environment(fault)
+    if on_plan is not None:
+        on_plan(plan, invariant)
     clock = RunClock()
     actions = Actions(run_dir / "actions.jsonl")
     failed = threading.Event()
     try:
-        invariant = manifests.environment(fault)
         actions.emit("run-start")
         def run_profile(profile):
             try:

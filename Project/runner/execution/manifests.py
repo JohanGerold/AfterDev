@@ -5,6 +5,7 @@ from .canonical import canonical, sha256
 
 EXCLUDED_NAMES = ("__pycache__", ".git", ".pytest_cache")
 EXCLUDED_SUFFIXES = (".db", ".db-wal", ".db-shm", ".log", ".pyc")
+FIXTURE_ROOT_METADATA = frozenset({"readme.md"})
 DATA_EXCLUDES = ()
 DEPENDENCIES = ("fastapi", "uvicorn", "pydantic", "qrcode", "Pillow", "aiosmtpd")
 RESOURCES = ("clientSmtp", "agencySmtp", "clientVpa", "agencyVpa")
@@ -12,6 +13,7 @@ PROFILE_FIELDS = ("artifactDigest", "environmentDigest", "profile", "grants", "e
                   "stateGenerations", "declaredSubstitutions")
 EXCLUSION_DIGEST = sha256(canonical({
     "names": list(EXCLUDED_NAMES), "suffixes": list(EXCLUDED_SUFFIXES), "data": list(DATA_EXCLUDES),
+    "fixtureRootMetadata": sorted(FIXTURE_ROOT_METADATA),
 }))
 
 
