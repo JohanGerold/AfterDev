@@ -125,64 +125,148 @@
   </div>
   <section class="section checks-track" id="checks">
     <div class="checks-sticky wrap">
-      <h2>Every Critical Layer Checked <span>From Outside the App</span></h2>
-      <p>Scroll or click any layer below to see how we inspect the same customer order from outside your app.</p>
-      <div class="orbit">
-        <svg class="orbit-ring" viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="orbit-ring-bg" cx="50" cy="50" r="49"/>
-          <circle class="orbit-ring-arc" id="orbit-arc" cx="50" cy="50" r="49"/>
-        </svg>
-        <div class="orbit-core" aria-hidden="true">
-          <video class="layer-vid is-active" data-layer-vid="0" src="media/layer-payments.mp4" poster="media/layer-payments.webp" autoplay loop muted playsinline preload="auto"></video>
-          <video class="layer-vid" data-layer-vid="1" src="media/layer-emails.mp4" poster="media/layer-emails.webp" loop muted playsinline preload="auto"></video>
-          <video class="layer-vid" data-layer-vid="2" src="media/layer-orders.mp4" poster="media/layer-orders.webp" loop muted playsinline preload="auto"></video>
-          <video class="layer-vid" data-layer-vid="3" src="media/layer-restart.mp4" poster="media/layer-restart.webp" loop muted playsinline preload="auto"></video>
+      <div class="section-head">
+        <div>
+          <h2>Every Critical Layer Checked <span>From Outside the App</span></h2>
         </div>
-        <button aria-pressed="true" data-title="01 · Payments" data-note="We read the payment address inside your store's QR code and confirm it matches your own UPI ID—before a single rupee moves."><svg aria-hidden="true"><use href="#pay"/></svg><span>Payments</span></button>
-        <button aria-pressed="false" data-title="02 · Emails" data-note="We place a test order and confirm that the receipt actually arrives in your own inbox after your developer disconnects."><svg aria-hidden="true"><use href="#mail"/></svg><span>Emails</span></button>
-        <button aria-pressed="false" data-title="03 · Saved Orders" data-note="We verify that your customer's order is truly written to your own permanent storage—not just flashed on a fake success screen."><svg aria-hidden="true"><use href="#orders"/></svg><span>Saved Orders</span></button>
-        <button aria-pressed="false" data-title="04 · Restart Test" data-note="We restart your app completely and look up the same order again to prove nothing vanishes after a reboot."><svg aria-hidden="true"><use href="#restart"/></svg><span>Restart Test</span></button>
+        <div class="section-meta">
+          <p>Scroll or pick a step to see how we test the exact same customer order from outside your app.</p>
+          <div class="layer-meter" aria-hidden="true">
+            <span id="layer-count">01 / 04</span>
+            <div class="meter-track"><i id="layer-bar"></i></div>
+          </div>
+        </div>
       </div>
-      <div class="explain-box" aria-live="polite">
-        <strong id="explain-title">01 · Payments</strong>
-        <p id="explain">We read the payment address inside your store's QR code and confirm it matches your own UPI ID—before a single rupee moves.</p>
+      <div class="layer-grid">
+        <div class="layer-list" role="tablist" aria-label="Handover verification layers">
+          <button class="layer-btn" aria-pressed="true" data-label="Payments · Checking QR destination" data-index="0">
+            <span class="layer-num">01</span>
+            <span class="layer-ico"><svg aria-hidden="true"><use href="#pay"/></svg></span>
+            <span class="layer-copy">
+              <strong>Payments</strong>
+              <small>We read the payment address inside your store's QR code and confirm it matches your own UPI ID—before a single rupee moves.</small>
+            </span>
+          </button>
+          <button class="layer-btn" aria-pressed="false" data-label="Emails · Checking your own inbox" data-index="1">
+            <span class="layer-num">02</span>
+            <span class="layer-ico"><svg aria-hidden="true"><use href="#mail"/></svg></span>
+            <span class="layer-copy">
+              <strong>Emails</strong>
+              <small>We place a test order and confirm that the receipt actually lands in your own inbox after your developer disconnects.</small>
+            </span>
+          </button>
+          <button class="layer-btn" aria-pressed="false" data-label="Saved Orders · Checking permanent storage" data-index="2">
+            <span class="layer-num">03</span>
+            <span class="layer-ico"><svg aria-hidden="true"><use href="#orders"/></svg></span>
+            <span class="layer-copy">
+              <strong>Saved Orders</strong>
+              <small>We verify that your customer's order is truly written to permanent storage you control—not just flashed on a fake confirmation screen.</small>
+            </span>
+          </button>
+          <button class="layer-btn" aria-pressed="false" data-label="Restart Test · Surviving a full reboot" data-index="3">
+            <span class="layer-num">04</span>
+            <span class="layer-ico"><svg aria-hidden="true"><use href="#restart"/></svg></span>
+            <span class="layer-copy">
+              <strong>Restart Test</strong>
+              <small>We restart your app completely and look up the exact same order again to prove nothing vanishes after a reboot.</small>
+            </span>
+          </button>
+        </div>
+        <div class="layer-cinema studio">
+          <div class="cinema-frame">
+            <video class="layer-vid is-active" data-layer-vid="0" src="media/layer-payments.mp4" poster="media/layer-payments.webp" autoplay loop muted playsinline preload="auto"></video>
+            <video class="layer-vid" data-layer-vid="1" src="media/layer-emails.mp4" poster="media/layer-emails.webp" loop muted playsinline preload="auto"></video>
+            <video class="layer-vid" data-layer-vid="2" src="media/layer-orders.mp4" poster="media/layer-orders.webp" loop muted playsinline preload="auto"></video>
+            <video class="layer-vid" data-layer-vid="3" src="media/layer-restart.mp4" poster="media/layer-restart.webp" loop muted playsinline preload="auto"></video>
+          </div>
+          <div class="cinema-hud">
+            <span id="cinema-label">Payments · Checking QR destination</span>
+            <div class="cinema-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
-  <section class="section" id="scenarios" aria-roledescription="carousel" aria-label="Handover scenarios">
-    <h2>Real Handover Traps <span>Found Before Final Payment</span></h2>
-    <p>Illustrative handover scenarios AfterDev is designed to catch.</p>
-    <div class="stories" aria-live="polite">
-      <article data-place="0" aria-hidden="false">
-        <p>“The payment QR worked during the agency demo—but it still pointed to the developer's UPI ID instead of ours.”</p>
-        <div><svg aria-hidden="true"><use href="#upi"/></svg>Scenario 01 · Diverted UPI Payment</div>
-      </article>
-      <article data-place="1" aria-hidden="true">
-        <p>“Order confirmation emails arrived on demo day, then stopped completely once the agency removed their mail account.”</p>
-        <div><svg aria-hidden="true"><use href="#mail"/></svg>Scenario 02 · Agency Email Cutoff</div>
-      </article>
-      <article data-place="2" aria-hidden="true">
-        <p>“The store flashed Payment Confirmed, yet restarting the server wiped every single customer order.”</p>
-        <div><svg aria-hidden="true"><use href="#orders"/></svg>Scenario 03 · Unsaved Orders</div>
-      </article>
+  <section class="section wrap" id="scenarios" aria-label="Handover scenarios">
+    <div class="section-head">
+      <h2>Real Handover Traps <span>Found Before Final Payment</span></h2>
+      <p>Illustrative handover scenarios AfterDev is designed to catch before you release the final milestone.</p>
     </div>
-    <div class="controls">
-      <button aria-label="Previous scenario"><svg aria-hidden="true"><use href="#next"/></svg></button>
-      <button aria-label="Scenario 1" aria-pressed="true"></button>
-      <button aria-label="Scenario 2" aria-pressed="false"></button>
-      <button aria-label="Scenario 3" aria-pressed="false"></button>
-      <button aria-label="Next scenario"><svg aria-hidden="true"><use href="#next"/></svg></button>
+    <div class="trap-grid">
+      <article class="studio trap-bento">
+        <div class="trap-viz" aria-hidden="true">
+          <svg viewBox="0 0 320 124">
+            <rect class="tv-box" x="20" y="42" width="66" height="40" rx="10"/>
+            <text class="tv-lbl" x="53" y="66" text-anchor="middle">Store QR</text>
+            <path class="tv-line tv-bright" d="M86 58 C136 58 150 32 204 32"/>
+            <path class="tv-line tv-dim" d="M86 66 C136 66 150 92 204 92"/>
+            <rect class="tv-box tv-box-lit" x="204" y="14" width="96" height="36" rx="10"/>
+            <text class="tv-lbl tv-lbl-lit" x="252" y="36" text-anchor="middle">Dev UPI</text>
+            <rect class="tv-box tv-box-dim" x="204" y="74" width="96" height="36" rx="10"/>
+            <text class="tv-lbl tv-lbl-dim" x="252" y="96" text-anchor="middle">You · ₹0</text>
+          </svg>
+        </div>
+        <div class="trap-meta"><svg aria-hidden="true"><use href="#upi"/></svg><span>01 · Payment Routing</span></div>
+        <h3>Diverted UPI Payment</h3>
+        <p>The payment QR looked completely real during the agency demo—but still pointed to the developer's UPI ID instead of the buyer's account.</p>
+        <div class="trap-foot"><span>Demo day: Worked</span><b>After exit: Paid dev</b></div>
+      </article>
+      <article class="studio trap-bento">
+        <div class="trap-viz" aria-hidden="true">
+          <svg viewBox="0 0 320 124">
+            <rect class="tv-box" x="18" y="42" width="64" height="40" rx="10"/>
+            <text class="tv-lbl" x="50" y="66" text-anchor="middle">Order</text>
+            <line class="tv-line tv-bright" x1="82" y1="62" x2="122" y2="62"/>
+            <rect class="tv-box tv-box-lit" x="122" y="28" width="76" height="36" rx="10"/>
+            <text class="tv-lbl tv-lbl-lit" x="160" y="50" text-anchor="middle">Dev Mail</text>
+            <line class="tv-line tv-dim" x1="198" y1="62" x2="238" y2="62"/>
+            <path class="tv-cut" d="M214 55 L222 69 M222 55 L214 69"/>
+            <rect class="tv-box tv-box-dim" x="238" y="42" width="64" height="40" rx="10"/>
+            <text class="tv-lbl tv-lbl-dim" x="270" y="66" text-anchor="middle">Inbox</text>
+          </svg>
+        </div>
+        <div class="trap-meta"><svg aria-hidden="true"><use href="#mail"/></svg><span>02 · Customer Emails</span></div>
+        <h3>Agency Email Cutoff</h3>
+        <p>Order confirmation emails arrived smoothly on demo day, then stopped completely the morning the agency disconnected their mail sender.</p>
+        <div class="trap-foot"><span>Demo day: 1 receipt</span><b>After exit: 0 arrived</b></div>
+      </article>
+      <article class="studio trap-bento">
+        <div class="trap-viz" aria-hidden="true">
+          <svg viewBox="0 0 320 124">
+            <rect class="tv-box tv-box-lit" x="22" y="38" width="112" height="48" rx="12"/>
+            <text class="tv-lbl tv-lbl-lit" x="78" y="60" text-anchor="middle">Confirmed</text>
+            <text class="tv-sub" x="78" y="75" text-anchor="middle">Store screen</text>
+            <line class="tv-line tv-dim" x1="134" y1="62" x2="186" y2="62"/>
+            <rect class="tv-box tv-box-dim" x="186" y="34" width="112" height="56" rx="12"/>
+            <text class="tv-lbl tv-lbl-dim" x="242" y="59" text-anchor="middle">0 Orders</text>
+            <text class="tv-sub" x="242" y="75" text-anchor="middle">After restart</text>
+          </svg>
+        </div>
+        <div class="trap-meta"><svg aria-hidden="true"><use href="#orders"/></svg><span>03 · Order Storage</span></div>
+        <h3>Unsaved Orders</h3>
+        <p>The checkout flashed Payment Confirmed on screen, yet restarting the server wiped every single customer order from memory.</p>
+        <div class="trap-foot"><span>Demo day: Looked saved</span><b>After restart: Wiped</b></div>
+      </article>
     </div>
   </section>
-  <section class="section" id="faq">
-    <h2>Frequently Asked <span>Questions</span></h2>
-    <p>Plain answers for business owners commissioning a website or app.</p>
-    <div class="questions">
-      <details name="faq" id="answer-1" open><summary>What does AfterDev actually do?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>AfterDev checks whether your app still works when your developer steps away. You see what passed, what needs fixing, and anything we couldn’t check. You decide when to pay.</p></details>
-      <details name="faq" id="answer-2"><summary>Do I need any technical knowledge or a GitHub account?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. You provide your business name, UPI ID, and email. Your developer handles the setup. You get the results in plain English.</p></details>
-      <details name="faq" id="answer-3"><summary>How do you check where my customer UPI payments go?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>We read the payment address in the QR code and compare it with the UPI ID you provided. We can spot a different address without sending money.</p></details>
-      <details name="faq" id="answer-4"><summary>Does AfterDev move real money or affect live customers?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. Checks use test orders in a separate copy of your app. No money moves and no receipts go to customers. The samples here don’t contact your website or send email.</p></details>
-      <details name="faq" id="answer-5"><summary>Does AfterDev release my final payment automatically?<svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. Only you can approve the final payment. Review the agreed checks and ask your developer to fix any issues before you sign off.</p></details>
+  <section class="section wrap" id="faq">
+    <div class="faq-split">
+      <div class="faq-intro">
+        <h2>Frequently Asked <span>Questions</span></h2>
+        <p>Plain answers for business owners commissioning a website or online store—no technical background required.</p>
+        <div class="studio faq-card">
+          <h3>Ready to check your developer's build?</h3>
+          <p>Enter your business name, UPI ID, and email. We generate a private setup link you can forward to your developer in seconds.</p>
+          <a class="pill" href="check.html">Check My App</a>
+        </div>
+      </div>
+      <div class="questions">
+        <details name="faq" id="answer-1" open><summary><span><b>01</b>What does AfterDev actually do?</span><svg aria-hidden="true"><use href="#next"/></svg></summary><p>AfterDev checks whether your app still works when your developer steps away. You see what passed, what needs fixing, and anything we couldn’t check. You decide when to pay.</p></details>
+        <details name="faq" id="answer-2"><summary><span><b>02</b>Do I need any technical knowledge or a GitHub account?</span><svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. You provide your business name, UPI ID, and email. Your developer handles the setup. You get the results in plain English.</p></details>
+        <details name="faq" id="answer-3"><summary><span><b>03</b>How do you check where my customer UPI payments go?</span><svg aria-hidden="true"><use href="#next"/></svg></summary><p>We read the payment address in the QR code and compare it with the UPI ID you provided. We can spot a different address without sending money.</p></details>
+        <details name="faq" id="answer-4"><summary><span><b>04</b>Does AfterDev move real money or affect live customers?</span><svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. Checks use test orders in a separate copy of your app. No money moves and no receipts go to customers. The samples here don’t contact your website or send email.</p></details>
+        <details name="faq" id="answer-5"><summary><span><b>05</b>Does AfterDev release my final payment automatically?</span><svg aria-hidden="true"><use href="#next"/></svg></summary><p>No. Only you can approve the final payment. Review the agreed checks and ask your developer to fix any issues before you sign off.</p></details>
+      </div>
     </div>
   </section>
   <section class="closing studio">

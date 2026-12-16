@@ -115,24 +115,25 @@ function landing() {
     fan.style.removeProperty("--yaw");
   });
 
-  const nodes = all(".orbit button");
+  const nodes = all(".layer-btn");
   const videos = all(".layer-vid");
+  const dots = all(".cinema-dots i");
   const track = $("#checks");
   const sticky = $(".checks-sticky");
-  const arc = $("#orbit-arc");
-  const explainTitle = $("#explain-title");
-  const explainText = $("#explain");
-  const ringLen = 308;
+  const countEl = $("#layer-count");
+  const barEl = $("#layer-bar");
+  const cinemaLabel = $("#cinema-label");
   let activeLayer = -1;
   let clickLockUntil = 0;
 
-  function illuminate(index, syncArc = true) {
+  function illuminate(index, syncBar = true) {
     if (index < 0 || index >= nodes.length) return;
     if (index === activeLayer) return;
     activeLayer = index;
     nodes.forEach((node, i) => {
       node.setAttribute("aria-pressed", String(i === index));
     });
+    dots.forEach((dot, i) => dot.classList.toggle("is-on", i === index));
     videos.forEach((vid, i) => {
       const on = i === index;
       vid.classList.toggle("is-active", on);
@@ -143,12 +144,9 @@ function landing() {
         vid.pause();
       }
     });
-    explainTitle.textContent = nodes[index].dataset.title || "";
-    explainText.textContent = nodes[index].dataset.note || "";
-    if (syncArc && arc) {
-      const frac = index === 0 ? 0.02 : index / nodes.length;
-      arc.style.strokeDashoffset = String(ringLen * (1 - frac));
-    }
+    if (countEl) countEl.textContent = "0" + (index + 1) + " / 0" + nodes.length;
+    if (cinemaLabel) cinemaLabel.textContent = nodes[index].dataset.label || "";
+    if (syncBar && barEl) barEl.style.width = ((index + 1) / nodes.length * 100) + "%";
   }
 
   function jumpToLayer(index) {
@@ -171,7 +169,7 @@ function landing() {
     });
   });
 
-  // Scroll-driven hero card fan expansion + clockwise orbital layer progression
+  // Scroll-driven hero card fan expansion + 4-layer video showcase progression
   let rafId = 0;
   function onScrollFrame() {
     rafId = 0;
@@ -183,10 +181,7 @@ function landing() {
     if (range > 40 && performance.now() >= clickLockUntil) {
       const p = Math.min(1, Math.max(0, -track.getBoundingClientRect().top / range));
       const idx = Math.min(nodes.length - 1, Math.floor(p * nodes.length));
-      if (arc) {
-        const sweep = Math.min(1, Math.max(0.02, p));
-        arc.style.strokeDashoffset = String(ringLen * (1 - sweep));
-      }
+      if (barEl) barEl.style.width = (Math.min(1, Math.max(0.25, 0.25 + p * 0.75)) * 100).toFixed(1) + "%";
       if (idx !== activeLayer) illuminate(idx, false);
     }
   }
@@ -198,23 +193,6 @@ function landing() {
   illuminate(0, true);
   scheduleScroll();
 
-  const stories = all(".stories article");
-  const controls = all(".controls button");
-  let current = 0;
-  function select(index) {
-    current = (index + stories.length) % stories.length;
-    stories.forEach((card, i) => {
-      card.dataset.place = (i - current + stories.length) % stories.length;
-      card.setAttribute("aria-hidden", String(i !== current));
-      controls[i + 1].setAttribute("aria-pressed", String(i === current));
-    });
-  }
-  $(".stories").addEventListener("click", () => select(current + 1));
-  controls.forEach((button, i) => button.addEventListener("click", () => {
-    if (i === 0) select(current - 1);
-    else if (i === controls.length - 1) select(current + 1);
-    else select(i - 1);
-  }));
   function openAnswer() {
     const item = all(".questions details").find(el => "#" + el.id === location.hash);
     if (item) item.open = true;

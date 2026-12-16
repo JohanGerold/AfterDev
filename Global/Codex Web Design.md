@@ -223,3 +223,16 @@ Following the project lead's 5m44s walkthrough review and uploaded OpenMint mono
 ![Orbital Stage 03: Saved Orders Google Flow Animation](Design%20Assets/monochrome/04b-mono-orbit-orders.png)
 
 ![Orbital Stage 04: Restart Test Google Flow Animation](Design%20Assets/monochrome/04b-mono-orbit-restart.png)
+
+
+### Full-Width Redesign of Checks, Handover Traps & FAQ (`1920px` Edge-to-Edge Polish)
+
+- **Checks (`#checks`):** Replaced the centered circular orbit with a full-width (`min(1760px, 95%)`) 2-column sticky cinema showcase—left interactive 4-step chapter rail (`01 Payments`, `02 Emails`, `03 Saved Orders`, `04 Restart Test`, supporting both scroll-driven progression and direct clicks) paired with a wide right-hand dark-glass viewport playing the 4 Google Flow monochrome 3D clips (`object-fit: contain` for zero vertical cropping) and live progress HUD.
+- **Handover Traps (`#scenarios`):** Replaced the narrow single-card carousel with a full-width 3-column monochrome editorial bento grid (`Diverted UPI Payment`, `Agency Email Cutoff`, `Unsaved Orders`), each featuring a clean vector flow schematic and `Demo day` vs. `After exit` outcome strip.
+- **FAQ (`#faq`):** Replaced the narrow centered stack with a full-width 2-column sticky editorial split (sticky left heading + `Check My App` card paired with wide numbered `01`–`05` monochrome accordion rows on the right).
+
+![Redesigned Full-Width Checks Cinema](Design%20Assets/monochrome/04b-mono-layers-emails.png)
+
+![Redesigned Full-Width 3-Column Handover Traps Bento](Design%20Assets/monochrome/04c-mono-traps-bento.png)
+
+![Redesigned Full-Width 2-Column Editorial FAQ](Design%20Assets/monochrome/04d-mono-faq-split.png)
