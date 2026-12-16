@@ -649,21 +649,41 @@ function simulate(){
     ["After restart",lost?"Missing":"Saved",lost?"Missing":"Saved"],
     ["Result",lost?"FAIL":"PASS",clean?"PASS":"FAIL"]
   ];
-  // The dashboard previews this same synthetic order, including pending runs.
-  const category=clean?"BOTH_PASS":lost?"BOTH_FAIL":"CLIENT_GAP";
-  $("#dash-a").textContent=rows[3][1];
-  $("#dash-a").className=lost?"bad":clean&&after?"good":"";
-  $("#dash-baseline").textContent=payA+" · "+rows[1][1];
-  $("#dash-b").textContent=after?category:"PENDING";
-  $("#dash-b").className=after?clean?"good":"bad":"";
-  $("#dash-buyer").textContent=after?"pa="+addr+" · "+(wrong?payB:fake?"0 events":rows[1][2]):"Awaiting buyer run";
+  // The dashboard graph visually compares Copy A (demo) vs Copy B (after handover).
+  const dash=$("#hero-dash");
+  const okAfter=clean&&after;
+  dash.classList.toggle("is-clean",okAfter);
+  dash.classList.toggle("is-demo",!after);
+  $("#dash-phase").textContent=after?"After handover":"Agency demo";
+  const aOk=!lost, bOk=clean;
+  const lineA=aOk?"M24 58 C160 54 270 50 410 48 C540 46 660 46 796 44":"M24 166 C160 168 270 172 410 174 C540 174 660 174 796 174";
+  const lineB=!after
+    ?(aOk?"M24 62 C160 58 270 54 410 52 C540 52 660 52 796 52":"M24 168 C160 170 270 173 410 174 C540 174 660 174 796 174")
+    :(bOk?"M24 62 C160 58 270 54 410 52 C540 50 660 49 796 48"
+      :aOk?"M24 62 C160 58 270 54 410 52 C455 54 480 166 545 170 C635 174 715 174 796 174"
+      :"M24 170 C160 172 270 174 410 174 C540 174 660 174 796 174");
+  $("#line-a").setAttribute("d",lineA);
+  $("#area-a").setAttribute("d",lineA+" L796 174 L24 174 Z");
+  $("#area-a").setAttribute("fill",okAfter?"url(#g-ok)":"url(#g-a)");
+  $("#line-b").setAttribute("d",lineB);
+  $("#area-b").setAttribute("d",lineB+" L796 174 L24 174 Z");
+  $("#area-b").setAttribute("fill",okAfter?"url(#g-ok)":"url(#g-b)");
+  const yA=aOk?44:174, yB=!after?(aOk?52:174):(bOk?48:174);
+  $("#dot-a").setAttribute("cy",String(yA));
+  $("#dot-b").setAttribute("cy",String(yB));
+  $("#dot-b-ring").setAttribute("cy",String(yB));
+  const valA=aOk?"100%":"0%", valB=!after?"Pending":["₹0","0 sent","0 saved","0 saved","100%"][i];
+  $("#tag-a").textContent=valA; $("#tag-a").setAttribute("y",String(aOk?34:160));
+  $("#tag-b").textContent=valB; $("#tag-b").setAttribute("y",String(yB<90?66:160));
+  $("#dash-a").textContent=valA;
+  $("#dash-a").className=aOk?(okAfter?"good":""):"bad";
+  $("#dash-b").textContent=valB;
+  $("#dash-b").className=after?(clean?"good":"bad"):"warn";
   $("#dash-icon").setAttribute("href",["#pay","#mail","#check","#data","#check"][i]);
-  $("#dash-code").textContent=after?builds[i][0]:"COPY A";
   $("#dash-detail").textContent=after?[
-    "The checkout still pays the agency.","No buyer receipt arrived.","The order was never saved.",
-    "The order vanished after restart.","Both copies passed. Human review required."
-  ][i]:"The buyer-only run is pending.";
-  $(".alert").style.color=after?clean?"#22c55e":"#ffa092":"#ffb36b";
+    "Diverted to dev","Receipts stopped","Never saved","Wiped on restart","Ready for review"
+  ][i]:"Buyer run pending";
+  $("#dash-alert").style.color=after?clean?"#30d158":"#ff8a7a":"#ffb36b";
   $("#checks").replaceChildren(...rows.map(([title,a,b])=>{
     const row=document.createElement("tr");
     for(const value of [title,a,after?b:"Pending"]){

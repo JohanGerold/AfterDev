@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>AfterDev — Independent handover verification</title>
   <link rel="stylesheet" href="codex-startup.css">
-  <link id="fonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link id="fonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
   <script defer src="codex-startup.js"></script>
 </head>
 <body>
@@ -46,15 +46,69 @@
       <div class="controls"><button id="mode">3D Live Shader</button><button id="pause" aria-label="Pause motion" aria-pressed="false">Ⅱ</button></div>
     </div>
     <div class="deck">
-      <article class="dashboard">
-        <div class="bar"><div class="brand"><svg><use href="#logo"/></svg>AfterDev</div><span> / </span> Live Handover Dashboard <small class="live">Simulation</small></div>
-        <div class="dashbody">
-          <div class="run"><strong>UrbanCraft <span> / Checkout</span></strong><a href="../design/03-paired-run.html">View paired run ↗</a></div>
-          <div class="pair">
-            <div><small>Copy A · Agency connected</small><strong id="dash-a">PASS</strong><svg class="spark"><use href="#spark"/></svg><code id="dash-baseline">Agency VPA · 1 receipt</code></div>
-            <div><small>Copy B · Buyer only</small><strong id="dash-b" class="bad">CLIENT_GAP</strong><svg class="spark"><use href="#spark"/></svg><code id="dash-buyer">pa=dev-agency@testupi · ₹0 to buyer</code></div>
+      <article class="dashboard" id="hero-dash">
+        <div class="dash-head">
+          <div class="dash-title">
+            <svg class="dash-mark" aria-hidden="true"><use href="#logo"/></svg>
+            <strong>UrbanCraft</strong>
+            <span>Checkout</span>
           </div>
-          <div class="alert"><svg class="icon"><use id="dash-icon" href="#pay"/></svg><b id="dash-code">PAYEE_MISMATCH</b><span id="dash-detail">The checkout still pays the agency.</span></div>
+          <div class="dash-meta">
+            <span class="dash-pill"><i aria-hidden="true"></i>Simulation</span>
+            <a href="../design/03-paired-run.html">Paired run ↗</a>
+          </div>
+        </div>
+        <div class="dash-stage">
+          <div class="dash-legend">
+            <span class="leg leg-a"><i aria-hidden="true"></i>Agency</span>
+            <span class="leg leg-b"><i aria-hidden="true"></i>Buyer</span>
+            <span class="leg-sep" id="dash-phase">After handover</span>
+          </div>
+          <svg id="dash-chart" viewBox="0 0 820 210" role="img" aria-label="Paired execution graph comparing agency demo vs buyer-only handover">
+            <defs>
+              <linearGradient id="g-a" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffb36b" stop-opacity=".26"/>
+                <stop offset="100%" stop-color="#ffb36b" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="g-b" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff453a" stop-opacity=".28"/>
+                <stop offset="100%" stop-color="#ff453a" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="g-ok" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#30d158" stop-opacity=".24"/>
+                <stop offset="100%" stop-color="#30d158" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="g-cut" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff8a3d" stop-opacity="0"/>
+                <stop offset="35%" stop-color="#ff8a3d" stop-opacity=".75"/>
+                <stop offset="100%" stop-color="#ff8a3d" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g class="chart-grid">
+              <line x1="24" y1="42" x2="796" y2="42"/>
+              <line x1="24" y1="108" x2="796" y2="108"/>
+              <line x1="24" y1="174" x2="796" y2="174"/>
+            </g>
+            <rect class="chart-after" x="410" y="18" width="386" height="162" rx="10"/>
+            <line class="chart-cut" x1="410" y1="18" x2="410" y2="182" stroke="url(#g-cut)"/>
+            <text class="chart-lbl" x="217" y="198" text-anchor="middle">Agency demo</text>
+            <text class="chart-lbl chart-lbl-cut" x="410" y="13" text-anchor="middle">Dev leaves</text>
+            <text class="chart-lbl" x="603" y="198" text-anchor="middle">Buyer only</text>
+            <path id="area-a" class="chart-area" d="M24 58 C160 54 270 50 410 48 C540 46 660 46 796 44 L796 174 L24 174 Z" fill="url(#g-a)"/>
+            <path id="area-b" class="chart-area" d="M24 62 C160 58 270 54 410 52 C455 54 480 166 545 170 C635 174 715 174 796 174 L796 174 L24 174 Z" fill="url(#g-b)"/>
+            <path id="line-a" class="chart-line line-a" d="M24 58 C160 54 270 50 410 48 C540 46 660 46 796 44"/>
+            <path id="line-b" class="chart-line line-b" d="M24 62 C160 58 270 54 410 52 C455 54 480 166 545 170 C635 174 715 174 796 174"/>
+            <circle id="dot-a" class="chart-dot dot-a" cx="796" cy="44" r="4.5"/>
+            <circle id="dot-b-ring" class="chart-ring" cx="796" cy="174" r="10"/>
+            <circle id="dot-b" class="chart-dot dot-b" cx="796" cy="174" r="4.5"/>
+            <text id="tag-a" class="chart-val val-a" x="784" y="34" text-anchor="end">100%</text>
+            <text id="tag-b" class="chart-val val-b" x="784" y="160" text-anchor="end">₹0</text>
+          </svg>
+        </div>
+        <div class="dash-foot">
+          <div class="dash-stat"><span>Agency</span><strong id="dash-a">100%</strong></div>
+          <div class="dash-stat"><span>Buyer</span><strong id="dash-b" class="bad">₹0</strong></div>
+          <div class="dash-verdict" id="dash-alert"><svg class="icon"><use id="dash-icon" href="#pay"/></svg><span id="dash-detail">Diverted to dev</span></div>
         </div>
       </article>
     </div>
@@ -93,22 +147,133 @@
     <div class="wrap">
       <h2>A success screen can lie.<br>Check the evidence.</h2>
       <div class="features">
-        <article class="glass">
+        <article class="glass bento-card">
           <div class="visual"><div id="belt" aria-hidden="true"></div><canvas id="cube" aria-label="Amber verification prism illuminating each protocol"></canvas></div>
-          <h3>Independent observations</h3><p>Read the payee inside the QR code. Count receipts in a test inbox. Restart the app and look up the same order.</p>
-          <p>Each check ties back to the same build and order ID. An unavailable observer leaves a gap in the evidence.</p>
+          <div class="bento-head">
+            <h3>Independent checks</h3>
+            <p>Three live probes outside the app.</p>
+          </div>
+          <div class="probe-viz" aria-label="Animated signal flow checking QR payee, inbox receipt, and order after restart">
+            <div class="probe-row">
+              <span class="probe-node"><svg class="icon"><use href="#pay"/></svg>QR</span>
+              <span class="probe-rail"><i class="pulse p1"></i></span>
+              <span class="probe-end">Payee</span>
+            </div>
+            <div class="probe-row">
+              <span class="probe-node"><svg class="icon"><use href="#mail"/></svg>Mail</span>
+              <span class="probe-rail"><i class="pulse p2"></i></span>
+              <span class="probe-end">Inbox</span>
+            </div>
+            <div class="probe-row">
+              <span class="probe-node"><svg class="icon"><use href="#data"/></svg>DB</span>
+              <span class="probe-rail"><i class="pulse p3"></i></span>
+              <span class="probe-end">Restart</span>
+            </div>
+          </div>
         </article>
-        <article class="glass">
+        <article class="glass bento-card">
           <div class="visual"><canvas id="shield" aria-label="Silver shield in concentric amber rings"></canvas></div>
-          <h3>Four rules for trust</h3>
-          <ol><li>Show the evidence level <small>Simulation → Summary only → Ledger-consistent → Reviewed</small></li><li>Never assign VERIFIED automatically.</li><li>Only a human can approve payment.</li><li>Keep an append-only hash chain.</li></ol>
+          <div class="bento-head">
+            <h3>Human-gated proof</h3>
+            <p>Hash-chained evidence. You approve payout.</p>
+          </div>
+          <div class="ladder-viz" aria-label="Four-stage evidence ladder ending at human approval">
+            <div class="ladder-track"><i class="ladder-glow"></i></div>
+            <div class="ladder-steps">
+              <span class="lstep"><i></i><b>Sim</b></span>
+              <span class="lstep"><i></i><b>Summary</b></span>
+              <span class="lstep"><i></i><b>Ledger</b></span>
+              <span class="lstep lstep-gate"><i></i><b>Human</b></span>
+            </div>
+            <div class="ladder-tags">
+              <span>No auto-verify</span>
+              <span>Append-only chain</span>
+              <span>Human pays</span>
+            </div>
+          </div>
         </article>
       </div>
       <div class="traps">
-        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#pay"/></svg><h3>Hardcoded Dev UPI VPA</h3><p>The QR code still points at the developer’s account.</p></a>
-        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#mail"/></svg><h3>Invisible Agency Mail Fallback</h3><p>Receipts stop when the agency disconnects its sender.</p></a>
-        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#check"/></svg><h3>Fake “Success!” Screen</h3><p>The store celebrates an order it never recorded.</p></a>
-        <a class="glass" href="#upi-trap"><svg class="icon"><use href="#data"/></svg><h3>RAM-Only Storage</h3><p>One restart wipes the order history.</p></a>
+        <a class="glass trap-card" href="#upi-trap">
+          <div class="trap-stage" aria-hidden="true">
+            <svg viewBox="0 0 240 120" class="t-svg t-upi">
+              <rect class="tnode" x="14" y="42" width="46" height="36" rx="10"/>
+              <text class="ttxt" x="37" y="64" text-anchor="middle">QR</text>
+              <path class="tpath tpath-hot" d="M60 56 C104 56 116 32 162 32"/>
+              <path class="tpath tpath-dead" d="M60 64 C104 64 116 88 162 88"/>
+              <circle class="tdot tdot-upi1" r="3.5" cx="60" cy="56"/>
+              <circle class="tdot tdot-upi2" r="3.5" cx="60" cy="56"/>
+              <rect class="tnode tnode-warn" x="162" y="16" width="64" height="32" rx="10"/>
+              <text class="ttxt ttxt-warn" x="194" y="36" text-anchor="middle">Dev ₹</text>
+              <rect class="tnode tnode-dim" x="162" y="72" width="64" height="32" rx="10"/>
+              <text class="ttxt ttxt-dim" x="194" y="92" text-anchor="middle">You ₹0</text>
+            </svg>
+          </div>
+          <h3>Diverted UPI</h3>
+          <p>QR still pays dev</p>
+        </a>
+        <a class="glass trap-card" href="#upi-trap">
+          <div class="trap-stage" aria-hidden="true">
+            <svg viewBox="0 0 240 120" class="t-svg t-mail">
+              <rect class="tnode" x="14" y="42" width="48" height="36" rx="10"/>
+              <text class="ttxt" x="38" y="64" text-anchor="middle">App</text>
+              <line class="tpath tpath-soft" x1="62" y1="60" x2="94" y2="60"/>
+              <g class="mail-bridge">
+                <rect class="tnode tnode-warn" x="94" y="42" width="52" height="36" rx="10"/>
+                <text class="ttxt ttxt-warn" x="120" y="64" text-anchor="middle">Dev</text>
+              </g>
+              <line class="tpath tpath-dead" x1="146" y1="60" x2="178" y2="60"/>
+              <circle class="tdot tdot-mail" cx="64" cy="60" r="3.5"/>
+              <path class="tbreak" d="M158 53 L166 67 M166 53 L158 67"/>
+              <rect class="tnode tnode-dim" x="178" y="42" width="48" height="36" rx="10"/>
+              <text class="ttxt ttxt-dim" x="202" y="64" text-anchor="middle">Inbox</text>
+            </svg>
+          </div>
+          <h3>Mail Cutoff</h3>
+          <p>Stops after exit</p>
+        </a>
+        <a class="glass trap-card" href="#upi-trap">
+          <div class="trap-stage" aria-hidden="true">
+            <svg viewBox="0 0 240 120" class="t-svg t-fake">
+              <rect class="tnode tnode-dim" x="136" y="34" width="84" height="58" rx="12"/>
+              <text class="ttxt ttxt-dim" x="178" y="59" text-anchor="middle">DB</text>
+              <text class="ttxt ttxt-bad" x="178" y="77" text-anchor="middle">0 rows</text>
+              <line class="tpath tpath-dead" x1="106" y1="60" x2="136" y2="60"/>
+              <g class="fake-ui">
+                <rect class="tnode tnode-ok" x="20" y="38" width="88" height="44" rx="12"/>
+                <circle class="tcheck-bg" cx="42" cy="60" r="9"/>
+                <path class="tcheck" d="M38 60 L41 63 L46 57"/>
+                <text class="ttxt ttxt-ok" x="77" y="64" text-anchor="middle">Paid</text>
+              </g>
+            </svg>
+          </div>
+          <h3>Fake Success</h3>
+          <p>UI passes, DB empty</p>
+        </a>
+        <a class="glass trap-card" href="#upi-trap">
+          <div class="trap-stage" aria-hidden="true">
+            <svg viewBox="0 0 240 120" class="t-svg t-ram">
+              <defs>
+                <linearGradient id="g-sweep" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ff453a" stop-opacity="0"/>
+                  <stop offset="50%" stop-color="#ff453a" stop-opacity=".65"/>
+                  <stop offset="100%" stop-color="#ff453a" stop-opacity="0"/>
+                </linearGradient>
+                <clipPath id="c-ram"><rect x="48" y="18" width="144" height="78" rx="14"/></clipPath>
+              </defs>
+              <rect class="tnode" x="48" y="18" width="144" height="78" rx="14"/>
+              <g clip-path="url(#c-ram)">
+                <rect class="ram-bar rb1" x="64" y="32" width="112" height="12" rx="6"/>
+                <rect class="ram-bar rb2" x="64" y="51" width="90" height="12" rx="6"/>
+                <rect class="ram-bar rb3" x="64" y="70" width="102" height="12" rx="6"/>
+                <rect class="ram-sweep" x="48" y="18" width="38" height="78" fill="url(#g-sweep)"/>
+              </g>
+              <text class="ttxt ttxt-ram-lbl" x="120" y="112" text-anchor="middle">↻ Restart sweep</text>
+            </svg>
+          </div>
+          <h3>RAM-Only Data</h3>
+          <p>Wiped on restart</p>
+        </a>
       </div>
     </div>
   </section>

@@ -39,7 +39,7 @@ Open `Project/viewer/codex-design/index.html` directly or over a local static se
 - **Floating Pill Navbar:** Fixed translucent obsidian bar (`backdrop-filter: blur(18px)`) with the custom orange slash-mark AfterDev emblem, anchor links (`The Risk`, `3D Split`, `UPI Trap`, `Workspaces`), pure-white `Inspect a Build →` CTA pill, and mobile drawer menu below `820px`.
 - **Headline & Value Proposition:** High-impact founder hook (*"Your agency demo passed. Will your app survive tomorrow?"*) explaining paired agency-connected vs. buyer-only execution before the final milestone payment, paired with `Inspect a Build →` (solar-orange CTA) and `Test the UPI Trap ↓` buttons.
 - **Native WebGL2 Cinema Canvas (`#solar`) & Controls:** Renders a curved volcanic solar eclipse, rising ember particles, a blazing vertical laser slit, and 5 floating 3D beveled tokens (`SQL`, `AUTH`, `PROOF`, `₹ UPI`, `SMTP`) that visibly transform from cold titanium to incandescent molten amber as they cross the beam. Top-right pills toggle **`3D Live Shader`** / **`Flow Video Frames`** (opening the Meshy AI / Google Flow loader modal) and **`Ⅱ` / `▶`** pause/resume.
-- **Scroll-Flattening Live Handover Dashboard (`.dashboard`):** Starts tilted in 3D perspective (`rotateX(23deg)`) and smoothly flattens as the user scrolls. Synchronizes live with the `#upi-trap` simulator below, showing `Copy A · Agency connected` (`PASS`, `Agency VPA · 1 receipt`) beside `Copy B · Buyer only` (`CLIENT_GAP`, `pa=dev-agency@testupi · ₹0 to buyer`, `PAYEE_MISMATCH`), explicitly badged `SIMULATION`.
+- **Scroll-Flattening Live Handover Dashboard (`.dashboard`):** Starts tilted in 3D perspective (`rotateX(23deg)`) and smoothly flattens as the user scrolls. Styled in minimalist geometric sans (`Inter` / `Plus Jakarta Sans`, `tabular-nums`) with a wide dual-series SVG telemetry graph that visually explains paired execution at a glance: `Agency` holds at `100%` across the `Dev leaves` cutover while `Buyer` plunges straight to `₹0` (`Diverted to dev`), dynamically syncing live with all 5 builds and both moment toggles in `#upi-trap`. Explicitly badged `Simulation`.
 
 ---
 
@@ -76,13 +76,13 @@ Open `Project/viewer/codex-design/index.html` directly or over a local static se
 ![Codex Verification Prism and 4 Handover Trap Cards](Design%20Assets/codex/05-codex-prism-belt.png)
 
 - **Cursor-Driven & Scroll-Sweeping Volumetric Spotlight:** Every `.glass` card tracks pointer coordinates (or a smooth horizontal sine sweep on touch/idle) to cast a radial molten-amber backlight across the obsidian glass surface and highlight card borders on hover/focus (Video 2).
-- **Left Card — Glowing 3D Verification Cube (`#cube`) & Protocol Belt (`#belt`):** A floating dark-amber 3D prism with glowing beveled edges cycles through checked protocol faces (`✓ UPI QR`, `✓ SMTP`, `✓ SQLite`, `✓ SHA-256`, `✓ R-01`, `✓ R-02`, `✓ R-05`, `✓ PAYEE CHECK`) directly above an infinite horizontal marquee belt (Video 4).
-- **Right Card — Brushed Chrome Security Shield (`#shield`) & Four Rules for Trust:** A reflective 3D metallic shield inside 4 glowing concentric orange rings (Video 2), anchoring AfterDev's non-negotiable integrity rules:
-  1. Show the 4-tier evidence ladder (`Simulation → Summary only → Ledger-consistent → Reviewed`).
-  2. Never assign `VERIFIED` automatically.
-  3. Only a human can approve payment.
-  4. Keep an append-only hash chain.
-- **4 Clickable Handover Trap Cards:** Clicking **`Hardcoded Dev UPI VPA`**, **`Invisible Agency Mail Fallback`**, **`Fake "Success!" Screen`**, or **`RAM-Only Storage`** smoothly scrolls to `#upi-trap`, pre-selects that exact failing build, and activates `The Morning After Payment (Dev Leaves)`.
+- **Left Card — Glowing 3D Verification Cube (`#cube`), Protocol Belt & Live 3-Probe Signal Rails:** A floating dark-amber 3D prism with glowing beveled edges cycles through checked protocol faces above a subtle sans-serif marquee belt, paired with a minimalist header (*"Independent checks — Three live probes outside the app."*) and 3 looping animated signal rails (`QR → Payee`, `Mail → Inbox`, `DB → Restart`).
+- **Right Card — Brushed Chrome Security Shield (`#shield`) & 4-Stage Human-Gated Proof Rail:** A reflective 3D metallic shield inside 4 glowing concentric orange rings, paired with a minimalist header (*"Human-gated proof — Hash-chained evidence. You approve payout."*) and a glowing 4-node horizontal progression track (`Sim → Summary → Ledger → Human`) plus compact safeguard pills (`No auto-verify`, `Append-only chain`, `Human pays`).
+- **4 Minimalist Visual-First Handover Trap Cards (Looping 60fps SVG Motion Stages):** Each card replaces prose paragraphs with a recessed looping animated schematic that explains the trap in under 2 seconds (pausing cleanly with `prefers-reduced-motion` or the hero Pause button) and jumps straight to that trap in `#upi-trap` on click:
+  - **`Diverted UPI`** (*"QR still pays dev"*) — glowing amber pulses routing from `QR` into `Dev ₹` while `You ₹0` stays flat and dashed.
+  - **`Mail Cutoff`** (*"Stops after exit"*) — `Dev` relay bridge lifting away mid-stream as a crimson `×` breaks delivery to `Inbox`.
+  - **`Fake Success`** (*"UI passes, DB empty"*) — glowing green `✓ Paid` UI pill pulsing beside an empty `DB · 0 rows` dashed layer.
+  - **`RAM-Only Data`** (*"Wiped on restart"*) — three stored order bars fading instantly as a crimson `↻ Restart sweep` laser passes across memory.
 
 ---
 
@@ -146,6 +146,7 @@ Open `Project/viewer/codex-design/index.html` directly or over a local static se
 1. **UPI Trap 1 Copy A vs. Copy B Payment-Sink Clarity:** Codex's first pass labeled Trap 1 Copy A's payment sink `Agency` in crimson red next to `Result: PASS` and labeled Copy B's payment sink `0 receipts` (conflating UPI payment routing with email receipts right beneath it). Refined to amber warning **`Agency VPA`** (`.warn`) for Copy A and crimson **`₹0 to buyer`** (`.bad`) for Copy B, synced into the Hero `Live Handover Dashboard`, and updated `#profile` to **`Copy B · Buyer only`** / **`Copy A · Agency demo`**.
 2. **Trap 3 (`Fake Success Screen`) Payment Sink Accuracy:** Updated Copy A and Copy B `Payment sink` from `Buyer VPA` to crimson **`0 events`** so the table never implies payment succeeded on a fake confirmation screen.
 3. **Meshy AI / Google Flow Modal & Frame Extractor Ergonomics:** Added click-outside backdrop dismissal, hover-styled close button, obsidian/amber `Choose Files` pill styling (`::file-selector-button`), and an optional `--out` path flag on `Tools/extract_frames.py` (preserving its default `Project/viewer/design/frames` output while supporting direct extraction to `Project/viewer/codex-design/frames`).
+4. **Minimalist Typography & Visual-First Dashboard / Bento / Trap Redesign (Human Lead Feedback Pass):** Replaced boxy monospace blocks inside the hero `.dashboard` and `#integrity` cards with sleek geometric sans (`Inter` / `Plus Jakarta Sans`), turned the hero dashboard into a self-explanatory dual-curve paired execution graph (`Agency` vs. `Buyer` split at `Dev leaves`), replaced the `#integrity` prose paragraphs with animated 3-probe signal rails and a 4-stage `Human`-gated trust stepper, and upgraded all 4 handover trap cards into looping 60fps visual motion schematics (`Diverted UPI`, `Mail Cutoff`, `Fake Success`, `RAM-Only Data`). Re-verified zero console errors and zero overflow (`1425/1440` desktop, `390/390` mobile).
 
 ### Side-by-Side Comparison: Claude Design vs. Codex Design
 
