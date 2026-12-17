@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -203,7 +204,7 @@ def request(report, port, phase, method, path, expected_status, bearer=None):
 def check_pages_and_create(report, port, phase):
     for path in ("/", "/check.html"):
         page = request(report, port, phase, "GET", path, 200)
-        require(b"<title>AfterDev" in page, f"Unexpected AfterDev page at {path}")
+        require(re.search(rb"<title>[^<]*AfterDev[^<]*</title>", page) is not None, f"Unexpected AfterDev page at {path}")
     rules = request(report, port, phase, "GET", "/api/v1/spec/verdict-map", 200)
     require(rules == (PROJECT / "spec" / "verdict-map.v1.json").read_bytes(), "Verdict map differs from the delivered file")
     check = json.loads(request(report, port, phase, "POST", "/api/v1/checks", 201))

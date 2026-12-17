@@ -91,7 +91,7 @@ def request(port, method, path, status, headers=None):
 
 def verify_pages_and_create_check(port):
     assert b"<title>AfterDev" in request(port, "GET", "/", 200)
-    assert b"<title>AfterDev" in request(port, "GET", "/check.html", 200)
+    assert b"AfterDev</title>" in request(port, "GET", "/check.html", 200)
     verdict_map = REPO / "Project" / "spec" / "verdict-map.v1.json"
     assert request(port, "GET", "/api/v1/spec/verdict-map", 200) == verdict_map.read_bytes()
     check = json.loads(request(port, "POST", "/api/v1/checks", 201))

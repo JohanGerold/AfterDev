@@ -520,7 +520,7 @@
       clear(timelineNode);
       timelineNode.appendChild(el("li", { class: "tl-empty", text: "History could not be loaded. " + (err && err.message ? err.message : "") }));
     }
-    if (LIVE && r.source === "live" && r.checkId) {
+    if (LIVE && r.source === "live" && r.checkId && API.live.hasSession()) {
       API.history(r.checkId).then(function (raw) {
         var list = Array.isArray(raw) ? raw : (raw.entries || raw.history || []);
         return API.chain.build(list.map(function (e) {
@@ -591,12 +591,14 @@
         error.textContent = "Something there looks like a password or key. The fields were cleared."; return;
       }
       if (chosen.value !== "ACCEPT_WITH_EXCEPTIONS") ex = [];
-      var payload = { decision: chosen.value, note: note.value.trim(), exceptions: ex, decidedBy: name.value.trim() };
+      var payload = { decision: chosen.value, note: note.value.trim(), exceptions: ex, decidedBy: name.value.trim(), runId: r.runId };
       var runId = r.runId;
       restoreChain();
       submit.disabled = true;
       var send = (r.source === "live" && r.checkId) ? API.postDecision(r.checkId, payload) : Promise.resolve();
-      send.then(function () {
+      var localOnly = false;
+      send.then(function (ack) {
+        localOnly = r.source === "live" && !!(ack && ack.local);
         var detail = payload.decision + (ex.length ? " · exceptions: " + ex.join(", ") : "") + (payload.note ? " · note: " + payload.note : "");
         return API.chain.append(history, { type: "DECISION_RECORDED", actor: payload.decidedBy + " (human)", detail: detail });
       }).then(function (entry) {
@@ -607,6 +609,8 @@
         setChainStatus(null, "");
         clear(recorded);
         recorded.appendChild(el("span", { class: "d-stamp" }, [ui.glyph("human", 18), el("span", { text: "Recorded by a human · entry " + entry.seq })]));
+        // Live results opened in a new page have no buyer credentials, so nothing reached the backend.
+        if (localOnly) recorded.appendChild(el("p", { class: "synthetic-note", text: "Saved in this browser only. It was not sent to the AfterDev backend, because this page does not hold the check's access." }));
         submit.disabled = false;
         note.value = "";
         announce("Decision recorded as history entry " + entry.seq + ".");

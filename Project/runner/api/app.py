@@ -14,6 +14,8 @@ from ..jobs.store import Conflict, Store
 from ..jobs.worker import Worker
 from .routes import router
 
+SITE = PROJECT.parent / "hackathon Main Landing page"
+
 
 def create_app(root=None, *, registry=None, test_evaluator=None, measure_run=None, start_worker=True):
     root = Path(root or PROJECT / "runner" / "runtime")
@@ -67,7 +69,9 @@ def create_app(root=None, *, registry=None, test_evaluator=None, measure_run=Non
     app.include_router(router)
     viewer = PROJECT / "viewer"
     app.mount("/design", StaticFiles(directory=viewer / "design", html=True), name="design")
-    app.mount("/", StaticFiles(directory=viewer / "codex-design", html=True), name="viewer")
+    # The earlier viewer stays reachable; the buyer website is served same-origin with the API.
+    app.mount("/viewer", StaticFiles(directory=viewer / "codex-design", html=True), name="viewer")
+    app.mount("/", StaticFiles(directory=SITE, html=True), name="site")
     return app
 
 
