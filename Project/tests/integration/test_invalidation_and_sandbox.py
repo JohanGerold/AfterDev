@@ -4,11 +4,12 @@ import json
 import subprocess
 import sys
 import threading
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import cv2
@@ -441,12 +442,16 @@ assert chromium.screenshot('about:blank', root, binary='simulated') == (b'captur
     assert not (root / "active").exists()
 
 
-@pytest.mark.parametrize("second_start_succeeds", [True, False])
-def test_chromium_retries_startup_once_and_removes_both_profiles(evidence_root, monkeypatch, second_start_succeeds):
-    scratch = evidence_root / f"chromium-retry-{second_start_succeeds}"
+@pytest.mark.parametrize("failure", ["startup", "capture"])
+@pytest.mark.parametrize("retry_succeeds", [True, False])
+def test_chromium_retries_once_and_removes_both_profiles(evidence_root, monkeypatch, failure, retry_succeeds):
+    scratch = evidence_root / f"chromium-retry-{failure}-{retry_succeeds}"
     scratch.mkdir()
     monkeypatch.setattr(chromium, "CAPTURE_LOCK", scratch / "capture.lock")
+    monkeypatch.setattr(chromium, "browser_profile_root", lambda scratch: scratch)
     profiles = []
+    clip = {"x": 0, "y": 0, "width": 216, "height": 216, "scale": 1}
+    captures = []
 
     class Browser:
         returncode = 1
@@ -462,7 +467,7 @@ def test_chromium_retries_startup_once_and_removes_both_profiles(evidence_root, 
         assert profile.is_dir() and all(not previous.exists() for previous in profiles)
         profiles.append(profile)
         browser = Browser()
-        if len(profiles) == 2 and second_start_succeeds:
+        if failure == "capture" or (len(profiles) == 2 and retry_succeeds):
             (profile / "DevToolsActivePort").write_text("9000\n/devtools/browser/simulated\n", encoding="ascii")
             browser.returncode = 0
         return browser
@@ -471,23 +476,72 @@ def test_chromium_retries_startup_once_and_removes_both_profiles(evidence_root, 
         def __init__(self, address):
             assert address == "ws://127.0.0.1:9000/devtools/browser/simulated"
             self.socket = self
+            self.evaluations = 0
 
         def send(self, method, params=None, session=None):
-            return {"Target.createTarget": {"targetId": "target"}, "Target.attachToTarget": {"sessionId": "session"},
-                    "Runtime.evaluate": {"result": {"value": {}}}, "Page.captureScreenshot": {"data": "cG5n"}}.get(method, {})
+            if method == "Runtime.evaluate":
+                self.evaluations += 1
+                return {"result": {"value": None if self.evaluations == 1 else clip}}
+            if method == "Page.captureScreenshot":
+                assert self.evaluations == 2 and params == {"format": "png", "clip": clip}
+                captures.append(profiles[-1])
+                if failure == "capture" and (len(profiles) == 1 or not retry_succeeds):
+                    raise RuntimeError("Simulated transient screenshot failure")
+                return {"data": "cG5n"}
+            return {"Target.createTarget": {"targetId": "target"},
+                    "Target.attachToTarget": {"sessionId": "session"}}.get(method, {})
 
         def close(self):
             pass
 
     monkeypatch.setattr(chromium.subprocess, "Popen", launch)
     monkeypatch.setattr(chromium, "DevTools", Tools)
-    if second_start_succeeds:
-        assert chromium.screenshot("about:blank", scratch, binary="simulated") == (b"png", False)
+    if retry_succeeds:
+        assert chromium.screenshot("about:blank", scratch, binary="simulated") == (b"png", True)
     else:
-        with pytest.raises(chromium.StartupError):
+        error = chromium.StartupError if failure == "startup" else RuntimeError
+        with pytest.raises(error):
             chromium.screenshot("about:blank", scratch, binary="simulated")
     assert len(set(profiles)) == 2
+    if failure == "capture":
+        assert captures == profiles
+    else:
+        assert len(captures) == int(retry_succeeds)
     assert all(not profile.exists() for profile in profiles)
+
+
+def test_chromium_uses_short_temp_profile_for_deep_windows_scratch(evidence_root, monkeypatch):
+    nested = evidence_root / ("x" * 68)
+    scratch = nested / ("y" * max(1, 199 - len(str(nested))))
+    scratch.mkdir(parents=True)
+    assert len(str(scratch.resolve())) >= 199
+    temp = evidence_root if len(str(evidence_root)) < 90 else Path(chromium.tempfile.gettempdir()).resolve()
+    monkeypatch.setattr(chromium, "os", SimpleNamespace(name="nt"))
+    monkeypatch.setattr(chromium, "capture_slot", nullcontext)
+    monkeypatch.setattr(chromium.tempfile, "gettempdir", lambda: str(temp))
+    profiles = []
+
+    def launch(argv, **kwargs):
+        argument = next(arg for arg in argv if arg.startswith("--user-data-dir="))
+        profile = Path(argument.split("=", 1)[1])
+        profiles.append(profile)
+        assert profile.parent == (temp / "afterdev-chr").resolve()
+        assert len(profile.name) == 12 and len(str(profile)) < 120
+        assert profile.is_dir()
+        (profile / "DevToolsActivePort").write_text("9000\n/devtools/browser/simulated\n", encoding="ascii")
+        return SimpleNamespace(poll=lambda: None, wait=lambda timeout: 0)
+
+    replies = {"Target.createTarget": {"targetId": "target"}, "Target.attachToTarget": {"sessionId": "session"},
+               "Runtime.evaluate": {"result": {"value": {}}}, "Page.captureScreenshot": {"data": "cG5n"}}
+    tools = SimpleNamespace(send=lambda method, params=None, session=None: replies.get(method, {}),
+                            socket=SimpleNamespace(close=lambda: None))
+    monkeypatch.setattr(chromium.subprocess, "Popen", launch)
+    monkeypatch.setattr(chromium, "DevTools", lambda address: tools)
+
+    assert chromium.screenshot("about:blank", scratch, binary="simulated") == (b"png", False)
+    profile, = profiles
+    assert not profile.exists()
+    assert not list(scratch.iterdir())
 
 
 @pytest.mark.parametrize("overlay", [False, True], ids=["plain-qr", "script-overlay-qr"])

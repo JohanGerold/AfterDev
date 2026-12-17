@@ -3,9 +3,11 @@ import base64
 import errno
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,12 +15,39 @@ from pathlib import Path
 import websocket
 
 from ..execution.canonical import PROJECT
-from .storage_reader import scratch_directory
 
 HOST_RESOLVER_RULES = "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"
 CAPTURE_LOCK = PROJECT / "runner" / "runtime" / "chromium-capture.lock"
 CAPTURE_QUEUE_TIMEOUT = 120
-CAPTURE_RPC_TIMEOUT = 220
+# The observer deadline also covers two capture attempts and their cleanup.
+CAPTURE_RPC_TIMEOUT = 300
+STARTUP_TIMEOUT = 20
+DEVTOOLS_TIMEOUT = 15
+PAGE_READY_TIMEOUT = 15
+
+CHECKOUT_CLIP = """(() => {
+    if (document.readyState !== 'complete' || location.href === 'about:blank') return null;
+    const status = performance.getEntriesByType('navigation')[0]?.responseStatus;
+    if (status >= 400) return {httpError: true};
+    const node = document.querySelector('#payment-qr, img[alt*="qr" i], canvas[aria-label*="qr" i]');
+    if (!node) return {};
+    if (node.tagName === 'IMG' && (!node.complete || node.naturalWidth <= 0)) return null;
+
+    let rect = node.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return {};
+    if (rect.left < 0 || rect.top < 0 || rect.right > innerWidth || rect.bottom > innerHeight) {
+        node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+        rect = node.getBoundingClientRect();
+    }
+    if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= innerWidth || rect.top >= innerHeight) return {};
+
+    const padding = 8;
+    const left = Math.max(0, Math.floor(rect.left - padding));
+    const top = Math.max(0, Math.floor(rect.top - padding));
+    const right = Math.min(innerWidth, Math.ceil(rect.right + padding));
+    const bottom = Math.min(innerHeight, Math.ceil(rect.bottom + padding));
+    return {x: left + scrollX, y: top + scrollY, width: right - left, height: bottom - top, scale: 1};
+})()"""
 
 if os.name == "nt":
     import msvcrt
@@ -28,6 +57,10 @@ else:
 
 class StartupError(RuntimeError):
     """The browser did not open a DevTools endpoint."""
+
+
+class CheckoutHTTPError(RuntimeError):
+    """The checkout returned an HTTP error response."""
 
 
 @contextmanager
@@ -60,7 +93,7 @@ def capture_slot():
 
 
 def remove_profile(profile):
-    deadline = time.monotonic() + 3
+    deadline = time.monotonic() + 8
     while True:
         try:
             shutil.rmtree(profile)
@@ -72,6 +105,27 @@ def remove_profile(profile):
             if os.name != "nt" or time.monotonic() >= deadline:
                 raise
             time.sleep(0.05)
+
+
+def browser_profile_root(scratch):
+    root = Path(scratch).resolve()
+    if os.name == "nt" and len(str(root)) > 90:
+        # Chromium adds nested cache paths that still need room under Windows MAX_PATH.
+        short_root = (Path(tempfile.gettempdir()) / "afterdev-chr").resolve()
+        if len(str(short_root)) < len(str(root)):
+            short_root.mkdir(exist_ok=True)
+            return short_root
+    return root
+
+
+@contextmanager
+def browser_profile(scratch):
+    profile = browser_profile_root(scratch) / secrets.token_hex(6)
+    profile.mkdir(mode=0o777 if os.name == "nt" else 0o700)
+    try:
+        yield profile
+    finally:
+        remove_profile(profile)
 
 
 def executable():
@@ -98,7 +152,8 @@ def executable():
 
 class DevTools:
     def __init__(self, address):
-        self.socket = websocket.create_connection(address, suppress_origin=True, timeout=5, http_proxy_host=None)
+        self.socket = websocket.create_connection(address, suppress_origin=True, timeout=DEVTOOLS_TIMEOUT,
+                                                  http_proxy_host=None)
         self.sequence = 0
 
     def send(self, method, params=None, session=None):
@@ -122,13 +177,15 @@ def screenshot(url, scratch, *, binary=None):
     with capture_slot():
         try:
             return capture(url, scratch, binary)
-        except StartupError:
-            # A fresh profile avoids reusing partial Chromium startup state.
+        except CheckoutHTTPError:
+            raise
+        except RuntimeError:
+            # A fresh profile isolates partial startup or capture state from the retry.
             return capture(url, scratch, binary)
 
 
 def capture(url, scratch, binary):
-    with (scratch_directory(scratch, cleanup=remove_profile) as profile,
+    with (browser_profile(scratch) as profile,
           (profile / "browser-stderr.log").open("w+b") as stderr):
         browser = subprocess.Popen(
             [binary, "--headless=new", "--disable-gpu", "--disable-background-networking",
@@ -142,7 +199,7 @@ def capture(url, scratch, binary):
         ready = False
         try:
             active_port = Path(profile) / "DevToolsActivePort"
-            deadline = time.monotonic() + 8
+            deadline = time.monotonic() + STARTUP_TIMEOUT
             while True:
                 try:
                     endpoint_lines = active_port.read_text(encoding="ascii").splitlines()
@@ -169,25 +226,17 @@ def capture(url, scratch, binary):
             loading = tools.send("Page.navigate", {"url": url}, session)
             if loading.get("errorText"):
                 raise RuntimeError(f"Checkout did not load: {loading['errorText']}")
-            expression = """(() => {
-              if (document.readyState !== 'complete' || location.href === 'about:blank') return null;
-              const status = performance.getEntriesByType('navigation')[0]?.responseStatus;
-              if (status >= 400) return {httpError: true};
-              const node = document.querySelector('#payment-qr, img[alt*="qr" i], canvas[aria-label*="qr" i]');
-              if (!node) return {};
-              const r = node.getBoundingClientRect();
-              return {x:r.x + scrollX,y:r.y + scrollY,width:r.width,height:r.height,scale:1};
-            })()"""
-            deadline = time.monotonic() + 8
+            deadline = time.monotonic() + PAGE_READY_TIMEOUT
             while True:
-                clip = tools.send("Runtime.evaluate", {"expression": expression, "returnByValue": True}, session)["result"].get("value")
+                clip = tools.send("Runtime.evaluate", {"expression": CHECKOUT_CLIP, "returnByValue": True},
+                                  session)["result"].get("value")
                 if clip is not None:
                     break
                 if time.monotonic() >= deadline:
                     raise RuntimeError("Checkout did not finish loading")
                 time.sleep(0.05)
             if clip.get("httpError"):
-                raise RuntimeError("Checkout returned an HTTP error")
+                raise CheckoutHTTPError("Checkout returned an HTTP error")
             present = bool(clip and clip["width"] > 0 and clip["height"] > 0)
             params = {"format": "png", "clip": clip} if present else {"format": "png"}
             data = tools.send("Page.captureScreenshot", params, session)["data"]
