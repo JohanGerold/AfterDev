@@ -94,8 +94,47 @@ cd ..
 
 To collect a local fixture rehearsal bundle, use `python -B -m Project.runner.execution.orchestrator --rehearsal`. Add `--wave 3` to capture QR evidence with `cv2.QRCodeDetector`. The `qr-render` journal records `OpenCV QRCodeDetector (Chromium screenshot)` and hashes the captured PNG. With no browser binary, the fixture fallback records `OpenCV QRCodeDetector (checkout inline PNG)` and observes the image embedded in the HTML. A browser launch or capture failure leaves rendered evidence unavailable.
 
-## 5. Record the independent Friend 1 rehearsal
+## 5. Rehearse with the Founder and two app builders
 
-Friend 1 must execute `R-04` independently on a separate clean machine and follow the project’s deployment evidence checklist. The automated smoke test exercises a real loopback server, the check API, and reset on the test host.
+The Founder operates AfterDev Core. The two app builders maintain App 1 and App 2 in separate private repositories. Pin each delivered app to a local Git tag or full commit. Keep the checkouts, private evidence, and rehearsal reports local.
 
-Record the build identity, delivered inputs, machine and OS, UTC start and finish, commands and errors, each undocumented action, developer contact, and the operator’s result and sign-off. Record restart and deployment behavior and what synthetic data or evidence can be exported. Keep the run and its evidence local. The runner page and API checks document runner startup. Capture the app’s own `GET /health` evidence required by `R-04`. See the [R-04 deployment criterion](../spec/criteria/R04-deployment.md) and [owned storefront setup](../fixture/storefront/README.md).
+### Run the Founder’s setup and sandbox checks
+
+```powershell
+python -B -m Project.runner.tools.rehearse_clean_env --fresh-venv --output Project/runner/runtime/r04-rehearsal.json
+python -B -m Project.runner.tools.sandbox_preflight --json
+```
+
+The rehearsal defaults to `--reuse-current-python`. Install the dependencies from Section 1 beforehand. `--fresh-venv` creates a disposable virtual environment with `--system-site-packages --without-pip` and records any package directories inherited from the activated setup venv. Both modes run the delivered API on ephemeral loopback ports with a new runtime directory, log request statuses, and verify graceful shutdown, port release, reset, and the old buyer token’s `401`. The JSON records commands, durations, package versions, and setup friction. Its scope is `same_host_isolated_rehearsal` and it is supporting evidence for the human `R-04` review.
+
+For live container evidence, preload approved Linux base images locally and pass their full `sha256:` **image IDs**. Use `docker image inspect --format '{{.Id}}' <local-image-name>` on the local Linux daemon to obtain the IDs. The Python base needs Python, pip, and chmod. The Node base is optional for the self-test.
+
+```powershell
+python -B -m Project.runner.tools.sandbox_preflight --json --live-self-test --python-base-image <python-image-id> --node-base-image <node-image-id>
+```
+
+You can also set `AFTERDEV_PYTHON_BASE_IMAGE` and `AFTERDEV_NODE_BASE_IMAGE`. A live pass measures an offline build of a synthetic Python app, the provider’s internal-network egress probe, and a marker surviving container recreation in the sole writable named volume. If Docker Desktop is stopped, follow the remediation steps in the JSON report and rerun the command.
+
+If collecting a human `R-04` record for App 1 or App 2, arrange setup by a human who meets the criterion and record that app’s `GET /health`, operator identity, contact with the developer, undocumented steps, build identity, supplied inputs, timings, and sign-off. The report from the Founder’s AfterDev rehearsal attaches as supporting evidence. [R-04 deployment criterion](../spec/criteria/R04-deployment.md) · [Owned storefront setup](../fixture/storefront/README.md)
+
+### Seal, run, and reveal the blind checks
+
+1. Each app builder writes the expected verdict as a JSON value, such as `"PASS"` or `{"headlineKey":"allPassed"}`, and seals it using an opaque label agreed privately. Share the seal locally before the run and hold the reveal locally until scoring. Create `Project/private/` for private files and keep its filesystem access restricted to the people holding them. Git ignores the directory.
+
+   ```powershell
+   python -B -m Project.runner.tools.blind_custodian seal-expectation --label case-57 --expected-json Project/private/expected-a.json --out-seal Project/runner/runtime/case-57.seal.json --out-reveal Project/private/case-57.reveal.local.json
+   ```
+
+2. On the local machine with both checkouts, one app builder runs `shuffle-register` with the two private labels. Preserve the public handles and seals before the Founder starts scoring. The builder loads the alias-to-checkout inputs into the runner’s local registry using the private mapping and the pinned commits as refs. The Founder gets the public handles and the sealed commitments. The mapping includes local checkout paths and defaults to `Project/private/mapping.local.json`.
+
+   ```powershell
+   python -B -m Project.runner.tools.blind_custodian shuffle-register --repo-a <app-1-checkout> --ref-a <app-1-tag-or-commit> --recipe-a node-store-v1 --expectation-label-a case-57 --repo-b <app-2-checkout> --ref-b <app-2-tag-or-commit> --recipe-b python-store-v1 --expectation-label-b case-92 --out-public Project/runner/runtime/public-handles.json
+   ```
+
+3. Freeze the observed results before opening the reveals. Build `results.json` with a `subjects` object keyed by `subject-alpha` and `subject-beta`. Each available observation must contain the public `pinnedCommit` and a `verdict` in the same JSON shape used for the expectation. Include the published ledger’s `inputDigest` when available to link the observation to its run. Keep that ledger with the report. Record the results file’s SHA-256 before the reveal with `(Get-FileHash -Algorithm SHA256 -LiteralPath Project/runner/runtime/results.json).Hash.ToLowerInvariant()`.
+
+4. Reveal both private expectation files and the private mapping after results are frozen. `reveal-and-verify` checks the mapping and every supplied seal before printing alias-to-label mappings and raw counts. With a single pre-committed expectation, supply its single seal and reveal. An honest mismatch appears in the counts. A commitment, pinned commit, or frozen results hash mismatch exits nonzero before printing the reveal.
+
+   ```powershell
+   python -B -m Project.runner.tools.blind_custodian reveal-and-verify --public Project/runner/runtime/public-handles.json --secret Project/private/mapping.local.json --seals Project/runner/runtime/case-57.seal.json Project/runner/runtime/case-92.seal.json --reveals Project/private/case-57.reveal.local.json Project/private/case-92.reveal.local.json --results Project/runner/runtime/results.json --results-sha256 <frozen-results-sha256>
+   ```
