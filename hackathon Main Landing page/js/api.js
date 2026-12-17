@@ -30,6 +30,12 @@
     "health":   { id: "health",   label: "Website opens",                                        code: "/health",  manual: false },
     "R-01":     { id: "R-01",     label: "Orders survive a restart",                             code: "R-01",     manual: false },
     "R-02":     { id: "R-02",     label: "Customers get their receipt email",                    code: "R-02",     manual: false },
+    "R-02-confirm": { id: "R-02-confirm", label: "Customers get their receipt email (full 120-second check)", code: "R-02-confirm", manual: false },
+    // Supporting rows the runner reports alongside the agreed checks (not counted in the headline).
+    "R-02-demo":    { id: "R-02-demo",    label: "Receipt email arrives (5-second rehearsal, not counted)",   code: "R-02-demo",    manual: false },
+    "R-01-restart": { id: "R-01-restart", label: "Orders still listed after a restart, as the app reports",  code: "R-01-restart", manual: false },
+    "R-05a":        { id: "R-05a",        label: "Payment address the app declares is your UPI ID",           code: "R-05a",        manual: false },
+    "R-05c":        { id: "R-05c",        label: "Payment confirmation names your UPI ID",                    code: "R-05c",        manual: false },
     "R-05":     { id: "R-05",     label: "Payment QR points to your UPI ID",                     code: "R-05",     manual: false },
     "R-02-fc":  { id: "R-02-fc",  label: "App fails honestly when your email is disconnected",   code: "R-02-fc",  manual: false },
     "R-04":     { id: "R-04",     label: "Someone else can set it up from the README",           code: "R-04",     manual: true }

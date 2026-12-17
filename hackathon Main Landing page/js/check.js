@@ -738,7 +738,9 @@
     if (rail) rail.hidden = true;
     var status = el("p", { class: "hand-sim", role: "status", "aria-live": "polite", text: "Opening the handover…" });
     var body = el("div", { class: "dev-body" });
-    var section = el("section", { class: "stage stage-hand cv-ink is-active is-in-view", "aria-labelledby": "h-dev" }, [
+    var previous = $("#dev-view");
+    if (previous) previous.parentNode.removeChild(previous);
+    var section = el("section", { id: "dev-view", class: "stage stage-hand cv-ink is-active is-in-view", "aria-labelledby": "h-dev" }, [
       el("div", { class: "wrap" }, [
         el("p", { class: "spec" }, [el("b", { text: "[ DEV ]" }), "Developer handover"]),
         el("h2", { class: "q", id: "h-dev", tabindex: "-1", text: "Hand over your release" }),
