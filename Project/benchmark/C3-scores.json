@@ -1,0 +1,162 @@
+{
+  "catalogSeedCounts": {
+    "clean": 10,
+    "development": 47,
+    "held-out": 25
+  },
+  "cleanAndDevelopmentOnlyCounts": {
+    "blockedAsExpected": 12,
+    "blockedRuns": 0,
+    "criticalDefects": 16,
+    "criticalMisses": 0,
+    "detections": 26,
+    "detectionsWithExpectedReason": 26,
+    "expectedPassSides": 78,
+    "falseAlarms": 0,
+    "oracleDisagreements": 0,
+    "seededDefects": 26,
+    "seedsScored": 54,
+    "sideChecks": 116
+  },
+  "evidenceKind": "measurement on the synthetic catalog (owned fixtures, standalone oracle, in-process)",
+  "heldOutOnlyCounts_derivedAsRevealedMinusPublicOnly": {
+    "blockedAsExpected": 3,
+    "blockedRuns": 0,
+    "criticalDefects": 12,
+    "criticalMisses": 0,
+    "detections": 20,
+    "detectionsWithExpectedReason": 20,
+    "expectedPassSides": 25,
+    "falseAlarms": 0,
+    "oracleDisagreements": 0,
+    "seededDefects": 20,
+    "seedsScored": 25,
+    "sideChecks": 48
+  },
+  "oracleExitCodesBySeedClass": {
+    "clean": {
+      "0": 10
+    },
+    "development": {
+      "0": 41,
+      "2": 3
+    },
+    "held-out": {
+      "0": 23,
+      "2": 2
+    }
+  },
+  "plannerOnlySeedIds": [
+    "E10",
+    "E11",
+    "E12"
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "runtimeSeconds": {
+    "perClass": {
+      "clean": {
+        "maxSeconds": 0.265,
+        "medianSeconds": 0.223,
+        "seeds": 10,
+        "totalSeconds": 2.157
+      },
+      "development": {
+        "maxSeconds": 0.28,
+        "medianSeconds": 0.214,
+        "seeds": 44,
+        "totalSeconds": 9.384
+      },
+      "held-out": {
+        "maxSeconds": 0.303,
+        "medianSeconds": 0.216,
+        "seeds": 25,
+        "totalSeconds": 5.497
+      }
+    },
+    "wallClockTotalIncludingMaterialization": 17.164
+  },
+  "scoredPublicOnly_heldOutUnrevealed": {
+    "counts": {
+      "blockedAsExpected": 12,
+      "blockedRuns": 0,
+      "cleanControlBlockedSides": 0,
+      "cleanControlFalseAlarms": 0,
+      "cleanControlSeeds": 10,
+      "comparisonDisagreements": 0,
+      "compositeDisagreements": 0,
+      "criticalDefects": 16,
+      "criticalMisses": 0,
+      "crossEvaluatorDisagreements": 0,
+      "detections": 26,
+      "detectionsWithExpectedReason": 26,
+      "exitCodeDisagreements": 0,
+      "expectedPassSides": 78,
+      "falseAlarms": 0,
+      "heldOutScored": 0,
+      "heldOutSeeds": 25,
+      "heldOutUnrevealed": 25,
+      "oracleDisagreements": 0,
+      "reasonDisagreements": 0,
+      "sealViolations": 0,
+      "seededDefects": 26,
+      "seedsInCatalog": 82,
+      "seedsNotOracleScored": 3,
+      "seedsScored": 54,
+      "seedsWithNoResult": 0,
+      "sideChecks": 116
+    },
+    "detail": {
+      "blockedRunSeeds": [],
+      "criticalMissSeeds": [],
+      "crossEvaluatorSeeds": [],
+      "disagreementSeeds": [],
+      "falseAlarmSeeds": [],
+      "noResultSeeds": []
+    },
+    "scoringVersion": "1.0",
+    "sealViolationMessages": []
+  },
+  "scoredWithVerifiedReveal": {
+    "counts": {
+      "blockedAsExpected": 15,
+      "blockedRuns": 0,
+      "cleanControlBlockedSides": 0,
+      "cleanControlFalseAlarms": 0,
+      "cleanControlSeeds": 10,
+      "comparisonDisagreements": 0,
+      "compositeDisagreements": 0,
+      "criticalDefects": 28,
+      "criticalMisses": 0,
+      "crossEvaluatorDisagreements": 0,
+      "detections": 46,
+      "detectionsWithExpectedReason": 46,
+      "exitCodeDisagreements": 0,
+      "expectedPassSides": 103,
+      "falseAlarms": 0,
+      "heldOutScored": 25,
+      "heldOutSeeds": 25,
+      "heldOutUnrevealed": 0,
+      "oracleDisagreements": 0,
+      "reasonDisagreements": 0,
+      "sealViolations": 0,
+      "seededDefects": 46,
+      "seedsInCatalog": 82,
+      "seedsNotOracleScored": 3,
+      "seedsScored": 79,
+      "seedsWithNoResult": 0,
+      "sideChecks": 164
+    },
+    "detail": {
+      "blockedRunSeeds": [],
+      "criticalMissSeeds": [],
+      "crossEvaluatorSeeds": [],
+      "disagreementSeeds": [],
+      "falseAlarmSeeds": [],
+      "noResultSeeds": []
+    },
+    "scoringVersion": "1.0",
+    "sealViolationMessages": []
+  },
+  "task": "C3"
+}
