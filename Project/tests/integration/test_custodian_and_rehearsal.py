@@ -34,6 +34,8 @@ def read(path):
 
 
 def mock_preflight(monkeypatch, evidence_root, command):
+    for name in preflight.BASE_ENV.values():
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(preflight, "WORK_ROOT", evidence_root)
     monkeypatch.setattr(preflight, "wsl_status", lambda: {"status": "WSL2_PRESENT", "distros": []})
     monkeypatch.setattr(preflight.shutil, "which", lambda name: "docker")
@@ -82,7 +84,34 @@ def test_wsl_preflight_decodes_utf16_distro_status_on_windows(monkeypatch):
                                  {"name": "Ubuntu Staging", "version": 1, "state": "Running"}]
 
 
-def test_preflight_live_self_test_against_mock_docker(monkeypatch, capsys, evidence_root):
+@pytest.mark.parametrize(("args", "base_status", "live_status"), [
+    ([], "NOT_CONFIGURED", "NOT_REQUESTED"),
+    (["--python-base-image", BASE_ID], "PRELOADED", "NOT_REQUESTED"),
+    (["--live-self-test"], "NOT_CONFIGURED", "BLOCKED"),
+    (["--live-self-test", "--python-base-image", BUILT_ID], "SANDBOX_BASE_NOT_PRELOADED", "BLOCKED"),
+])
+def test_preflight_reachable_without_verified_live_run(monkeypatch, capsys, evidence_root, args, base_status, live_status):
+    def docker(argv, **kwargs):
+        command = argv[5:]
+        if command[0] == "info":
+            return subprocess.CompletedProcess(argv, 0, "linux", "")
+        assert command[:2] == ["image", "inspect"]
+        if command[2] != BASE_ID:
+            raise subprocess.CalledProcessError(1, argv)
+        image = {"Id": BASE_ID, "Os": "linux", "Config": {}}
+        return subprocess.CompletedProcess(argv, 0, json.dumps([image]), "")
+
+    mock_preflight(monkeypatch, evidence_root, docker)
+    assert preflight.main(["--json", *args]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "DAEMON_REACHABLE_UNVERIFIED"
+    assert report["daemon"]["status"] == "LINUX_DAEMON_REACHABLE"
+    assert report["baseImages"]["python-store-v1"]["status"] == base_status
+    assert report["liveSelfTest"]["status"] == live_status
+
+
+@pytest.mark.parametrize("node_flags", [[], ["--node-base-image", BUILT_ID], ["--node-base-image", BASE_ID]])
+def test_preflight_live_self_test_against_mock_docker(monkeypatch, capsys, evidence_root, node_flags):
     calls = []
     launches = 0
     volume = None
@@ -98,6 +127,8 @@ def test_preflight_live_self_test_against_mock_docker(monkeypatch, capsys, evide
         if args[0] == "info":
             output = "linux"
         elif args[:2] == ["image", "inspect"]:
+            if args[2] != BASE_ID:
+                raise subprocess.CalledProcessError(1, argv)
             output = json.dumps([{"Id": BASE_ID, "Os": "linux", "Config": {}}])
         elif args[0] == "build":
             assert {"--network=none", "--pull=false"} <= set(args)
@@ -130,11 +161,14 @@ def test_preflight_live_self_test_against_mock_docker(monkeypatch, capsys, evide
         return subprocess.CompletedProcess(argv, 0, output, "")
 
     mock_preflight(monkeypatch, evidence_root, docker)
-    assert preflight.main(["--json", "--live-self-test", "--python-base-image", BASE_ID,
-                           "--node-base-image", BASE_ID]) == 0
+    ready = BUILT_ID not in node_flags
+    assert preflight.main(["--json", "--live-self-test", "--python-base-image", BASE_ID, *node_flags]) == (0 if ready else 1)
     report = json.loads(capsys.readouterr().out)
-    assert report["status"] == "READY"
-    assert {check["status"] for check in report["baseImages"].values()} == {"PRELOADED"}
+    assert report["status"] == ("READY" if ready else "DAEMON_REACHABLE_UNVERIFIED")
+    assert report["baseImages"]["python-store-v1"]["status"] == "PRELOADED"
+    assert report["baseImages"]["node-store-v1"]["status"] == (
+        "NOT_CONFIGURED" if not node_flags else "PRELOADED" if ready else "SANDBOX_BASE_NOT_PRELOADED"
+    )
     assert report["liveSelfTest"]["status"] == "PASS"
     assert report["liveSelfTest"]["buildImageId"] == BUILT_ID
     assert all(report["liveSelfTest"][field] for field in ("egressBlocked", "internalNetwork", "containerRecreated",
@@ -212,13 +246,19 @@ def test_custodian_seal_shuffle_reveal_and_reject_tampering(evidence_root):
     for label, verdict in expected.items():
         expectation = save(root / f"{label}.json", verdict)
         seal, reveal = (root / f"{label}.seal.json", root / f"{label}.reveal.local.json")
+        pin_args = ["--commit", commit_a] if label == "case-57" else []
         completed = tool("blind_custodian", "seal-expectation", "--label", label, "--expected-json", expectation,
-                         "--out-seal", seal, "--out-reveal", reveal)
+                         "--out-seal", seal, "--out-reveal", reveal, *pin_args)
         assert completed.returncode == 0, completed.stderr
         seals.append(seal)
         reveals.append(reveal)
-        assert read(seal).keys() == {"version", "label", "commitmentSha256", "sealedUtc"}
-        assert read(reveal).keys() == {"label", "nonce", "expected", "commitmentSha256"}
+        seal_keys = {"version", "label", "commitmentSha256", "sealedUtc"}
+        if pin_args:
+            seal_keys.add("pinnedCommit")
+            assert read(seal)["pinnedCommit"] == read(reveal)["pinnedCommit"] == commit_a
+        assert read(seal).keys() == seal_keys
+        assert read(reveal).keys() == seal_keys | {"nonce", "expected"}
+        assert read(seal)["version"] == 2
         assert len(bytes.fromhex(read(reveal)["nonce"])) == 32
 
     public, secret = (root / "public-handles.json", root / "mapping.local.json")
@@ -267,14 +307,32 @@ def test_custodian_seal_shuffle_reveal_and_reject_tampering(evidence_root):
 
     reject(reveals[0], lambda doc: doc.update(nonce="0" * 64), "Commitment mismatch")
     reject(reveals[0], lambda doc: doc["expected"].update(headlineKey="allPassed"), "Commitment mismatch")
+    reject(seals[0], lambda doc: doc.update(sealedUtc="2020-01-01T00:00:00Z"), "Commitment mismatch")
+    reject(reveals[0], lambda doc: doc.update(sealedUtc="2020-01-01T00:00:00Z"), "Commitment mismatch")
+    reject(seals[0], lambda doc: doc.update(pinnedCommit=commit_b), "Commitment mismatch")
+    reject(reveals[0], lambda doc: doc.update(pinnedCommit=commit_b), "Commitment mismatch")
+    reject(seals[0], lambda doc: doc.update(version=1), "Unsupported expectation seal version")
     reject(seals[1], lambda doc: doc.update(commitmentSha256="f" * 64), "Commitment mismatch")
     reject(secret, lambda doc: doc["mapping"]["subject-alpha"].update(label="substituted"), "Commitment mismatch")
     reject(public, lambda doc: doc["subjects"]["subject-beta"].update(pinnedCommit="f" * 40), "Public pin")
     reject(results, lambda doc: doc["subjects"].pop("subject-alpha"), "Results snapshot digest mismatch")
 
+    wrong_seal, wrong_reveal = root / "wrong-seal.json", root / "wrong-reveal.json"
+    completed = tool("blind_custodian", "seal-expectation", "--label", "case-57", "--commit", commit_b,
+                     "--expected-json", root / "case-57.json", "--out-seal", wrong_seal, "--out-reveal", wrong_reveal)
+    assert completed.returncode == 0, completed.stderr
+    wrong_pin = [wrong_seal if arg == seals[0] else wrong_reveal if arg == reveals[0] else arg for arg in verify]
+    completed = tool("blind_custodian", *wrong_pin)
+    assert completed.returncode != 0 and not completed.stdout and "Expectation pin differs" in completed.stderr
+
+    assert tool("blind_custodian", *verify, "--fail-on-mismatch").returncode == 0
     result_doc = read(results)
     result_doc["subjects"]["subject-alpha"]["verdict"] = {"headlineKey": "blocked"}
     save(results, result_doc)
     completed = tool("blind_custodian", *verify[:-2])
     assert completed.returncode == 0, completed.stderr
+    assert json.loads(completed.stdout)["counts"]["mismatched"] == 1
+    mismatch_digest = hashlib.sha256(results.read_bytes()).hexdigest()
+    completed = tool("blind_custodian", *verify[:-1], mismatch_digest, "--fail-on-mismatch")
+    assert completed.returncode == 2, completed.stderr
     assert json.loads(completed.stdout)["counts"]["mismatched"] == 1

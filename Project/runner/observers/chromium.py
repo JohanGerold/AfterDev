@@ -1,22 +1,77 @@
 """Chromium DevTools screenshot path for hosts with a local browser."""
 import base64
+import errno
 import json
 import os
 import shutil
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import websocket
 
+from ..execution.canonical import PROJECT
 from .storage_reader import scratch_directory
 
 HOST_RESOLVER_RULES = "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"
+CAPTURE_LOCK = PROJECT / "runner" / "runtime" / "chromium-capture.lock"
+CAPTURE_QUEUE_TIMEOUT = 120
+CAPTURE_RPC_TIMEOUT = 220
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 
 class StartupError(RuntimeError):
     """The browser did not open a DevTools endpoint."""
+
+
+@contextmanager
+def capture_slot():
+    # Keep the lock file in place so all observers lock the same file across runs.
+    CAPTURE_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + CAPTURE_QUEUE_TIMEOUT
+    with CAPTURE_LOCK.open("a+b", buffering=0) as lock:
+        lock.seek(0)
+        while True:
+            try:
+                if os.name == "nt":
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if exc.errno not in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
+                    raise
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("Timed out waiting for the Chromium capture slot") from exc
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def remove_profile(profile):
+    deadline = time.monotonic() + 3
+    while True:
+        try:
+            shutil.rmtree(profile)
+            return
+        except (PermissionError, FileNotFoundError):
+            # Windows Chromium helpers can finish closing profile handles after the browser exits.
+            if not profile.exists():
+                return
+            if os.name != "nt" or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
 
 
 def executable():
@@ -64,7 +119,17 @@ def screenshot(url, scratch, *, binary=None):
     binary = binary or executable()
     if not binary:
         raise RuntimeError("Chromium unavailable")
-    with scratch_directory(scratch) as profile, (profile / "browser-stderr.log").open("w+b") as stderr:
+    with capture_slot():
+        try:
+            return capture(url, scratch, binary)
+        except StartupError:
+            # A fresh profile avoids reusing partial Chromium startup state.
+            return capture(url, scratch, binary)
+
+
+def capture(url, scratch, binary):
+    with (scratch_directory(scratch, cleanup=remove_profile) as profile,
+          (profile / "browser-stderr.log").open("w+b") as stderr):
         browser = subprocess.Popen(
             [binary, "--headless=new", "--disable-gpu", "--disable-background-networking",
              "--disable-component-update", "--disable-default-apps", "--disable-extensions", "--disable-sync",
@@ -74,16 +139,24 @@ def screenshot(url, scratch, *, binary=None):
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr,
         )
         tools = None
+        ready = False
         try:
             active_port = Path(profile) / "DevToolsActivePort"
             deadline = time.monotonic() + 8
-            while not active_port.is_file():
+            while True:
+                try:
+                    endpoint_lines = active_port.read_text(encoding="ascii").splitlines()
+                except FileNotFoundError:
+                    endpoint_lines = []
+                if (len(endpoint_lines) >= 2 and endpoint_lines[0].isdigit()
+                        and endpoint_lines[1].startswith("/devtools/browser/")):
+                    break
                 if browser.poll() is not None or time.monotonic() >= deadline:
                     stderr.seek(0)
                     diagnostic = stderr.read(4096).decode(errors="replace").strip()
                     raise StartupError(f"Chromium did not start (exit {browser.returncode}): {diagnostic}")
                 time.sleep(0.05)
-            port, endpoint = active_port.read_text(encoding="ascii").splitlines()[:2]
+            port, endpoint = endpoint_lines[:2]
             tools = DevTools(f"ws://127.0.0.1:{port}{endpoint}")
             target = tools.send("Target.createTarget", {"url": "about:blank"})["targetId"]
             session = tools.send("Target.attachToTarget", {"targetId": target, "flatten": True})["sessionId"]
@@ -92,6 +165,7 @@ def screenshot(url, scratch, *, binary=None):
             }, session)
             tools.send("Network.enable", session=session)
             tools.send("Network.setBlockedURLs", {"urls": ["https://*"]}, session)
+            ready = True
             loading = tools.send("Page.navigate", {"url": url}, session)
             if loading.get("errorText"):
                 raise RuntimeError(f"Checkout did not load: {loading['errorText']}")
@@ -118,7 +192,9 @@ def screenshot(url, scratch, *, binary=None):
             params = {"format": "png", "clip": clip} if present else {"format": "png"}
             data = tools.send("Page.captureScreenshot", params, session)["data"]
             return base64.b64decode(data), present
-        except websocket.WebSocketException as exc:
+        except (websocket.WebSocketException, ConnectionError, TimeoutError) as exc:
+            if not ready:
+                raise StartupError("Chromium DevTools connection failed during startup") from exc
             raise RuntimeError("Chromium screenshot failed") from exc
         finally:
             try:

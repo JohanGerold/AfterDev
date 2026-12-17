@@ -106,7 +106,7 @@ On `test-confirm`, POST JSON to `PAYMENT_SINK_URL`:
 
 ### 5. Clean Setup `README.md`
 
-Document exact dependency install, migration (if any), and start commands (`npm ci && npm start` or `pip install -r requirements.txt && python app.py`) so Friend 1 can perform an independent **clean-machine setup rehearsal (`R-04`)**. *(Optional for trusted `R-01 v1`: declare your SQLite path, table, and column names in the handover manifest.)*
+Document exact dependency install, migration (if any), and start commands (`npm ci && npm start` or `pip install -r requirements.txt && python app.py`) so the project lead can run a clean-environment setup rehearsal (`R-04` via `Project/runner/tools/rehearse_clean_env.py` or a clean machine). *(Optional for trusted `R-01 v1`: declare your SQLite path, table, and column names in the handover manifest.)*
 
 ---
 

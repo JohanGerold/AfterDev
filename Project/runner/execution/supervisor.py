@@ -174,10 +174,10 @@ class Process:
             raise RuntimeError(f"Observer {self.key} exited ({self.child.poll()})")
         return json.loads(raw)
 
-    def ask(self, operation, *args):
+    def ask(self, operation, *args, timeout=35):
         with self.rpc_lock:
             self.send([operation, *args])
-            return self.receive()["result"]
+            return self.receive(timeout=timeout)["result"]
 
     def kill(self):
         if not self.tree:

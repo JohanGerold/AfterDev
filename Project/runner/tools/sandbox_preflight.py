@@ -177,19 +177,18 @@ def check_sandbox(base_ids, *, live=False, docker_command=subprocess.run):
                     except SandboxUnavailable as exc:
                         status = exc.code
                 report["baseImages"][recipe]["status"] = status
-            report["status"] = "READY"
+            report["status"] = "DAEMON_REACHABLE_UNVERIFIED"
             if live:
                 base = report["baseImages"]["python-store-v1"]
                 if base["status"] != "PRELOADED":
-                    report["status"] = "LIVE_SELF_TEST_BLOCKED"
                     report["liveSelfTest"] = {"status": "BLOCKED", "reason": base["status"]}
                     report["remediation"] = ["Set AFTERDEV_PYTHON_BASE_IMAGE or --python-base-image to the full sha256 image ID of an approved preloaded Linux Python base with pip."]
                 else:
                     stage = "LIVE_SELF_TEST_FAILED"
                     report["liveSelfTest"] = live_self_test(provider, root)
-            if report["status"] == "READY" and any(check["status"] not in {"PRELOADED", "NOT_CONFIGURED"}
-                                                   for check in report["baseImages"].values()):
-                report["status"] = "BASE_IMAGE_CHECK_FAILED"
+            if (report["liveSelfTest"]["status"] == "PASS"
+                    and all(report["baseImages"][recipe]["status"] == "PRELOADED" for recipe in base_ids)):
+                report["status"] = "READY"
             stage = "PREFLIGHT_WORKSPACE_CLEANUP_FAILED"
     except (SandboxUnavailable, *ERRORS) as exc:
         report["status"] = stage

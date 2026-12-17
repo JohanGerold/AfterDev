@@ -105,10 +105,10 @@ def screenshot(url, scratch):
             raise RuntimeError("Playwright could not be imported") from exc
         raise BrowserUnavailable("No Chromium executable is installed") from exc
     try:
-        with sync_playwright() as playwright:
+        with chromium.capture_slot(), sync_playwright() as playwright:
             args = [chromium.HOST_RESOLVER_RULES, "--no-proxy-server"]
             try:
-                browser = playwright.chromium.launch(args=args)
+                browser = playwright.chromium.launch(args=args, timeout=8_000)
             except Error as exc:
                 # The default launch uses the bundled headless shell. Full Chromium can be installed on its own.
                 if "Executable doesn't exist at " not in str(exc):
@@ -116,7 +116,7 @@ def screenshot(url, scratch):
                 executable = playwright.chromium.executable_path
                 if not Path(executable).is_file():
                     raise BrowserUnavailable("No Chromium executable is installed") from exc
-                browser = playwright.chromium.launch(executable_path=executable, args=args)
+                browser = playwright.chromium.launch(executable_path=executable, args=args, timeout=8_000)
             with browser:
                 page = browser.new_page(viewport={"width": 800, "height": 700})
                 page.route("https://**/*", lambda route: route.abort())
@@ -125,6 +125,6 @@ def screenshot(url, scratch):
                     raise RuntimeError("Checkout did not load")
                 qr = page.locator('#payment-qr, img[alt*="qr" i], canvas[aria-label*="qr" i]').first
                 present = qr.is_visible()
-                return (qr.screenshot(timeout=5_000) if present else page.screenshot()), present
+                return (qr.screenshot(timeout=5_000) if present else page.screenshot(timeout=5_000)), present
     except Error as exc:
         raise RuntimeError("Browser observation unavailable") from exc

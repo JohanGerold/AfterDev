@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 import threading
+from contextlib import ExitStack
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -390,6 +391,103 @@ def qr_png(text):
     png = io.BytesIO()
     qrcode.make(text).save(png, format="PNG")
     return png.getvalue()
+
+
+def test_chromium_serializes_eight_capture_processes(evidence_root):
+    root = evidence_root / "chromium-lock"
+    root.mkdir()
+    repo = Path(__file__).resolve().parents[3]
+    simulate = """
+import sys
+import time
+from pathlib import Path
+from Project.runner.observers import chromium
+
+root = Path(sys.argv[1])
+chromium.CAPTURE_LOCK = root / 'capture.lock'
+
+def capture(url, scratch, binary):
+    active = root / 'active'
+    active.mkdir()  # Fails if another process is still capturing.
+    try:
+        time.sleep(0.12)
+        return b'capture', True
+    finally:
+        active.rmdir()
+
+chromium.capture = capture
+print('ready', flush=True)
+deadline = time.monotonic() + 20
+while not (root / 'start').exists():
+    if time.monotonic() > deadline:
+        raise TimeoutError('Concurrent capture barrier timed out')
+    time.sleep(0.01)
+assert chromium.screenshot('about:blank', root, binary='simulated') == (b'capture', True)
+"""
+    with ExitStack() as stack:
+        children = [stack.enter_context(subprocess.Popen([sys.executable, "-B", "-c", simulate, str(root)], cwd=repo,
+                                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+                    for _ in range(8)]
+        try:
+            assert all(child.stdout.readline().strip() == "ready" for child in children)
+            (root / "start").touch()
+            for child in children:
+                _, stderr = child.communicate(timeout=25)
+                assert child.returncode == 0, stderr
+        finally:
+            for child in children:
+                if child.poll() is None:
+                    child.kill()
+    assert not (root / "active").exists()
+
+
+@pytest.mark.parametrize("second_start_succeeds", [True, False])
+def test_chromium_retries_startup_once_and_removes_both_profiles(evidence_root, monkeypatch, second_start_succeeds):
+    scratch = evidence_root / f"chromium-retry-{second_start_succeeds}"
+    scratch.mkdir()
+    monkeypatch.setattr(chromium, "CAPTURE_LOCK", scratch / "capture.lock")
+    profiles = []
+
+    class Browser:
+        returncode = 1
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout):
+            return self.returncode
+
+    def launch(argv, **kwargs):
+        profile = Path(next(arg for arg in argv if arg.startswith("--user-data-dir=")).split("=", 1)[1])
+        assert profile.is_dir() and all(not previous.exists() for previous in profiles)
+        profiles.append(profile)
+        browser = Browser()
+        if len(profiles) == 2 and second_start_succeeds:
+            (profile / "DevToolsActivePort").write_text("9000\n/devtools/browser/simulated\n", encoding="ascii")
+            browser.returncode = 0
+        return browser
+
+    class Tools:
+        def __init__(self, address):
+            assert address == "ws://127.0.0.1:9000/devtools/browser/simulated"
+            self.socket = self
+
+        def send(self, method, params=None, session=None):
+            return {"Target.createTarget": {"targetId": "target"}, "Target.attachToTarget": {"sessionId": "session"},
+                    "Runtime.evaluate": {"result": {"value": {}}}, "Page.captureScreenshot": {"data": "cG5n"}}.get(method, {})
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(chromium.subprocess, "Popen", launch)
+    monkeypatch.setattr(chromium, "DevTools", Tools)
+    if second_start_succeeds:
+        assert chromium.screenshot("about:blank", scratch, binary="simulated") == (b"png", False)
+    else:
+        with pytest.raises(chromium.StartupError):
+            chromium.screenshot("about:blank", scratch, binary="simulated")
+    assert len(set(profiles)) == 2
+    assert all(not profile.exists() for profile in profiles)
 
 
 @pytest.mark.parametrize("overlay", [False, True], ids=["plain-qr", "script-overlay-qr"])

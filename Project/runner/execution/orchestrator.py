@@ -17,6 +17,7 @@ from .canonical import PROJECT, canonical, sha256, spec, spec_digests, utc_now, 
 from .clock import RunClock
 from .ports import DEFAULTS, claim_app_port
 from .supervisor import Process, census, exited, started
+from ..observers.chromium import CAPTURE_RPC_TIMEOUT
 from ..observers.storage_reader import STORAGE
 
 NETWORK_SINKS = ("smtp-client", "smtp-agency", "pay")
@@ -381,7 +382,8 @@ class ProfileExecution:
                 anchor_bound = max(anchor_bound, self.request(attempt, "confirm", "POST", f"{checkout}/test-confirm"))
             if "R-05b" in criteria:
                 self.request(attempt, "query-new-session", "GET", f"/checkout/{correlation}")
-                self.ask("qr-render", "render", f"http://127.0.0.1:{self.ports['app']}/checkout/{correlation}")
+                url = f"http://127.0.0.1:{self.ports['app']}/checkout/{correlation}"
+                self.observers["qr-render"].ask("render", url, timeout=CAPTURE_RPC_TIMEOUT)
             needs_read = rehearsal_receipt or (not before_confirm and bool(criteria & {"R-01", "R-02"}))
             if restart or needs_read:
                 self.wait_until(settlement)

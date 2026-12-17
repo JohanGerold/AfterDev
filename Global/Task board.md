@@ -19,7 +19,7 @@ project: AfterDev
 | [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | VERIFIED | [[20261216-013-I1-Codex]] |
 | [[C3 - Audit benchmark and findings]] | [[Claude home]] | C2 D2 I1 | VERIFIED | [[20261216-014-C3-Claude]] |
 | [[A3 - Run presentation rehearsal]] | [[Antigravity home]] | A2 I1 | VERIFIED | Live FastAPI + real Claude oracle + 7/7 Chrome headless rehearsal verified |
-| [[D3 - Run independent setup rehearsal]] | [[Codex home]] | D2 I1 | VERIFIED | [[20261216-015-D3-Codex]] (`Project/runner/CLEAN_SETUP.md` + `test_clean_setup.py`; Friend 1 separate-machine `R-04` pending human) |
+| [[D3 - Run independent setup rehearsal]] | [[Codex home]] | D2 I1 | VERIFIED | [[20261216-015-D3-Codex]] + [[20261217-016-FRIEND1-Codex]] (live Docker WSL2 `READY`/`PASS`, clean-venv `rehearse_clean_env.py`, 3-person `blind_custodian.py`) |
 | [[G1 - Review release and disclosure]] | Human project lead | C3 A3 D3 | OPEN | Ready for human review (`C1`–`D3`, `A1`–`A3`, `I1` verified) |
 
 ## State rules

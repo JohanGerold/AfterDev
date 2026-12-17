@@ -13,6 +13,7 @@ from ..execution.canonical import PROJECT, sha256, utc_now
 from ..intake.registry import COMMIT, SANDBOX_RECIPES, Registry, Source
 
 VERSION = 1
+SEAL_VERSION = 2
 ALIASES = ("subject-alpha", "subject-beta")
 HEX_256 = re.compile(r"[0-9a-f]{64}")
 DEFAULT_SECRET = PROJECT / "private" / "mapping.local.json"
@@ -87,9 +88,13 @@ def write_pair(public_path, public, private_path, private):
 
 def seal_expectation(args):
     require(valid_label(args.label), "Invalid expectation label")
-    payload = {"label": args.label, "nonce": secrets.token_hex(32), "expected": load_json(args.expected_json)}
+    metadata = {"version": SEAL_VERSION, "label": args.label, "sealedUtc": utc_now()}
+    if args.commit is not None:
+        require(valid_hex(args.commit, COMMIT), "Expected a full pinned Git commit")
+        metadata["pinnedCommit"] = args.commit
+    payload = {**metadata, "nonce": secrets.token_hex(32), "expected": load_json(args.expected_json)}
     digest = sha256(canonical(payload))
-    seal = {"version": VERSION, "label": args.label, "commitmentSha256": digest, "sealedUtc": utc_now()}
+    seal = {**metadata, "commitmentSha256": digest}
     reveal = {**payload, "commitmentSha256": digest}
     write_pair(args.out_seal, seal, args.out_reveal, reveal)
 
@@ -146,26 +151,36 @@ def verify_mapping(public, secret):
 
 
 def verify_expectations(seal_paths, reveal_paths, mapping):
+    metadata_keys = "version label sealedUtc"
+
     def by_label(paths, keys):
         indexed = {}
         for path in paths:
             record = load_json(path)
-            fields(record, keys, "Invalid expectation record fields")
+            require(isinstance(record, dict) and type(record.get("version")) is int
+                    and record["version"] == SEAL_VERSION,
+                    "Unsupported expectation seal version. Create a new seal with the current CLI.")
+            pin_key = " pinnedCommit" if "pinnedCommit" in record else ""
+            fields(record, metadata_keys + " commitmentSha256" + keys + pin_key, "Invalid expectation record fields")
             label = record["label"]
             require(valid_label(label) and label not in indexed, "Invalid or duplicate label in expectation records")
             indexed[label] = record
         return indexed
 
-    seals = by_label(seal_paths, "version label commitmentSha256 sealedUtc")
-    reveals = by_label(reveal_paths, "label nonce expected commitmentSha256")
-    labels = {entry["expectationLabel"] for entry in mapping.values()}
-    require(seals.keys() == reveals.keys() and seals.keys() <= labels, "Seals and reveals must cover the same known labels")
+    seals = by_label(seal_paths, "")
+    reveals = by_label(reveal_paths, " nonce expected")
+    pins = {entry["expectationLabel"]: entry["pinnedCommit"] for entry in mapping.values()}
+    require(seals.keys() == reveals.keys() and seals.keys() <= pins.keys(), "Seals and reveals must cover the same known labels")
     for label, seal in seals.items():
         reveal = reveals[label]
-        require(type(seal["version"]) is int and seal["version"] == VERSION and valid_hex(reveal["nonce"]),
-                "Invalid expectation version or nonce")
-        verify_hash({field: reveal[field] for field in ("label", "nonce", "expected")},
-                    seal["commitmentSha256"], reveal["commitmentSha256"])
+        require(valid_hex(reveal["nonce"]), "Invalid expectation nonce")
+        payload = {field: value for field, value in reveal.items() if field != "commitmentSha256"}
+        verify_hash(payload, seal["commitmentSha256"], reveal["commitmentSha256"])
+        require({field: value for field, value in reveal.items() if field not in {"nonce", "expected"}} == seal,
+                "Commitment mismatch in seal metadata")
+        if "pinnedCommit" in seal:
+            commit = seal["pinnedCommit"]
+            require(valid_hex(commit, COMMIT) and commit == pins[label], "Expectation pin differs from the committed mapping")
     return reveals
 
 
@@ -218,6 +233,7 @@ def reveal_and_verify(args):
               "frozenResultsDigestVerified": args.results_sha256 is not None, "counts": {"subjects": len(subjects), **counts},
               "subjects": subjects}
     print(json.dumps(report, indent=2))
+    return 2 if args.fail_on_mismatch and counts["mismatched"] else 0
 
 
 def main(argv=None):
@@ -225,6 +241,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="subcommand", required=True)
     seal = commands.add_parser("seal-expectation")
     seal.add_argument("--label", required=True)
+    seal.add_argument("--commit", help="Bind this expectation to a full pinned Git commit.")
     for flag in ("--expected-json", "--out-seal", "--out-reveal"):
         seal.add_argument(flag, type=Path, required=True)
     seal.set_defaults(action=seal_expectation)
@@ -243,10 +260,11 @@ def main(argv=None):
     for flag in ("--seals", "--reveals"):
         reveal.add_argument(flag, type=Path, nargs="+", required=True)
     reveal.add_argument("--results-sha256", help="Verify a SHA-256 digest of the observed results frozen before the reveal.")
+    reveal.add_argument("--fail-on-mismatch", action="store_true", help="Exit 2 if any observed verdict differs from its expectation.")
     reveal.set_defaults(action=reveal_and_verify)
     args = parser.parse_args(argv)
     try:
-        args.action(args)
+        return args.action(args) or 0
     except CustodianError as exc:
         print(f"Custodian verification failed. {exc}", file=sys.stderr)
         return 1
@@ -254,7 +272,6 @@ def main(argv=None):
         print("Custodian could not read or write an input or output file. Check JSON, permissions, and existing output paths.",
               file=sys.stderr)
         return 1
-    return 0
 
 
 if __name__ == "__main__":

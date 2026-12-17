@@ -15,13 +15,13 @@ STORAGE = {
 
 
 @contextmanager
-def scratch_directory(root):
+def scratch_directory(root, *, cleanup=shutil.rmtree):
     path = Path(root) / uuid4().hex
     path.mkdir()
     try:
         yield path
     finally:
-        shutil.rmtree(path)
+        cleanup(path)
 
 
 def database_read(journal, data_dir, mapping, correlation, scratch):
