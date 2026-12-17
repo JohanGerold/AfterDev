@@ -3,6 +3,7 @@ import secrets
 import sqlite3
 import time
 from contextlib import closing, contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ...planner import invalidation, reconciliation, shadow
@@ -13,6 +14,15 @@ from ..evidence.verdict_applier import VERDICT, build_view
 from ..execution.canonical import canonical, parse_canonical, sha256, utc_now
 from ..execution.manifests import RESOURCES as MANIFEST_RESOURCES
 from ..execution.orchestrator import PROGRESS_STEPS
+
+
+def freshness_inputs(plan, view):
+    """Age the published evidence using the freshness limit frozen in its plan."""
+    limit = plan.get("parameters", {}).get("freshnessLimitSeconds")
+    if limit is None:
+        return {}
+    observed = datetime.fromisoformat(view["observedUtc"])
+    return {"freshness_limit_seconds": limit, "age_seconds": (datetime.now(UTC) - observed).total_seconds()}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS checks (
@@ -447,13 +457,17 @@ class Store:
             **{key: plan[key] for key in ("specDigests", "parameters", "criteria", "manifestGeneratorSha256")},
         }))
         previous = None
+        freshness = {}
         if prior:
-            previous = {"artifactDigest": as_doc(prior["plan"])["build"]["artifactDigest"],
+            prior_plan = as_doc(prior["plan"])
+            freshness = freshness_inputs(prior_plan, as_doc(prior["view"]))
+            previous = {"artifactDigest": prior_plan["build"]["artifactDigest"],
                         "resourceGenerations": self._captured_generations(prior["resources"]),
                         "outcomes": observed_outcomes(as_doc(prior["oracle"]))}
         prediction = shadow.predict(
             previous, captured, artifact, [row["criterion"] for row in plan["criteria"]],
             runtime_changed=prior is not None and prior["runtime_digest"] != runtime,
+            **freshness,
         )
         active = self._active_build(db, check_id)
         previous_artifact = active["artifact_digest"] if active else previous["artifactDigest"] if previous else artifact
@@ -550,6 +564,7 @@ class Store:
                 active["artifact_digest"] if active else as_doc(latest["plan"])["build"]["artifactDigest"],
                 [item["criterion"] for item in view["rows"]], {item["criterion"] for item in view["rows"] if item["required"]},
                 runtime_changed=run["source"] != current_source["submission"],
+                **freshness_inputs(plan, view),
             )
             return {**build_view(as_doc(row["oracle"]), plan, view["observedUtc"],
                                  human=as_doc(review["body"]) if review else None, disputes=issues,

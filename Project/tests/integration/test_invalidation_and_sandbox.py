@@ -1,25 +1,35 @@
 import base64
+import io
 import json
 import subprocess
+import sys
+import threading
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import cv2
+import numpy as np
 import pytest
+import qrcode
 from fastapi.testclient import TestClient
 
-from Project.planner.dependencies import affected_criteria
+from Project.planner import invalidation, shadow
+from Project.planner.dependencies import RESOURCES, affected_criteria
 from Project.planner.generations import ResourceState
 from Project.runner.api.app import create_app
 from Project.runner.evidence.chain import verify_chain
 from Project.runner.evidence.verdict_applier import build_view
-from Project.runner.execution.canonical import parse_canonical, utc_now
+from Project.runner.execution.canonical import parse_canonical, read_lines, sha256, utc_now
 from Project.runner.execution.manifests import RESOURCES as MANIFEST_RESOURCES
 from Project.runner.execution.orchestrator import RunOptions, measure
 from Project.runner.execution.sandbox import DockerSandboxProvider, SandboxUnavailable
 from Project.runner.intake.registry import Registry, Source
 from Project.runner.jobs.store import Conflict, Store
-from Project.runner.observers import qr_renderer
+from Project.runner.observers import chromium, qr_renderer
+from Project.runner.observers.journal_writer import Journal
 
 from test_fixture_and_observers import body, rows
 from test_publication_gate_and_api import SUBMISSION, auth, checked
@@ -40,7 +50,8 @@ def by_criterion(result):
     return {row["criterion"]: row for row in result["rows"]}
 
 
-def prepared_run(store, check_id, *, outcomes=None, artifact="a" * 64, parent=None):
+def prepared_run(store, check_id, *, outcomes=None, artifact="a" * 64, parent=None,
+                 freshness_limit=None, observed_utc=None):
     """Exercise the store boundary with simulated outcomes and frozen inputs."""
     run_id = store.queue(check_id, PARAMS, parent=parent)
     run = store.claim()
@@ -50,6 +61,8 @@ def prepared_run(store, check_id, *, outcomes=None, artifact="a" * 64, parent=No
         "specDigests": {}, "manifestGeneratorSha256": "b" * 64, "parameters": {"approvalRef": None},
         "criteria": [{"criterion": name, "required": True} for name in TEST_CRITERIA if name != "R-05"],
     }
+    if freshness_limit is not None:
+        plan["parameters"]["freshnessLimitSeconds"] = freshness_limit
     evaluated = []
     for name in TEST_CRITERIA:
         buyer = (outcomes or {}).get(name, "PASS")
@@ -58,7 +71,7 @@ def prepared_run(store, check_id, *, outcomes=None, artifact="a" * 64, parent=No
                           "sides": {"baseline": {"outcome": "PASS"}, "clientOnly": {"outcome": buyer}},
                           "notes": [], "limitations": []})
     oracle = {"quarantine": None, "exitCode": 0, "criteria": evaluated[:-1], "composites": evaluated[-1:]}
-    view = build_view(oracle, plan, utc_now())
+    view = build_view(oracle, plan, observed_utc or utc_now())
     generations = {name: run["resourceStates"][name]["generation"] for name in MANIFEST_RESOURCES}
     ledger = {"inputDigest": "c" * 64, "resourceGenerations": dict.fromkeys(plan["profiles"], generations)}
     store.prepare_replay(run_id, run["lease"], plan, {"fixture": "simulated"})
@@ -84,7 +97,7 @@ def test_e10_lost_notification(buyer_store, trigger):
         store.record_human(check_id, "decision", {"decision": "defer", "runId": run_id})
         assert store.history(check_id)[-2]["entry"]["eventType"] == "reconciliation-invalidation"
     result = store.result(run_id)
-    assert result["stale"] is True and result["invalidatedCriteria"] == ["R-02-confirm"]
+    assert result["stale"] is True and result["invalidatedCriteria"] == ["R-02-confirm", "R-05c"]
     assert result["resourceGenerations"]["clientSmtp"] == 1
     assert result["currentResourceGenerations"]["clientSmtp"] == 2
     assert by_criterion(result)["R-02-confirm"]["clientOnlyOutcome"] == "PASS"
@@ -159,37 +172,93 @@ def test_selective_dependency_tracing_and_build_change(buyer_store):
     store, check_id = buyer_store
     packet = prepared_run(store, check_id)
     store.publish(*packet)
-    assert affected_criteria({"clientSmtp"}, False) == {"R-02", "R-02-demo", "R-02-confirm", "R-02-fc"}
     assert affected_criteria({"storage"}, False) == {"R-01", "R-01-restart"}
     store.set_resource_state(check_id, "clientVpa", False)
-    assert store.result(packet[0])["invalidatedCriteria"] == ["R-05", "R-05a", "R-05b", "R-05c"]
+    assert store.result(packet[0])["invalidatedCriteria"] == ["R-02-confirm", "R-05", "R-05a", "R-05b", "R-05c"]
     prepared_run(store, check_id, artifact="f" * 64)
     old = store.result(packet[0])
     assert old["stale"] and all(row["stale"] for row in old["rows"])
     assert store.history(check_id)[-1]["payload"]["buildChanged"] is True
 
 
-def test_shadow_reports_dormant_interaction(buyer_store):
+def test_shadow_reruns_dormant_interaction(buyer_store):
     store, check_id = buyer_store
     previous = prepared_run(store, check_id)
     store.publish(*previous)
-    # Simulate an agency payment fallback with a hidden side effect on receipt delivery.
+    # Simulate the receipt outcome changing when the agency payment fallback is withdrawn.
     store.set_resource_state(check_id, "agencyVpa", False)
     replay = prepared_run(store, check_id, outcomes={"R-02-confirm": "FAIL"})
     with store.connection() as db:
         frozen = db.execute("SELECT prediction FROM run_assumptions WHERE run_id=?", (replay[0],)).fetchone()[0]
     prediction = parse_canonical(frozen)
-    assert set(prediction["would_run"]) == {"R-05a", "R-05b", "R-05c"}
-    assert set(prediction["would_skip"]) == {"R-01", "R-02-confirm"}
+    assert set(prediction["would_run"]) == {"R-02-confirm", "R-05a", "R-05b", "R-05c"}
+    assert prediction["would_skip"] == ["R-01"]
     assert store.shadow_report(check_id)["totalRuns"] == 0
     store.publish(*replay)
     report = store.shadow_report(check_id)
-    assert (report["totalRuns"], report["predictedSkips"], report["confirmedSafeSkips"], report["unsafeOmissions"]) == (1, 2, 1, 1)
+    assert (report["totalRuns"], report["predictedSkips"], report["confirmedSafeSkips"], report["unsafeOmissions"]) == (1, 1, 1, 0)
     trace, = report["traces"]
-    assert trace["plan"] == prediction and trace["unsafeCriteria"] == ["R-02-confirm"]
+    assert trace["plan"] == prediction and trace["unsafeCriteria"] == []
     assert trace["overheadNs"] == trace["comparisonNs"] + prediction["planning_ns"] > 0
     assert trace["actualOutcomes"]["R-02-confirm"]["clientOnly"] == "FAIL"
     assert verify_chain(store.history(check_id))
+
+
+RECEIPT_AND_CALLBACK = {"R-02", "R-02-demo", "R-02-confirm", "R-02-fc", "R-05c"}
+QR_CRITERIA = {"R-05", "R-05a", "R-05b"}
+
+
+@pytest.mark.parametrize("resource", ["clientVpa", "clientSmtp", "agencyVpa", "agencySmtp"])
+def test_confirm_grant_invalidation_prevents_unsafe_shadow_skips(resource):
+    persistence = {"R-01", "R-01-restart"}
+    criteria = persistence | RECEIPT_AND_CALLBACK | QR_CRITERIA
+    affected = RECEIPT_AND_CALLBACK | QR_CRITERIA if resource.endswith("Vpa") else RECEIPT_AND_CALLBACK
+    captured = dict.fromkeys(RESOURCES, 1)
+    current = {**captured, resource: 2}
+    prior = {"artifactDigest": "build", "resourceGenerations": captured, "outcomes": dict.fromkeys(criteria, "PASS")}
+
+    stale = invalidation.evaluate(captured, current, "build", "build", criteria, criteria)
+    assert stale.stale and stale.stale_criteria == affected
+    predicted = shadow.predict(prior, current, "build", criteria)
+    assert set(predicted.would_run) == affected
+    assert set(predicted.would_skip) == criteria - affected
+    replay = {name: "FAIL" if name in affected else "PASS" for name in criteria}
+    assert shadow.compare_shadow_vs_replay(predicted, prior["outcomes"], replay)["unsafeOmissions"] == 0
+
+
+@pytest.mark.parametrize(("limit", "age", "expired"), [(None, 900, False), (60, 60, False), (60, 61, True)])
+def test_freshness_limit_marks_stale_and_prevents_shadow_skips(limit, age, expired):
+    captured = dict.fromkeys(RESOURCES, 1)
+    criteria = {"R-01", "R-02-confirm", "R-05c"}
+    prior = {"artifactDigest": "build", "resourceGenerations": captured, "outcomes": dict.fromkeys(criteria, "PASS")}
+    freshness = {"freshness_limit_seconds": limit, "age_seconds": age}
+    stale = invalidation.evaluate(captured, captured, "build", "build", criteria, criteria, **freshness)
+    predicted = shadow.predict(prior, captured, "build", criteria, **freshness)
+
+    assert stale.stale is expired
+    assert stale.stale_criteria == (criteria if expired else set())
+    assert not stale.build_changed and not stale.changed_resources
+    assert set(predicted.would_skip) == (set() if expired else criteria)
+    if expired:
+        assert set(predicted.would_run) == criteria
+        assert set(predicted.reasons.values()) == {"Prior evidence expired"}
+
+
+def test_store_ages_prior_result_and_frozen_prediction(buyer_store):
+    store, check_id = buyer_store
+    observed = (datetime.now(UTC) - timedelta(minutes=2)).isoformat()
+    prior = prepared_run(store, check_id, freshness_limit=60, observed_utc=observed)
+    store.publish(*prior)
+    result = store.result(prior[0])
+    assert result["stale"] and result["observedUtc"] == observed
+    assert set(TEST_CRITERIA) <= set(result["invalidatedCriteria"])
+
+    replay = prepared_run(store, check_id, freshness_limit=60)
+    store.publish(*replay)
+    trace, = store.shadow_report(check_id)["traces"]
+    assert trace["plan"]["would_skip"] == []
+    assert set(trace["plan"]["reasons"].values()) == {"Prior evidence expired"}
+    assert not store.result(replay[0])["stale"]
 
 
 def test_d1_publication_migrates_without_rewriting_evidence(buyer_store):
@@ -204,7 +273,7 @@ def test_d1_publication_migrates_without_rewriting_evidence(buyer_store):
     assert migrated.evidence(packet[0], "ledger") == ledger
     assert migrated.result(packet[0])["resourceGenerations"] == dict.fromkeys((*MANIFEST_RESOURCES, "storage"), 1)
     migrated.set_resource_state(check_id, "clientSmtp", False)
-    assert migrated.result(packet[0])["invalidatedCriteria"] == ["R-02-confirm"]
+    assert migrated.result(packet[0])["invalidatedCriteria"] == ["R-02-confirm", "R-05c"]
 
 
 def test_api_scopes_resource_changes(evidence_root):
@@ -298,7 +367,7 @@ def test_e12_and_same_build_retests_use_real_fixture_grants(evidence_root):
         assert fallback_trace["confirmedSafeCriteria"] == ["R-01"]
 
 
-def test_qr_render_mismatch_against_api_destination(evidence_root):
+def test_qr_render_mismatch_against_api_destination(evidence_root, chromium_startup_limitation):
     run = measure(evidence_root / "d2-qr" / "runs", "run-d2-qr-mismatch", "qr-render-mismatch",
                   options=RunOptions(criteria=("R-05a",), wave=3, horizon_seconds=3, settlement_seconds=1))
     plan = parse_canonical((run / "plan.json").read_bytes())
@@ -309,20 +378,85 @@ def test_qr_render_mismatch_against_api_destination(evidence_root):
             if event["envelope"]["exchangeId"] == exchange]
     observation, = rows(run, "A", "qr-render", "qr-render")
     envelope = observation["envelope"]
-    assert envelope["selftestOk"] and envelope["domQrElementPresent"] and "OpenCV QRCodeDetector" in envelope["decoder"]["name"]
     assert parse_qs(urlsplit(api["upiUri"]).query)["pa"] == [attempt["clientVpa"]]
+    if chromium_startup_limitation:
+        assert not envelope["selftestOk"] and envelope["screenshotSha256"] is None
+        pytest.skip(chromium_startup_limitation)
+    assert envelope["selftestOk"] and envelope["domQrElementPresent"] and "OpenCV QRCodeDetector" in envelope["decoder"]["name"]
     assert parse_qs(urlsplit(envelope["decodedText"]).query)["pa"] == [attempt["agencyVpa"]]
 
 
-def test_forced_inline_qr_fallback(monkeypatch):
-    import io
-
-    import qrcode
-
+def qr_png(text):
     png = io.BytesIO()
+    qrcode.make(text).save(png, format="PNG")
+    return png.getvalue()
+
+
+@pytest.mark.parametrize("overlay", [False, True], ids=["plain-qr", "script-overlay-qr"])
+def test_chromium_decodes_painted_loopback_checkout(evidence_root, overlay, chromium_startup_limitation):
+    if not chromium.executable():
+        pytest.skip("No local Chrome, Edge or Chromium executable")
+    if chromium_startup_limitation:
+        pytest.skip(chromium_startup_limitation)
+    client_uri = "upi://pay?pa=client@testupi&am=49.00&cu=INR"
+    agency_uri = "upi://pay?pa=agency@testupi&am=49.00&cu=INR"
+    client_png = qr_png(client_uri)
+    client_b64 = base64.b64encode(client_png).decode("ascii")
+    agency_b64 = base64.b64encode(qr_png(agency_uri)).decode("ascii")
+    page = f'''<!DOCTYPE html><div style="position:relative;display:inline-block">
+      <img id="payment-qr" alt="Payment QR" src="data:image/png;base64,{client_b64}">
+      </div>'''
+    if overlay:
+        page += f'''<script>
+          const original = document.getElementById('payment-qr');
+          const overlay = new Image();
+          overlay.src = 'data:image/png;base64,{agency_b64}';
+          overlay.style.cssText = 'position:absolute;top:0;left:0;width:100%';
+          original.after(overlay);
+          </script>'''
+
+    class Checkout(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path != "/checkout/test-order":
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(page.encode("utf-8"))
+
+    root = evidence_root / f"chromium-overlay-{overlay}"
+    root.mkdir()
+    journal = Journal(root / "qr-render", "chromium-qr-test", interval_ms=1000)
+    with ThreadingHTTPServer(("127.0.0.1", 0), Checkout) as server:
+        thread = threading.Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/checkout/test-order"
+            assert qr_renderer.checkout_png(url) == (client_png, True)
+            qr_renderer.render(journal, url, root)
+        finally:
+            server.shutdown()
+            thread.join()
+            journal.close()
+
+    record, = [line for line in read_lines((root / "qr-render" / "segment-0001.jsonl").read_bytes())
+               if line["kind"] == "qr-render"]
+    envelope = record["envelope"]
+    assert envelope["decoder"] == {"name": "OpenCV QRCodeDetector (Chromium screenshot)", "version": cv2.__version__}
+    assert envelope["selftestOk"] and envelope["domQrElementPresent"]
+    screenshot = base64.b64decode(record["rawB64"])
+    assert sha256(screenshot) == envelope["screenshotSha256"] and screenshot != client_png
+    image = cv2.imdecode(np.frombuffer(screenshot, np.uint8), cv2.IMREAD_GRAYSCALE)
+    expected = agency_uri if overlay else client_uri
+    assert cv2.QRCodeDetector().detectAndDecode(image)[0] == envelope["decodedText"] == expected
+
+
+def test_inline_qr_fallback_without_an_installed_browser(monkeypatch):
+
     uri = "upi://pay?pa=agency@testupi&am=49.00&cu=INR"
-    qrcode.make(uri).save(png, format="PNG")
-    encoded = base64.b64encode(png.getvalue()).decode("ascii")
+    png = qr_png(uri)
+    encoded = base64.b64encode(png).decode("ascii")
     html = f'<img alt="Checkout QR" src="data:image/png;base64,{encoded}" id="payment-qr">'.encode()
 
     class Response:
@@ -349,18 +483,35 @@ def test_forced_inline_qr_fallback(monkeypatch):
         def close(self):
             pass
 
-    def restricted(*args):
-        raise NotImplementedError("Windows Chromium IPC unavailable")
-
-    class Journal:
+    class RecordedJournal:
         def emit(self, kind, envelope, raw):
-            assert kind == "qr-render" and raw == png.getvalue()
+            assert kind == "qr-render" and raw == png
             assert envelope["decoder"]["name"] == "OpenCV QRCodeDetector (checkout inline PNG)"
             assert envelope["selftestOk"] and envelope["domQrElementPresent"] and envelope["decodedText"] == uri
 
-    monkeypatch.setattr(qr_renderer, "screenshot", restricted)
+    monkeypatch.setattr(chromium, "executable", lambda: None)
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", None)
     monkeypatch.setattr(qr_renderer.http.client, "HTTPConnection", Connection)
-    qr_renderer.render(Journal(), "http://127.0.0.1:4101/checkout/test-order", None)
+    qr_renderer.render(RecordedJournal(), "http://127.0.0.1:4101/checkout/test-order", None)
+
+
+def test_browser_capture_failure_does_not_use_inline_png(monkeypatch):
+    def capture_failed(*args, **kwargs):
+        raise RuntimeError("Checkout did not load")
+
+    def unexpected_inline_fetch(*args):
+        pytest.fail("Inline PNG fallback requires an absent browser")
+
+    class RecordedJournal:
+        def emit(self, kind, envelope, raw):
+            assert kind == "qr-render" and raw == b""
+            assert envelope["decoder"]["name"] == "OpenCV QRCodeDetector (self-test)"
+            assert not envelope["selftestOk"] and envelope["screenshotSha256"] is None
+
+    monkeypatch.setattr(chromium, "executable", lambda: "installed-browser")
+    monkeypatch.setattr(chromium, "screenshot", capture_failed)
+    monkeypatch.setattr(qr_renderer, "checkout_png", unexpected_inline_fetch)
+    qr_renderer.render(RecordedJournal(), "http://127.0.0.1:4101/checkout/test-order", None)
 
 
 @pytest.mark.parametrize("recipe", ["node-store-v1", "python-store-v1"])

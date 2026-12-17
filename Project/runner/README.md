@@ -1,7 +1,8 @@
 # AfterDev D1 local runner
 
 Run these commands from the repository root with Python 3.12 and the installed
-fixture and runner dependencies.
+fixture and runner dependencies. See the [clean setup runbook](CLEAN_SETUP.md)
+for installation, verification, and reset steps.
 
 ```powershell
 python -B -m Project.runner.api.run_server
@@ -38,10 +39,11 @@ attempts outside its declared local endpoints. Local and Git source
 registrations can be supplied to `create_app` through a `Registry`. Execution
 of those registrations requires the isolated external storefront provider.
 
-Wave 3 uses Playwright when installed and otherwise uses a local Chrome,
-Edge or Chromium executable with the DevTools protocol. The runner also
-needs OpenCV and either Playwright or websocket-client for this path.
-`AFTERDEV_CHROMIUM` can select an installed executable. If Chromium cannot
-capture the owned fixture, the observer tries decoding the inline checkout PNG
-and records that source in the decoder name. Inline PNG decoding measures the
-image served by the checkout page. Browser visibility requires a screenshot.
+Wave 3 uses a local Chrome, Edge, or Chromium executable with the DevTools
+protocol and decodes the screenshot with OpenCV. `AFTERDEV_CHROMIUM` can select
+an installed executable. Playwright's bundled Chromium is also supported when
+no system browser is found. If no browser binary is installed, the observer
+decodes the fixture's inline checkout PNG and records that source in the decoder
+name. Inline PNG decoding measures the image served by the checkout page.
+Browser visibility requires a screenshot. A launch or capture failure leaves
+the rendered observation unavailable.

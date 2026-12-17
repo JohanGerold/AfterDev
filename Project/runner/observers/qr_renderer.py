@@ -2,11 +2,16 @@
 import base64
 import http.client
 import io
-import os
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from ..execution.canonical import sha256
+from . import chromium
+
+
+class BrowserUnavailable(RuntimeError):
+    """No installed Chromium executable was found."""
 
 
 class CheckoutImage(HTMLParser):
@@ -66,7 +71,7 @@ def render(journal, url, scratch):
     qrcode.make(marker).save(sample, format="PNG")
     selftest = decode(sample.getvalue()) == marker
     envelope = {
-        "decoder": {"name": "OpenCV QRCodeDetector (Chromium screenshot)", "version": cv2.__version__},
+        "decoder": {"name": "OpenCV QRCodeDetector (self-test)", "version": cv2.__version__},
         "decodedText": None, "domQrElementPresent": False, "screenshotSha256": None,
         "selftestOk": False,
     }
@@ -75,34 +80,46 @@ def render(journal, url, scratch):
         try:
             try:
                 png, present = screenshot(url, scratch)
-            except (ImportError, RuntimeError, ValueError, OSError, NotImplementedError):
-                envelope["decoder"]["name"] = "OpenCV QRCodeDetector (checkout inline PNG)"
+                source = "Chromium screenshot"
+            except BrowserUnavailable:
+                # Fixture-only fallback when no browser binary is installed.
                 png, present = checkout_png(url)
+                source = "checkout inline PNG"
+            envelope["decoder"]["name"] = f"OpenCV QRCodeDetector ({source})"
             envelope.update(
                 domQrElementPresent=present, decodedText=decode(png) if present else None,
                 screenshotSha256=sha256(png) if png else None, selftestOk=True,
             )
-        except (http.client.HTTPException, RuntimeError, ValueError, OSError, cv2.error):
+        except (http.client.HTTPException, RuntimeError, ValueError, OSError, NotImplementedError, cv2.error):
             png = b""
     journal.emit("qr-render", envelope, png)
 
 
 def screenshot(url, scratch):
+    if binary := chromium.executable():
+        return chromium.screenshot(url, scratch, binary=binary)
     try:
         from playwright.sync_api import Error, sync_playwright
-    except ImportError:
-        from websocket import WebSocketException
-
-        from .chromium import screenshot as native_screenshot
-        try:
-            return native_screenshot(url, scratch)
-        except WebSocketException as exc:
-            raise RuntimeError("Browser observation unavailable") from exc
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"playwright", "playwright.sync_api"}:
+            raise RuntimeError("Playwright could not be imported") from exc
+        raise BrowserUnavailable("No Chromium executable is installed") from exc
     try:
         with sync_playwright() as playwright:
-            executable = os.environ.get("AFTERDEV_CHROMIUM")
-            with playwright.chromium.launch(executable_path=executable) as browser:
+            args = [chromium.HOST_RESOLVER_RULES, "--no-proxy-server"]
+            try:
+                browser = playwright.chromium.launch(args=args)
+            except Error as exc:
+                # The default launch uses the bundled headless shell. Full Chromium can be installed on its own.
+                if "Executable doesn't exist at " not in str(exc):
+                    raise
+                executable = playwright.chromium.executable_path
+                if not Path(executable).is_file():
+                    raise BrowserUnavailable("No Chromium executable is installed") from exc
+                browser = playwright.chromium.launch(executable_path=executable, args=args)
+            with browser:
                 page = browser.new_page(viewport={"width": 800, "height": 700})
+                page.route("https://**/*", lambda route: route.abort())
                 response = page.goto(url, timeout=8_000, wait_until="load")
                 if not response or not response.ok:
                     raise RuntimeError("Checkout did not load")

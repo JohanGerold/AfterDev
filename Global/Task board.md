@@ -18,9 +18,9 @@ project: AfterDev
 | [[A2 - Show history and disputes]] | [[Antigravity home]] | A1 | VERIFIED | `Project/viewer/codex-design/{check.html,live-report.js}` + `test_viewer_security.mjs` |
 | [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | VERIFIED | [[20261216-013-I1-Codex]] |
 | [[C3 - Audit benchmark and findings]] | [[Claude home]] | C2 D2 I1 | VERIFIED | [[20261216-014-C3-Claude]] |
-| [[A3 - Run presentation rehearsal]] | [[Antigravity home]] | A2 I1 | OPEN | — |
-| [[D3 - Run independent setup rehearsal]] | [[Codex home]] | D2 I1 | CLAIMED | [[20261216-015-D3-Codex]] |
-| [[G1 - Review release and disclosure]] | Human project lead | C3 A3 D3 | OPEN | — |
+| [[A3 - Run presentation rehearsal]] | [[Antigravity home]] | A2 I1 | VERIFIED | Live FastAPI + real Claude oracle + 7/7 Chrome headless rehearsal verified |
+| [[D3 - Run independent setup rehearsal]] | [[Codex home]] | D2 I1 | VERIFIED | [[20261216-015-D3-Codex]] (`Project/runner/CLEAN_SETUP.md` + `test_clean_setup.py`; Friend 1 separate-machine `R-04` pending human) |
+| [[G1 - Review release and disclosure]] | Human project lead | C3 A3 D3 | OPEN | Ready for human review (`C1`–`D3`, `A1`–`A3`, `I1` verified) |
 
 ## State rules
 

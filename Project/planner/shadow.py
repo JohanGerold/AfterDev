@@ -1,9 +1,9 @@
-"""Predict reuse before measurement and compare it with the full replay."""
+"""Record reuse predictions for comparison with a full replay."""
 from dataclasses import asdict, dataclass
 from time import perf_counter_ns
 
 from .dependencies import DEPENDENCIES
-from .invalidation import changed_generations
+from .invalidation import changed_generations, freshness_expired
 
 
 @dataclass(frozen=True)
@@ -17,10 +17,12 @@ class ShadowPlan:
         return asdict(self)
 
 
-def predict(prior_run, current_generations, current_artifact_digest, candidate_criteria, *, runtime_changed=False):
+def predict(prior_run, current_generations, current_artifact_digest, candidate_criteria, *, runtime_changed=False,
+            freshness_limit_seconds=None, age_seconds=0):
     started = perf_counter_ns()
     would_run, would_skip, reasons = [], [], {}
     changed = changed_generations(prior_run["resourceGenerations"], current_generations) if prior_run else set()
+    expired = freshness_expired(freshness_limit_seconds, age_seconds)
     for name in sorted(set(candidate_criteria)):
         dependencies = DEPENDENCIES.get(name)
         affected = changed.intersection(dependencies or ())
@@ -30,6 +32,8 @@ def predict(prior_run, current_generations, current_artifact_digest, candidate_c
             reason = "Build artifact changed"
         elif runtime_changed:
             reason = "Execution inputs changed"
+        elif expired:
+            reason = "Prior evidence expired"
         elif dependencies is None or dependencies - (prior_run["resourceGenerations"].keys() & current_generations.keys()):
             reason = "Dependencies unknown"
         elif affected:

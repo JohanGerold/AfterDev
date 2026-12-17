@@ -73,6 +73,13 @@ Use a trusted local fixture and synthetic artifacts. Start with explicit evidenc
 - **Safety boundaries preserved:** No real money, no personal UPI IDs, no external publication, no runner-generated fallback verdicts, strict `AGENTS.md` write-root isolation.
 - **Affected tasks & evidence:** Unlocks `C1`, `A1`, `C2`, `D1`, `D2`, `A2`, `I1`, `C3`, `D3`/`A3` preparation; `TARGET_APPS_SPEC.md` v1.1. `G1` remains `OPEN`.
 
+## 2026-12-17 · D-010 · Overnight autonomous build-audit-fix completion & CodeRabbit differentiation
+
+- **Proposer / Approver:** Human project lead (directed overnight autonomous build-audit-fix loop with `claude-sonnet-5-5` High and `gpt-6.2-sol` High, plus CodeRabbit competitive analysis and autonomous resolution without pausing for mid-build approval); coordinated and audited by [[Antigravity home|Antigravity]].
+- **Decision:** Completed and independently audited `C1`, `A1`, `A2`, `D1`, `D2`, `C2` (auto-resumed at `04:26 IST` after Claude's `04:20 IST` 5-hour limit reset), `I1`, `C3`, `D3` (including both C3-discovered fixes: `chromium.py` `127.0.0.1` host-resolver fix enabling live Chromium screenshot/JS-overlay QR decode, and `planner` coupled `test-confirm` dependencies + freshness time-expiry), and `A3`. Documented [[CodeRabbit Competitive Analysis]] and integrated tabbed raw-evidence inspection (`05-evidence-detail.html`), deterministic `developerFixBrief` handoff (`check.html`), and D2 same-build invalidation controls (`06-history-inventory.html`).
+- **Evidence boundary preserved:** All measured test counts (`351` oracle tests, `109+` integration tests, `95/95` post-D3 live-host tests with `0` skips including real headless Chromium screenshot decode, `8/8` zero-mock Real Runner + Real Claude Oracle E2E tests, `79/79` catalog benchmark seeds with `46/46` detections / `0` misses / `0` false alarms, `53/53` Python/JS contract parity, `7/7` headless Chrome live viewer pages) apply strictly to our owned storefront fixture, synthetic catalog, and loopback host. External Friends 2 & 3 App 1/App 2 blind repos, Friend 1 separate-machine `R-04`, live Docker Desktop daemon execution, real mail/UPI, and [[G1 - Review release and disclosure]] remain honestly open for human action.
+- **Affected tasks & evidence:** [[Task board]], [[Handoff index]], [[CodeRabbit Competitive Analysis]], `Project/benchmark/C3-benchmark-audit.md`, `Project/runner/CLEAN_SETUP.md`. [[G1 - Review release and disclosure]] remains `OPEN`.
+
 ## Pending human decisions
 
 Confirm event rules and constraints, disclosure strategy, allowed accounts, real pilot timing and commitments before they matter. See [[Human decisions]]. No approvals are inferred from silence.

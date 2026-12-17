@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -11,14 +12,32 @@ import websocket
 
 from .storage_reader import scratch_directory
 
+HOST_RESOLVER_RULES = "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"
+
+
+class StartupError(RuntimeError):
+    """The browser did not open a DevTools endpoint."""
+
 
 def executable():
     configured = os.environ.get("AFTERDEV_CHROMIUM")
-    candidates = [
-        configured, shutil.which("chromium"), shutil.which("google-chrome"),
-        str(Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Google/Chrome/Application/chrome.exe"),
-        str(Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Microsoft/Edge/Application/msedge.exe"),
-    ]
+    if configured:
+        if not Path(configured).is_file():
+            raise RuntimeError("AFTERDEV_CHROMIUM does not point to a browser executable")
+        return configured
+    candidates = [shutil.which(name) for name in (
+        "chromium", "chromium-browser", "google-chrome", "chrome", "microsoft-edge", "msedge",
+    )]
+    if sys.platform == "win32":
+        for location in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+            if directory := os.environ.get(location):
+                candidates.extend(Path(directory) / path for path in (
+                    "Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe",
+                    "Chromium/Application/chrome.exe",
+                ))
+    elif sys.platform == "darwin":
+        candidates.extend(f"/Applications/{name}.app/Contents/MacOS/{name}"
+                          for name in ("Google Chrome", "Microsoft Edge", "Chromium"))
     return next((path for path in candidates if path and Path(path).is_file()), None)
 
 
@@ -41,18 +60,18 @@ class DevTools:
                 return reply["result"]
 
 
-def screenshot(url, scratch):
-    binary = executable()
+def screenshot(url, scratch, *, binary=None):
+    binary = binary or executable()
     if not binary:
         raise RuntimeError("Chromium unavailable")
-    with scratch_directory(scratch) as profile:
+    with scratch_directory(scratch) as profile, (profile / "browser-stderr.log").open("w+b") as stderr:
         browser = subprocess.Popen(
             [binary, "--headless=new", "--disable-gpu", "--disable-background-networking",
              "--disable-component-update", "--disable-default-apps", "--disable-extensions", "--disable-sync",
              "--no-first-run", "--no-default-browser-check", "--no-proxy-server",
-             "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost",
+             HOST_RESOLVER_RULES,
              "--remote-debugging-port=0", "--window-size=800,700", f"--user-data-dir={profile}", "about:blank"],
-            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr,
         )
         tools = None
         try:
@@ -60,7 +79,9 @@ def screenshot(url, scratch):
             deadline = time.monotonic() + 8
             while not active_port.is_file():
                 if browser.poll() is not None or time.monotonic() >= deadline:
-                    raise RuntimeError("Chromium did not start")
+                    stderr.seek(0)
+                    diagnostic = stderr.read(4096).decode(errors="replace").strip()
+                    raise StartupError(f"Chromium did not start (exit {browser.returncode}): {diagnostic}")
                 time.sleep(0.05)
             port, endpoint = active_port.read_text(encoding="ascii").splitlines()[:2]
             tools = DevTools(f"ws://127.0.0.1:{port}{endpoint}")
@@ -73,7 +94,7 @@ def screenshot(url, scratch):
             tools.send("Network.setBlockedURLs", {"urls": ["https://*"]}, session)
             loading = tools.send("Page.navigate", {"url": url}, session)
             if loading.get("errorText"):
-                raise RuntimeError("Checkout did not load")
+                raise RuntimeError(f"Checkout did not load: {loading['errorText']}")
             expression = """(() => {
               if (document.readyState !== 'complete' || location.href === 'about:blank') return null;
               const status = performance.getEntriesByType('navigation')[0]?.responseStatus;
