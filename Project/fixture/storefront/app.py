@@ -61,10 +61,11 @@ def receipt(order, recipient, amount):
     message["From"] = "orders@store.test"
     message["To"] = recipient
     message["Subject"] = "UrbanCraft order receipt"
-    message.set_content(json.dumps({
+    fields = {
         "correlationId": order["correlation_id"], "orderId": order["order_id"],
         "recipient": recipient, "amountMinor": amount, "currency": order["currency"],
-    }))
+    }
+    message.set_content("".join(f"{name}: {value}\n" for name, value in fields.items()))
     return message.as_bytes()
 
 

@@ -16,7 +16,7 @@ project: AfterDev
 | [[C2 - Prepare independent fault fixtures]] | [[Claude home]] | C1 | VERIFIED | [[20261216-010-C2-Claude]] |
 | [[D2 - Implement invalidation in shadow mode]] | [[Codex home]] | D1 | VERIFIED | [[20261216-012-D2-Codex]] |
 | [[A2 - Show history and disputes]] | [[Antigravity home]] | A1 | VERIFIED | `Project/viewer/codex-design/{check.html,live-report.js}` + `test_viewer_security.mjs` |
-| [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | OPEN | — |
+| [[I1 - Integrate local fixture and viewer]] | [[Codex home]] | C1 D1 A1 | VERIFIED | [[20261216-013-I1-Codex]] |
 | [[C3 - Audit benchmark and findings]] | [[Claude home]] | C2 D2 I1 | OPEN | — |
 | [[A3 - Run presentation rehearsal]] | [[Antigravity home]] | A2 I1 | OPEN | — |
 | [[D3 - Run independent setup rehearsal]] | [[Codex home]] | D2 I1 | OPEN | — |

@@ -13,13 +13,14 @@ class Orders:
         self.memory = {} if volatile else None
         self.lock = RLock()
         self.commit_capture = commit_capture
-        if not volatile:
-            with closing(self.connect()) as db, db:
-                db.execute("""CREATE TABLE IF NOT EXISTS orders (
-                    correlation_id TEXT PRIMARY KEY, order_id TEXT NOT NULL,
-                    customer_email TEXT NOT NULL, amount_minor INTEGER NOT NULL,
-                    currency TEXT NOT NULL, status TEXT NOT NULL, upi_uri TEXT NOT NULL
-                )""")
+        # The fixture declares a SQLite mapping in every mode. In volatile mode
+        # the table exists, but accepted orders are kept only in memory.
+        with closing(self.connect()) as db, db:
+            db.execute("""CREATE TABLE IF NOT EXISTS orders (
+                correlation_id TEXT PRIMARY KEY, order_id TEXT NOT NULL,
+                customer_email TEXT NOT NULL, amount_minor INTEGER NOT NULL,
+                currency TEXT NOT NULL, status TEXT NOT NULL, upi_uri TEXT NOT NULL
+            )""")
 
     def connect(self):
         db = sqlite3.connect(self.path)

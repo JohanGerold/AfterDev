@@ -22,7 +22,7 @@ from Project.runner.jobs.store import Conflict, Store
 from Project.runner.observers import qr_renderer
 
 from test_fixture_and_observers import body, rows
-from test_publication_gate_and_api import STUB, SUBMISSION, auth, checked
+from test_publication_gate_and_api import SUBMISSION, auth, checked
 
 TEST_CRITERIA = ("R-01", "R-02-confirm", "R-05a", "R-05b", "R-05c", "R-05")
 PARAMS = {"wave": 2, "diagnostics": False, "rehearsal": True}
@@ -233,7 +233,7 @@ def test_e12_and_same_build_retests_use_real_fixture_grants(evidence_root):
                                               settlement_seconds=1, request_timeout=3), **kwargs)
 
     root = evidence_root / "d2-replays"
-    with TestClient(create_app(root, start_worker=False, test_evaluator=STUB, measure_run=short_measure)) as client:
+    with TestClient(create_app(root, start_worker=False, measure_run=short_measure)) as client:
         check, buyer, developer = checked(client)
         check_url = f"/api/v1/checks/{check['id']}"
         handover_url = f"/api/v1/handovers/{check['handoverId']}"

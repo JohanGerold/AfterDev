@@ -1,6 +1,8 @@
 import json
+import os
 import shutil
 import socket
+import subprocess
 import threading
 import time
 from dataclasses import replace
@@ -56,6 +58,7 @@ def progress_events(response):
 
 def test_full_api_lifecycle(evidence_root, monkeypatch):
     runtime = evidence_root / "api"
+    monkeypatch.setattr(oracle_adapter, "DEFAULT_EVALUATOR", runtime / "missing-evaluate.py")
     payment_started = threading.Event()
     resume = threading.Event()
 
@@ -199,13 +202,16 @@ def test_reject_secrets_commands_query_bearer_and_foreign_scope(evidence_root):
 def evaluated(evidence_root):
     run = measure(evidence_root / "gate" / "runs", "run-gate-fixture",
                   options=RunOptions(criteria=("R-01",), horizon_seconds=3, settlement_seconds=2, request_timeout=2))
-    invocation = oracle_adapter.invoke(run, test_evaluator=STUB)
-    assert invocation.exit_code in (0, 2)
+    invocation = oracle_adapter.invoke(run)
+    assert invocation.exit_code == 0
     collect(run, invocation)
     return run, invocation
 
 
-@pytest.mark.parametrize("mutation", ["segment", "tampered-with-recomputed-input", "clock", "missing", "mismatch", "invalid-pair", "exit"])
+@pytest.mark.parametrize("mutation", [
+    "segment", "tampered-with-recomputed-input", "clock", "missing", "mismatch", "invalid-pair",
+    "unplanned-composite", "unplanned-diagnostic", "exit",
+])
 def test_publication_gate_refuses_invalid_evidence(evaluated, evidence_root, mutation):
     source, invocation = evaluated
     run = evidence_root / mutation / source.name
@@ -234,10 +240,43 @@ def test_publication_gate_refuses_invalid_evidence(evaluated, evidence_root, mut
         doc = parse_canonical(result.read_bytes())
         doc["criteria"][0]["pairSha256"] = sha256(path.read_bytes())
         result.write_bytes(canonical(doc))
+    elif mutation in {"unplanned-composite", "unplanned-diagnostic"}:
+        doc = parse_canonical(result.read_bytes())
+        if mutation == "unplanned-composite":
+            doc["composites"] = [{"criterion": "R-05"}]
+        else:
+            doc["diagnostics"]["withdrawalPair"] = {"baselineProfile": "C", "clientOnlyProfile": "D"}
+        result.write_bytes(canonical(doc))
     else:
         invocation = oracle_adapter.Invocation(3)
     with pytest.raises(PublicationRefused):
         collect(run, invocation)
+
+
+@pytest.mark.parametrize("relative", [".", "oracle", "journals/A/storage"])
+def test_publication_rejects_linked_run_directories(evaluated, evidence_root, relative):
+    source, invocation = evaluated
+    root = evidence_root / ("link-" + relative.replace("/", "-"))
+    run = root / source.name
+    shutil.copytree(source, run)
+    entry = run / relative
+    target = root / "displaced"
+    entry.rename(target)
+    if os.name == "nt":
+        subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J", str(entry), str(target)],
+                       check=True, capture_output=True)
+        assert entry.is_junction()
+    else:
+        entry.symlink_to(target, target_is_directory=True)
+        assert entry.is_symlink()
+    try:
+        with pytest.raises(PublicationRefused):
+            collect(run, invocation)
+    finally:
+        if entry.is_junction():
+            entry.rmdir()
+        else:
+            entry.unlink()
 
 
 def test_no_publication_when_standalone_evaluator_is_missing(evaluated, evidence_root, monkeypatch):

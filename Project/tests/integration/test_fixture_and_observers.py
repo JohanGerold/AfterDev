@@ -22,7 +22,8 @@ from Project.runner.execution.supervisor import Process
 from Project.runner.integration.oracle_adapter import DEFAULT_EVALUATOR, invoke
 from Project.runner.evidence.publication import collect
 
-DEMO = RunOptions(criteria=DEMO_CRITERIA, horizon_seconds=6, settlement_seconds=2, request_timeout=2)
+DEMO = RunOptions(criteria=tuple(name for name in DEMO_CRITERIA if name != "R-05c"),
+                  horizon_seconds=6, settlement_seconds=2, request_timeout=2)
 
 
 def rows(run, profile, channel, kind):
@@ -37,7 +38,8 @@ def body(event):
 
 def mail(event):
     message = BytesParser(policy=policy.default).parsebytes(base64.b64decode(event["rawB64"]))
-    return json.loads(message.get_body().get_content())
+    fields = dict(line.split(": ", 1) for line in message.get_body().get_content().splitlines())
+    return {**fields, "amountMinor": int(fields["amountMinor"])}
 
 
 def events(run, profile, kind):

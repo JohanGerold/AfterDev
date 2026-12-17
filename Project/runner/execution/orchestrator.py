@@ -22,7 +22,9 @@ from ..observers.storage_reader import STORAGE
 NETWORK_SINKS = ("smtp-client", "smtp-agency", "pay")
 CORE_CHANNELS = ("smtp-client", "pay", "http-proxy", "control", "health", "egress", "storage")
 FULL_CRITERIA = ("R-01", "R-01-restart", "R-02-confirm", "R-05a", "R-05c")
-DEMO_CRITERIA = ("R-01", "R-01-restart", "R-02-demo", "R-05a")
+DEMO_CRITERIA = ("R-01", "R-01-restart", "R-02-demo", "R-05a", "R-05c")
+# R-05c retains its 120-second confirmation window in a rehearsal.
+DEMO_HORIZON_SECONDS = 121
 PROGRESS_STEPS = ("health", "order", "payment", "restart", "client_only", "evaluate")
 RUN_ID = re.compile(r"[A-Za-z0-9_.-]{8,64}")
 BINDINGS = {row["criterion"]: row for row in spec("truth-tables/criteria-truth-tables.json")["revisionBindings"]}
@@ -362,19 +364,25 @@ class ProfileExecution:
                 self.progress.start("payment")
             if criteria & {"R-05a", "R-05b"}:
                 self.request(attempt, "query-new-session", "GET", f"{checkout}/qr")
-            before_confirm = bool(criteria & {"R-02-confirm", "R-02-fc"})
+            confirm_receipt = bool(criteria & {"R-02-confirm", "R-02-fc"})
+            before_confirm = confirm_receipt or "R-05c" in criteria
+            rehearsal_receipt = "R-02-demo" in criteria
             settlement = submit + self.options.settlement_seconds * 1_000_000_000
             ready = True
             if before_confirm:
-                self.wait_until(settlement)
+                # The demo receipt window starts at commit. Check the pending
+                # order immediately, then take the settled snapshot separately.
+                if not rehearsal_receipt:
+                    self.wait_until(settlement)
                 self.actions.emit("storage-read-request", attempt)
                 ready = self.storage("read", self.plan["storage"], correlation)
-            if ready and any(name.startswith("R-02") or name == "R-05c" for name in criteria):
+            can_confirm = ready or (rehearsal_receipt and not confirm_receipt)
+            if can_confirm and any(name.startswith("R-02") or name == "R-05c" for name in criteria):
                 anchor_bound = max(anchor_bound, self.request(attempt, "confirm", "POST", f"{checkout}/test-confirm"))
             if "R-05b" in criteria:
                 self.request(attempt, "query-new-session", "GET", f"/checkout/{correlation}")
                 self.ask("qr-render", "render", f"http://127.0.0.1:{self.ports['app']}/checkout/{correlation}")
-            needs_read = not before_confirm and bool(criteria & {"R-01", "R-02", "R-02-demo", "R-05c"})
+            needs_read = rehearsal_receipt or (not before_confirm and bool(criteria & {"R-01", "R-02"}))
             if restart or needs_read:
                 self.wait_until(settlement)
             if restart:
@@ -411,7 +419,7 @@ class ProfileExecution:
                     self.spawn_observer(channel, stack)
             endpoints = {
                 "httpPort": self.ports["app"], "clientSmtpPort": self.ports["smtp-client"],
-                "agencySmtpPort": self.ports.get("smtp-agency"), "paymentSinkPort": self.ports["pay"],
+                "agencySmtpPort": self.ports.get("smtp-agency", 0), "paymentSinkPort": self.ports["pay"],
             }
             args = dict(profile=self.profile, run_id=self.plan["runId"], invariant=invariant,
                         grants=self.grants, endpoints=endpoints,
@@ -503,7 +511,7 @@ def main():
     args = parser.parse_args()
     options = RunOptions(criteria=DEMO_CRITERIA if args.rehearsal else FULL_CRITERIA, wave=args.wave,
                          diagnostics=args.diagnostics,
-                         horizon_seconds=10 if args.rehearsal and not args.diagnostics else 300,
+                         horizon_seconds=DEMO_HORIZON_SECONDS if args.rehearsal else 300,
                          settlement_seconds=10 if args.rehearsal else 30,
                          request_timeout=5 if args.rehearsal else 10)
     print(measure(args.runs_dir, args.run_id, args.fault, options=options))

@@ -41,7 +41,7 @@ def database_read(journal, data_dir, mapping, correlation, scratch):
                 raise OSError("Database changed during capture")
             result["dbSha256"] = sha256(target.read_bytes())
             columns = mapping["columns"]
-            names = ", ".join(f"{quoted(value)} AS {quoted(key)}" for key, value in columns.items())
+            names = ", ".join(quoted(column) for column in columns.values())
             query = f"SELECT {names} FROM {quoted(mapping['table'])} WHERE {quoted(columns['correlationId'])} = ?"
             with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as db:
                 db.row_factory = sqlite3.Row

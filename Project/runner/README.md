@@ -19,8 +19,9 @@ together after publication succeeds.
 The measurement command collects a sealed input bundle under
 `Project/runner/runtime/runs/<runId>`. Use `--fault` to select an owned fixture
 seed, `--diagnostics` for Profiles C and D, and `--wave 3` for browser QR capture.
-The rehearsal uses the five-second receipt revision. The confirmation test
-uses the 120-second revision and observes through the configured late horizon.
+The rehearsal uses the five-second receipt revision and retains the 120-second
+payment callback window. The full run checks the required 120-second receipt
+confirmation as well. Each run observes through its configured late horizon.
 The execution supervisor uses one Windows Job Object or POSIX process group
 per managed process tree.
 The v1 restart census is available on Windows. A POSIX process group handles
@@ -40,5 +41,7 @@ of those registrations requires the isolated external storefront provider.
 Wave 3 uses Playwright when installed and otherwise uses a local Chrome,
 Edge or Chromium executable with the DevTools protocol. The runner also
 needs OpenCV and either Playwright or websocket-client for this path.
-`AFTERDEV_CHROMIUM` can select an installed executable. Browser or decoder
-failure is represented as unavailable observation evidence.
+`AFTERDEV_CHROMIUM` can select an installed executable. If Chromium cannot
+capture the owned fixture, the observer tries decoding the inline checkout PNG
+and records that source in the decoder name. Inline PNG decoding measures the
+image served by the checkout page. Browser visibility requires a screenshot.

@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from ..execution.canonical import (
-    canonical, compute_input_digest, input_inventory, parse_canonical, read_lines, sha256, spec_digests,
+    canonical, compute_input_digest, input_inventory, parse_canonical, read_lines, sha256, spec, spec_digests,
 )
 from ..execution.manifests import PROFILE_FIELDS, artifact_digest
 from ..execution.orchestrator import BINDINGS
@@ -21,6 +21,10 @@ RESULT_ROW_FIELDS = {
     "criterion", "revision", "windowSeconds", "baselineProfile", "clientOnlyProfile", "status", "comparison",
     "limitations", "notes", "pairFile", "pairSha256", "pairOmittedReason", "sides",
 }
+COMPOSITE_FIELDS = {"criterion", "revision", "status", "comparison", "notes", "limitations", "sides"}
+ROLES = ("baseline", "clientOnly")
+COMPARISONS = {(row["baseline"], row["clientOnly"]): row["comparison"]
+               for row in spec("truth-tables/pair-comparison.json")["table"]}
 EVENT_FIELDS = {"v", "sinkInstanceId", "writerLifecycleId", "seq", "tArrivalNs", "kind", "rawB64", "rawSha256", "envelope"}
 
 
@@ -38,6 +42,53 @@ def immutable_read(path, digest):
     raw = path.read_bytes()
     require(sha256(raw) == digest, "Evidence bytes changed while preparing publication")
     return raw
+
+
+def verify_summary(result, planned, rows):
+    require(isinstance(result["runLevelNotes"], list) and all(
+        isinstance(note, str) for note in result["runLevelNotes"]
+    ), "Invalid evaluator run notes")
+    diagnostics = result["diagnostics"]
+    require(diagnostics.keys() == {"withdrawalPair"}, "Unexpected evaluator diagnostics")
+    withdrawal = diagnostics["withdrawalPair"]
+    if "R-02-fc" in planned:
+        require(withdrawal.keys() == {"baselineProfile", "clientOnlyProfile", "comparison", *ROLES}
+                and (withdrawal["baselineProfile"], withdrawal["clientOnlyProfile"]) == ("C", "D"),
+                "Invalid withdrawal diagnostic identity")
+        for role in ROLES:
+            side = withdrawal[role]
+            require(side.keys() == {"outcome", "primaryReason"} and side["primaryReason"] in REASONS
+                    and side["outcome"] in {"PASS", "FAIL", "BLOCKED", "QUARANTINE"},
+                    "Invalid withdrawal diagnostic side")
+        require(withdrawal["comparison"] == COMPARISONS.get(tuple(withdrawal[role]["outcome"] for role in ROLES)),
+                "Invalid withdrawal diagnostic comparison")
+    else:
+        require(withdrawal is None, "Unplanned withdrawal diagnostic")
+
+    composites = result["composites"]
+    has_payment = {"R-05a", "R-05c"} <= planned.keys()
+    require(isinstance(composites, list) and len(composites) == int(has_payment), "Unexpected payment composite")
+    if not has_payment:
+        return
+    composite = composites[0]
+    require(composite.keys() == COMPOSITE_FIELDS and composite["criterion"] == "R-05"
+            and composite["revision"] == BINDINGS["R-05"]["revision"], "Invalid payment composite identity")
+    parts = {part: rows.get(f"R-05{part}") for part in ("a", "b", "c")}
+    if any(row and row["status"] == "QUARANTINED" for row in parts.values()):
+        require(composite["status"] == "QUARANTINED" and composite["comparison"] is None
+                and composite["sides"] is None, "Invalid quarantined payment composite")
+        return
+    require(composite["status"] == "EVALUATED" and composite["sides"].keys() == set(ROLES),
+            "Invalid evaluated payment composite")
+    for role in ROLES:
+        side = composite["sides"][role]
+        expected = {part: row["sides"][role]["outcome"] if row and row["status"] == "EVALUATED" else "NOT_OBSERVED"
+                    for part, row in parts.items()}
+        require(side.keys() == {"outcome", "primaryReason", "parts"} and side["primaryReason"] in REASONS
+                and side["parts"] == expected, "Payment composite parts disagree with their criteria")
+    outcomes = tuple(composite["sides"][role]["outcome"] for role in ROLES)
+    require(outcomes in COMPARISONS and composite["comparison"] == COMPARISONS[outcomes],
+            "Invalid payment composite comparison")
 
 
 def inspect_inputs(run_dir, plan, inventory):
@@ -119,7 +170,7 @@ def inspect_inputs(run_dir, plan, inventory):
     return evidence
 
 
-def validate_pair(pair, row, plan, inventory, evidence, run_dir):
+def validate_pair(pair, row, plan, inventory, evidence, actions):
     validate(pair)
     name = row["criterion"]
     short = sha256(plan["runId"].encode())[:12]
@@ -127,7 +178,8 @@ def validate_pair(pair, row, plan, inventory, evidence, run_dir):
             and pair["windowSeconds"] == row["windowSeconds"] and pair["pairId"] == f"pair-{short}-{name}"
             and pair["mode"] == "local_fixture" and pair["comparison"] == row["comparison"]
             and pair["artifact"] == "sha256:" + plan["build"]["artifactDigest"]
-            and pair["plan"] == "sha256:" + inventory["planSha256"], "Pair does not match its evaluation")
+            and pair["plan"] == "sha256:" + inventory["planSha256"]
+            and pair["limitations"] == row["limitations"], "Pair does not match its evaluation")
     attempts = {item["attemptId"]: item for item in plan["attempts"]}
     for side, role in (("baseline", "baselineProfile"), ("clientOnly", "clientOnlyProfile")):
         profile = row[role]
@@ -150,7 +202,6 @@ def validate_pair(pair, row, plan, inventory, evidence, run_dir):
             require(match and (profile, match[1], int(match[2]), int(match[3])) in evidence["events"],
                     "Pair cites an unknown journal event")
     relevant = {item["attemptId"] for item in attempts.values() if name in item["criteria"]}
-    actions = read_lines(immutable_read(run_dir / "actions.jsonl", inventory["actionsSha256"]))
     earliest = next((item["utc"] for item in actions if item["attemptId"] in relevant), None)
     require(pair["startedUtc"] == earliest, "Pair timestamp does not match the attempt")
 
@@ -160,10 +211,10 @@ def collect(run_dir, invocation):
     run_dir = Path(run_dir)
     try:
         require(type(invocation.exit_code) is int and invocation.exit_code in (0, 2), "Standalone evaluator returned no result")
-        plan = parse_canonical((run_dir / "plan.json").read_bytes())
         digest = compute_input_digest(run_dir)
         inventory = input_inventory(run_dir)
         require(digest == sha256(canonical(inventory)), "Evidence changed while computing input digest")
+        plan = parse_canonical(immutable_read(run_dir / "plan.json", inventory["planSha256"]))
         require(plan["runId"] == run_dir.name, "Run identity mismatch")
         oracle_dir = run_dir / "oracle"
         require(not oracle_dir.is_symlink() and not oracle_dir.is_junction(), "Linked evaluator directory")
@@ -179,7 +230,8 @@ def collect(run_dir, invocation):
         require(result["inputDigest"] == digest and plan["specDigests"] == result["specDigests"] == spec_digests()
                 and result["runId"] == plan["runId"], "Evaluator result does not match sealed input")
         evidence = inspect_inputs(run_dir, plan, inventory)
-        pairs, used, seen = {}, set(), set()
+        actions = read_lines(immutable_read(run_dir / "actions.jsonl", inventory["actionsSha256"]))
+        pairs, used, seen = {}, set(), {}
         planned = {row["criterion"]: row for row in plan["criteria"]}
         for row in result["criteria"]:
             name = row["criterion"]
@@ -190,7 +242,7 @@ def collect(run_dir, invocation):
                     and (name in planned or name == "R-05b" and plan["wave"] == 2 and row["status"] == "NOT_EVALUATED"),
                     "Evaluator criterion disagrees with plan")
             require(row["status"] in {"EVALUATED", "QUARANTINED", "NOT_EVALUATED"}, "Invalid evaluation status")
-            seen.add(name)
+            seen[name] = row
             if row["pairFile"] is None:
                 require(row["pairSha256"] is None and row["pairOmittedReason"] in {
                     "V1_UNREPRESENTABLE", "QUARANTINED", "NOT_OBSERVED", "NOT_APPLICABLE",
@@ -200,12 +252,13 @@ def collect(run_dir, invocation):
                     and row["pairFile"] == f"oracle/pair-{name}.json", "Unexpected pair path")
             raw = immutable_read(run_dir / row["pairFile"], row["pairSha256"])
             pair = parse_canonical(raw)
-            validate_pair(pair, row, plan, inventory, evidence, run_dir)
+            validate_pair(pair, row, plan, inventory, evidence, actions)
             relevant = set(pair["baseline"]["evidenceIds"]) | set(pair["clientOnly"]["evidenceIds"])
             require(used.isdisjoint(relevant), "Pair evidence IDs must be disjoint")
             used.update(relevant)
             pairs[name] = (row["pairSha256"], raw)
-        require(planned.keys() <= seen, "An evaluator criterion is missing")
+        require(planned.keys() <= seen.keys(), "An evaluator criterion is missing")
+        verify_summary(result, planned, seen)
         require({path.name for path in oracle_dir.iterdir()} == {"oracle-result.json", *(f"pair-{key}.json" for key in pairs)},
                 "Unexpected evaluator output")
         require(compute_input_digest(run_dir) == digest, "Inputs changed after evaluation")

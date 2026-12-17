@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from ..evidence.publication import publish
-from ..execution.orchestrator import Cancelled, DEMO_CRITERIA, RunOptions, measure
+from ..execution.orchestrator import Cancelled, DEMO_CRITERIA, DEMO_HORIZON_SECONDS, RunOptions, measure
 
 LOGGER = logging.getLogger(__name__)
 
@@ -69,7 +69,7 @@ class Worker:
                                  generation=run["generation"], resource_states=run["resourceStates"])
             if parameters["rehearsal"]:
                 options = replace(options, criteria=DEMO_CRITERIA,
-                                  horizon_seconds=300 if options.diagnostics else 10, settlement_seconds=10,
+                                  horizon_seconds=DEMO_HORIZON_SECONDS, settlement_seconds=10,
                                   request_timeout=5)
             run_dir = self.measure_run(
                 self.root / lease / "runs", run_id, source.fault, source_ref=f"{source.handle}@{source.ref}",

@@ -85,6 +85,8 @@ def spec_digests():
 
 def input_inventory(run_dir):
     run_dir = Path(run_dir)
+    if run_dir.is_symlink() or run_dir.is_junction():
+        raise ValueError("Linked run directory")
     for name in ("plan.json", "plan.sha256", "clock.json", "actions.jsonl"):
         path = run_dir / name
         if not path.is_file() or path.is_symlink():
