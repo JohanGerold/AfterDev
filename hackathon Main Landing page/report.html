@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0c">
+  <title>Technical report · AfterDev</title>
+  <meta name="description" content="The forensic dossier for an AfterDev handover check: Copy A against Copy B, timing, provenance and an append-only history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="app app-report">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="cursor" aria-hidden="true"><div class="cursor-x"></div><div class="cursor-ring"><span class="cursor-label"></span></div></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav" data-nav>
+    <a class="brand" href="index.html" aria-label="AfterDev home">
+      <svg class="brand-mark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M2 8V2h6M18 2h6v6M24 18v6h-6M8 24H2v-6"/><path d="M10 16l6-6"/>
+      </svg>
+      AfterDev
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#traps">The traps</a>
+      <a href="check.html">Check my app</a>
+      <a href="report.html" aria-current="page">Report</a>
+    </nav>
+    <a class="btn btn-sm btn-line nav-cta" href="check.html">New check</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript><p class="noscript">The report needs JavaScript to run.</p></noscript>
+    <p class="sr-only" id="announce" aria-live="polite"></p>
+
+    <!-- ===================================================== empty state -->
+    <section class="empty cv-ink blueprint" id="empty" aria-labelledby="empty-title" hidden>
+      <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+      <div class="wrap">
+        <p class="spec"><b>[ 00 ]</b> Technical report</p>
+        <h1 class="empty-title" id="empty-title" tabindex="-1">
+          <span class="q-line"><span>Nothing on</span></span>
+          <span class="q-line"><span>the <em class="t-serif">table</em> yet.</span></span>
+        </h1>
+        <div class="empty-row">
+          <p class="lede">Run a check, or lay a pair file on the table. Files are read strictly, in this browser, and nothing is uploaded.</p>
+          <div class="empty-actions">
+            <a class="btn btn-primary btn-lg" href="check.html">Run a check <span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <button class="btn btn-line btn-lg" type="button" id="btn-last" hidden>Open last run from this session</button>
+          </div>
+        </div>
+        <p class="notice" id="notice" role="status" hidden></p>
+        <div id="importer-home-empty">
+          <!-- ===== importer (moved into the dossier once a run is open) ===== -->
+          <div class="importer" id="importer">
+            <div class="drop" id="drop">
+              <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+              <span class="drop-beam" aria-hidden="true"></span>
+              <p class="drop-title">Import pair JSON</p>
+              <p class="drop-sub">Drop a v1.0 file here, or</p>
+              <label class="btn btn-solid file-btn">Choose a file<input type="file" id="file" accept=".json,application/json" class="sr-only"></label>
+              <p class="drop-rules">Strict: no BOM · no duplicate keys · no NaN or Infinity · safe integers only · comparison must match the two outcomes</p>
+            </div>
+
+            <div class="quarantine" id="quarantine" role="alert" tabindex="-1" hidden>
+              <div class="q-head"><span class="q-tag">Quarantine</span><span id="q-file"></span></div>
+              <p class="q-lede">This file was not loaded. Nothing from it appears in the report.</p>
+              <ol id="q-errors"></ol>
+              <button class="btn btn-line btn-sm" type="button" id="q-dismiss">Dismiss</button>
+            </div>
+
+            <div class="samples">
+              <p class="label">Format examples · synthetic</p>
+              <ul id="samples"></ul>
+              <p class="samples-note" id="samples-note" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== dossier -->
+    <div class="dossier" id="dossier" hidden>
+      <nav class="side" aria-label="Report sections">
+        <p class="side-title">Dossier</p>
+        <p class="side-run" id="side-run"></p>
+        <ol id="side-list"></ol>
+      </nav>
+      <div class="sheets" id="sheets"></div>
+    </div>
+  </main>
+
+  <script src="js/core.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/report.js" defer></script>
+</body>
+</html>

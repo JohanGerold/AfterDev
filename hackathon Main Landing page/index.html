@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfterDev · Can you keep running your app after your developer leaves?</title>
+<meta name="description" content="Before you make the final payment, AfterDev runs your app as two isolated copies, with your developer and without them, and tells you in plain English what actually happened.">
+<meta name="theme-color" content="#183e36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23183e36'/%3E%3Cpath d='M6 12V6h6M20 6h6v6M26 20v6h-6M12 26H6v-6M12 20l8-8' stroke='%23efeadf' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body class="landing">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="cursor" aria-hidden="true"><div class="cursor-x"></div><div class="cursor-ring"><span class="cursor-label"></span></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ======= SHARED SVG DEFS ======= -->
+<svg class="defs-svg" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- QR (synthetic, illustrative): JS fills the path -->
+    <symbol id="qr-sym" viewBox="-2 -2 25 25"><rect x="-2" y="-2" width="25" height="25" fill="#efeadf" stroke="none"/><path class="qr-path" d="" fill="#101916" stroke="none"/></symbol>
+
+    <symbol id="throw" viewBox="0 0 200 120">
+      <g stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path fill="currentColor" opacity=".13" d="M20 28L118 4l62 36v50l-98 24-62-36Z"/>
+        <path d="M20 28L118 4l62 36v50l-98 24-62-36ZM20 28l62 36 98-24M82 64v50M20 53l62 36 98-24M44 22l62 36v50M55 19l62 36v50M92 10l62 36v50M103 8l62 36v50"/>
+        <path stroke-dasharray="2 4" d="M20 40l62 36 98-24M20 66l62 36 98-24"/>
+      </g>
+    </symbol>
+    <!-- Hero: storefront phone + receipt, line drawn -->
+    <symbol id="sym-phone" viewBox="0 0 520 780">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
+        <!-- phone body -->
+        <rect x="110" y="50" width="300" height="680" rx="30" stroke-width="1.8"/>
+        <rect x="122" y="62" width="276" height="656" rx="22" opacity=".35"/>
+        <path d="M232 76h56" stroke-width="3" stroke-linecap="round"/>
+        <!-- header -->
+        <path d="M140 94v-8h8M166 86h8v8M174 94v0" stroke-width="1.2"/>
+        <text x="184" y="95" class="svg-mono" font-size="9.5">URBANCRAFT STORE</text>
+        <path d="M352 88h6l4 14h16l4-10h-22" stroke-width="1.2"/><circle cx="364" cy="108" r="2"/><circle cx="378" cy="108" r="2"/>
+        <path d="M140 122H380" opacity=".5"/>
+        <use href="#throw" x="140" y="136" width="240" height="140"/>
+        <text x="140" y="304" class="svg-mono" font-size="9.5">HANDLOOM THROW · INDIGO</text>
+        <text x="140" y="326" class="svg-mono" font-size="15" font-weight="500">INR 1,499.00</text>
+        <path d="M140 342h190M140 354h130" opacity=".4"/>
+        <!-- QR -->
+        <path d="M171 382v-10h10M349 382v-10h-10M171 540v10h10M349 540v10h-10" stroke-width="1.8"/>
+        <use href="#qr-sym" x="181" y="382" width="158" height="158"/>
+        <!-- pay button -->
+        <rect x="140" y="640" width="240" height="46" rx="3"/>
+        <text x="260" y="668" text-anchor="middle" class="svg-mono" font-size="10.5" font-weight="500">PAY WITH UPI</text>
+        <path d="M236 708h48" stroke-width="3" stroke-linecap="round"/>
+        <!-- receipt -->
+        <g transform="translate(22 -24) scale(.97)">
+          <path d="M340 300H500V600l-10 12-10-12-10 12-10-12-10 12-10-12-10 12-10-12-10 12-10-12-10 12-10-12-10 12-10-12-10 12-10-12Z" fill="var(--sym-bg, none)" stroke-width="1.6"/>
+          <text x="352" y="324" class="svg-mono" font-size="9">RECEIPT #0412</text>
+          <text x="352" y="338" class="svg-mono" font-size="7.5" opacity=".7">12:04:31 · ORDER</text>
+          <path d="M352 348H488" stroke-dasharray="3 3" opacity=".6"/>
+          <path d="M352 366h70M464 366h24M352 384h54M464 384h24M352 402h82M464 402h24" opacity=".6"/>
+          <path d="M352 420H488" stroke-dasharray="3 3" opacity=".6"/>
+          <text x="352" y="442" class="svg-mono" font-size="9" font-weight="500">TOTAL</text>
+          <text x="488" y="442" text-anchor="end" class="svg-mono" font-size="9" font-weight="500">1,499.00</text>
+          <path d="M352 560v28M356 560v28M361 560v28M367 560v28M370 560v28M377 560v28M381 560v28M388 560v28M392 560v28M399 560v28M403 560v28M410 560v28M414 560v28M421 560v28M427 560v28M431 560v28M438 560v28M442 560v28M449 560v28M453 560v28M459 560v28M463 560v28M470 560v28M476 560v28M480 560v28" stroke-width="1.2"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- Story: storefront card 260 x 380 -->
+    <symbol id="sym-store" viewBox="0 0 260 380">
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="1" y="1" width="258" height="378" rx="14" fill="var(--sym-bg, none)"/>
+        <path d="M1 40H259" opacity=".45"/>
+        <path d="M16 20v-6h6M30 14h6v6" stroke-width="1.2"/>
+        <text x="46" y="24" class="svg-mono" font-size="9">URBANCRAFT STORE</text>
+        <path d="M226 14h5l3 11h12l3-8h-17" stroke-width="1.2"/>
+        <use href="#throw" x="16" y="50" width="228" height="104"/>
+        <text x="16" y="168" class="svg-mono" font-size="9">HANDLOOM THROW · INDIGO</text>
+        <text x="16" y="186" class="svg-mono" font-size="12" font-weight="500">INR 1,499.00</text>
+        <path d="M82 196v-6h6M178 190h6v6M184 292v6h-6M88 298h-6v-6" stroke-width="1.6"/>
+        <use href="#qr-sym" x="86" y="196" width="88" height="88"/>
+        <text x="130" y="308" text-anchor="middle" class="svg-mono" font-size="7.6" opacity=".8">PAY TO · buyer-store@testupi</text>
+        <rect x="16" y="326" width="228" height="38" rx="2"/>
+        <text x="130" y="349" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="500">PAY WITH UPI</text>
+      </g>
+    </symbol>
+
+    <linearGradient id="beam-grad" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#efeadf" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#efeadf" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#efeadf" stop-opacity="0.5"/>
+    </linearGradient>
+    <clipPath id="beam-clip"><rect id="beam-rect" x="0" y="0" width="150" height="680"/></clipPath>
+  </defs>
+</svg>
+
+<!-- ======= NAV ======= -->
+<header class="nav" data-nav>
+  <a class="brand" href="index.html" aria-label="AfterDev, home">
+    <svg class="brand-mark" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9V2h7M17 2h7v7M24 17v7h-7M9 24H2v-7"/><path d="M9 17L17 9"/></svg>
+    <span>AfterDev</span>
+  </a>
+  <nav aria-label="Primary">
+    <div class="nav-links">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#traps">The traps</a>
+      <a href="report.html">Report</a>
+    </div>
+  </nav>
+  <a class="btn btn-line btn-sm nav-cta" href="check.html">Check my app <span class="arrow" aria-hidden="true">→</span></a>
+</header>
+
+<main id="main">
+
+<!-- ======= 00 HERO ======= -->
+<section class="hero cv-cobalt" id="top" data-hero aria-labelledby="hero-title">
+  <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span><span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+
+  <div class="wrap hero-inner">
+    <div class="hero-main">
+      <div class="hero-copy">
+        <h1 class="hero-title" id="hero-title" data-split>THE DEMO<br>ALWAYS<br><em class="t-serif">works.</em></h1>
+        <div class="hero-lower">
+          <p class="lede hero-sub" data-reveal style="--d:70ms">AfterDev tests your app with your developer, and without them, before you make the final payment.</p>
+          <div class="hero-cta" data-reveal style="--d:110ms">
+            <a class="btn btn-primary btn-lg" href="check.html" data-magnetic data-cursor="Go">Check my app <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-line btn-lg" href="#traps" data-magnetic="0.2">See the traps</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal style="--d:80ms">
+        <div class="hv" data-xray aria-hidden="true">
+          <div class="hv-px">
+            <svg class="hv-svg hv-base" viewBox="0 0 520 780" preserveAspectRatio="xMidYMid meet" focusable="false">
+              <use href="#sym-phone"/>
+              <text x="260" y="574" text-anchor="middle" class="svg-mono" font-size="8.5" opacity=".75">PAY TO</text>
+              <text x="260" y="596" text-anchor="middle" class="svg-mono" font-size="13" font-weight="500">buyer-store@testupi</text>
+            </svg>
+            <div class="xr-win">
+              <div class="xr-inner">
+                <svg class="hv-svg hv-x" viewBox="0 0 520 780" preserveAspectRatio="xMidYMid meet" focusable="false">
+                  <use href="#sym-phone"/>
+                  <g class="svg-mono" font-size="11">
+                    <rect x="145" y="144" width="225" height="125" fill="#0b0b0c" fill-opacity=".78"/>
+                    <text x="156" y="181">ORDER #0412</text>
+                    <text x="156" y="208">1 × Handloom throw</text>
+                    <text x="156" y="235">Total INR 1,499.00</text>
+                    <text x="365" y="435">RECEIPT</text>
+                    <text x="365" y="453">Delivery pending</text>
+                  </g>
+                  <g fill="none" stroke="#ff3d1f" stroke-width="2">
+                    <path d="M165 366h-0v-12h12M355 354h12v12M365 556v12h-12M165 556v12h12" opacity="0"/>
+                    <rect x="168" y="369" width="184" height="184" stroke-dasharray="5 4"/>
+                    <path d="M398 604V742" stroke-width="1.2"/>
+                    <rect x="110" y="742" width="300" height="28" fill="#ff3d1f" stroke="none"/>
+                  </g>
+                  <text x="260" y="574" text-anchor="middle" class="svg-mono" font-size="8.5" fill="#ff3d1f">PAY TO · DECODED</text>
+                  <text x="260" y="596" text-anchor="middle" class="svg-mono" font-size="13" font-weight="500" fill="#ff3d1f">dev-agency@testupi</text>
+                  <text x="260" y="614" text-anchor="middle" class="svg-mono" font-size="7.2" fill="#ff3d1f" opacity=".85">upi://pay?pa=dev-agency@testupi&amp;cu=INR</text>
+                  <text x="260" y="760" text-anchor="middle" class="svg-mono" font-size="9" font-weight="500" fill="#efeadf">TRAP 01 · PAYEE ≠ buyer-store@testupi</text>
+                  <text x="14" y="296" class="svg-mono" font-size="8" fill="#ff3d1f">R-05</text>
+                  <path d="M14 302h46" stroke="#ff3d1f" stroke-width="1"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <span class="hv-coord hv-coord-b">Move or tap to scan</span>
+        </div>
+        <p class="sr-only">Sample checkout. The scanner reveals a different payee in the illustrated QR code, dev-agency@testupi instead of buyer-store@testupi.</p>
+      </div>
+    </div>
+
+
+  </div>
+</section>
+
+<!-- ======= STATEMENT MARQUEE ======= -->
+<section class="marq cv-ink" aria-label="What AfterDev watches: payments, receipts, orders, access">
+  <div class="marq-row marq-big" data-marq="-1" aria-hidden="true">
+    <div class="marq-track">
+      <span class="marq-set"><span>PAYMENTS</span><span>RECEIPTS</span><span>ORDERS</span><span>ACCESS</span><span>PAYMENTS</span><span>RECEIPTS</span><span>ORDERS</span><span>ACCESS</span></span>
+      <span class="marq-set"><span>PAYMENTS</span><span>RECEIPTS</span><span>ORDERS</span><span>ACCESS</span><span>PAYMENTS</span><span>RECEIPTS</span><span>ORDERS</span><span>ACCESS</span></span>
+    </div>
+  </div>
+  <div class="marq-row marq-mono" data-marq="1" aria-hidden="true">
+    <div class="marq-track">
+      <span class="marq-set"><span>COPY A</span><span>COPY B</span><span>MAIL SINK</span><span>CALLBACK SINK</span><span>RESTART CHECK</span><span>SINK-A :7101</span><span>SINK-B :7102</span><span>NOT TESTED IS LISTED TOO</span></span>
+      <span class="marq-set"><span>COPY A</span><span>COPY B</span><span>MAIL SINK</span><span>CALLBACK SINK</span><span>RESTART CHECK</span><span>SINK-A :7101</span><span>SINK-B :7102</span><span>NOT TESTED IS LISTED TOO</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 01 STORY (PINNED) ======= -->
+<section class="story cv-cobalt" id="how" data-story aria-labelledby="story-title">
+  <div class="story-pin">
+    <div class="story-bg-ink" aria-hidden="true"></div>
+    <div class="story-grid blueprint" aria-hidden="true"></div>
+    <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span><span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+
+    <div class="wrap story-inner">
+      <div class="sr-only">
+        <h2 class="sr-only" id="story-title">How an AfterDev inspection plays out, in four chapters</h2>
+      </div>
+
+      <div class="story-body">
+        <div class="story-rail" aria-hidden="true">
+          <div class="rail-line"><i class="rail-fill"></i></div>
+          <ol class="rail-ticks">
+            <li class="rail-tick is-on"><span>01</span></li>
+            <li class="rail-tick"><span>02</span></li>
+            <li class="rail-tick"><span>03</span></li>
+            <li class="rail-tick"><span>04</span></li>
+          </ol>
+        </div>
+
+        <div class="story-text">
+          <div class="num-win" aria-hidden="true"><div class="num-col"><span>01</span><span>02</span><span>03</span><span>04</span></div></div>
+          <div class="ch-stack">
+            <article class="ch is-on" data-ch="0">
+              <h3 class="ch-title"><span class="line"><span class="line-inner">ONE STOREFRONT.</span></span><span class="line"><span class="line-inner" style="--d:90ms"><em class="t-serif">Everything green.</em></span></span></h3>
+              <p class="ch-body">In the demo the storefront does everything right. The QR scans, the order lands, the confirmation screen glows. Nothing looks wrong. Yet.</p>
+            </article>
+            <article class="ch" data-ch="1">
+              <h3 class="ch-title"><span class="line"><span class="line-inner">THE DEVELOPER</span></span><span class="line"><span class="line-inner" style="--d:90ms"><em class="t-serif">leaves.</em></span></span></h3>
+              <p class="ch-body">AfterDev runs the same build as two isolated copies. Copy A keeps the agency's accounts connected. Copy B has them removed: only your accounts are left.</p>
+            </article>
+            <article class="ch" data-ch="2">
+              <h3 class="ch-title"><span class="line"><span class="line-inner">THE INSPECTION</span></span><span class="line"><span class="line-inner" style="--d:90ms"><em class="t-serif">runs twice.</em></span></span></h3>
+              <p class="ch-body">Observers outside the app, a mail sink, a payment callback sink and a restart check, record what really happened. The app's own screen is never trusted.</p>
+            </article>
+            <article class="ch" data-ch="3">
+              <h3 class="ch-title"><span class="line"><span class="line-inner">THE VERDICT.</span></span><span class="line"><span class="line-inner" style="--d:90ms"><em class="t-serif">In plain English.</em></span></span></h3>
+              <p class="ch-body">Every failed check is listed with what was not tested. Treat it as a repair request, then decide about the final payment yourself.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="scene-wrap">
+          <svg class="scene" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <!-- baseline + dimension ticks -->
+            <g class="sc-line" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M40 624H960" opacity=".5"/>
+              <path d="M40 618v12M500 618v12M960 618v12" opacity=".6"/>
+              <path d="M40 624H960" stroke-dasharray="1 11" stroke-width="5" opacity=".28"/>
+            </g>
+            <text x="40" y="650" class="svg-mono" font-size="10" opacity=".6">0 · ORIGIN</text>
+            <text x="500" y="650" text-anchor="middle" class="svg-mono" font-size="10" opacity=".6">BUILD sha256:ca5c52a3…</text>
+            <text x="960" y="650" text-anchor="end" class="svg-mono" font-size="10" opacity=".6">1000</text>
+
+            <!-- chapter 1: ok flags -->
+            <g id="ok-flags" class="ok-flags">
+              <g transform="translate(70 230)"><rect width="190" height="30" fill="none" stroke="#46e0a0" stroke-width="1.5"/><text x="95" text-anchor="middle" y="20" class="svg-mono" font-size="10" fill="#46e0a0">QR code detected</text><path d="M190 15H300" stroke="#46e0a0" stroke-dasharray="3 4" opacity=".7"/></g>
+              <g transform="translate(70 290)"><rect width="190" height="30" fill="none" stroke="#46e0a0" stroke-width="1.5"/><text x="95" text-anchor="middle" y="20" class="svg-mono" font-size="10" fill="#46e0a0">Order confirmed</text><path d="M190 15H300" stroke="#46e0a0" stroke-dasharray="3 4" opacity=".7"/></g>
+              <g transform="translate(740 230)"><rect width="190" height="30" fill="none" stroke="#46e0a0" stroke-width="1.5"/><text x="95" text-anchor="middle" y="20" class="svg-mono" font-size="10" fill="#46e0a0">Receipt sent</text><path d="M0 15H-110" stroke="#46e0a0" stroke-dasharray="3 4" opacity=".7"/></g>
+              <g transform="translate(740 290)"><rect width="190" height="30" fill="none" stroke="#46e0a0" stroke-width="1.5"/><text x="95" text-anchor="middle" y="20" class="svg-mono" font-size="10" fill="#46e0a0">Checkout complete</text><path d="M0 15H-110" stroke="#46e0a0" stroke-dasharray="3 4" opacity=".7"/></g>
+            </g>
+
+            <!-- COPY A base -->
+            <g id="sc-a" class="sc-copy"><g transform="translate(370 120)">
+              <g id="tag-a" class="sc-tag"><text x="0" y="-36" class="svg-mono" font-size="14" font-weight="500">COPY A</text><text x="0" y="-20" class="svg-mono" font-size="9.5" opacity=".75">WITH YOUR DEVELOPER</text><path d="M0 -10H260" stroke="currentColor" stroke-width="1" opacity=".5"/></g>
+              <use href="#sym-store" x="0" y="0" width="260" height="380" class="sc-store"/>
+              <g id="nodes-a" class="sc-nodes" fill="none" stroke="currentColor" stroke-width="1.3">
+                <path d="M60 380V420M200 380V420"/>
+                <rect x="0" y="420" width="120" height="34"/><rect x="140" y="420" width="120" height="34"/>
+                <text x="60" y="441" text-anchor="middle" class="svg-mono" font-size="9" stroke="none" fill="currentColor">AGENCY SMTP</text>
+                <text x="200" y="441" text-anchor="middle" class="svg-mono" font-size="9" stroke="none" fill="currentColor">AGENCY UPI</text>
+                <circle cx="60" cy="400" r="3" fill="currentColor" class="sc-pulse"/><circle cx="200" cy="400" r="3" fill="currentColor" class="sc-pulse sc-pulse-2"/>
+                <text x="130" y="476" text-anchor="middle" class="svg-mono" font-size="8.5" stroke="none" fill="currentColor" opacity=".7">AGENCY ACCOUNTS CONNECTED</text>
+              </g>
+            </g></g>
+
+            <!-- COPY B base -->
+            <g id="sc-b" class="sc-copy"><g transform="translate(370 120)">
+              <g id="tag-b" class="sc-tag"><text x="0" y="-36" class="svg-mono" font-size="14" font-weight="500">COPY B</text><text x="0" y="-20" class="svg-mono" font-size="9.5" opacity=".75">ONLY YOU</text><path d="M0 -10H260" stroke="currentColor" stroke-width="1" opacity=".5"/></g>
+              <use href="#sym-store" x="0" y="0" width="260" height="380" class="sc-store"/>
+              <g id="nodes-b" class="sc-nodes sc-ghost" fill="none" stroke="currentColor" stroke-width="1.3">
+                <path d="M60 380V396M200 380V396" stroke-dasharray="3 3"/>
+                <rect x="0" y="420" width="120" height="34" stroke-dasharray="4 4"/><rect x="140" y="420" width="120" height="34" stroke-dasharray="4 4"/>
+                <text x="60" y="441" text-anchor="middle" class="svg-mono" font-size="9" stroke="none" fill="currentColor" opacity=".55">AGENCY SMTP</text>
+                <text x="200" y="441" text-anchor="middle" class="svg-mono" font-size="9" stroke="none" fill="currentColor" opacity=".55">AGENCY UPI</text>
+                <path d="M52 392l16 16M68 392l-16 16M192 392l16 16M208 392l-16 16" stroke-width="2"/>
+                <text x="130" y="476" text-anchor="middle" class="svg-mono" font-size="8.5" stroke="none" fill="currentColor" opacity=".7">AGENCY ACCESS REMOVED</text>
+              </g>
+            </g></g>
+
+            <!-- X-RAY overlay (clipped to beam) -->
+            <g clip-path="url(#beam-clip)">
+              <rect x="0" y="0" width="1000" height="680" fill="#0b0b0c" opacity=".93"/>
+              <g class="sc-xgrid" fill="none" stroke="#efeadf" stroke-width="1" opacity=".1"><path d="M0 100H1000M0 200H1000M0 300H1000M0 400H1000M0 500H1000M0 600H1000"/></g>
+              <g id="sx-a" class="sc-copy"><g transform="translate(370 120)"><use href="#sym-store" x="0" y="0" width="260" height="380" class="sc-xstore"/></g></g>
+              <g id="sx-b" class="sc-copy"><g transform="translate(370 120)"><use href="#sym-store" x="0" y="0" width="260" height="380" class="sc-xstore"/></g></g>
+            </g>
+
+            <!-- beam visuals -->
+            <g id="beam-vis" class="beam-vis" fill="none" stroke="#efeadf">
+              <rect x="0" y="0" width="150" height="680" fill="url(#beam-grad)" stroke="none"/>
+              <path d="M0 0V680M150 0V680" stroke-width="1.2"/>
+              <path d="M0 40h14M136 40h14M0 640h14M136 640h14" stroke-width="1.2"/>
+              <text x="75" y="24" text-anchor="middle" class="svg-mono" font-size="9" stroke="none" fill="#efeadf">X-RAY</text>
+            </g>
+
+            <!-- flags revealed after the beam passes -->
+            <g id="sf-a" class="sc-copy"><g transform="translate(370 120)">
+              <g id="fl-a0" class="fl"><rect x="82" y="192" width="96" height="96" fill="none" stroke="#ff3d1f" stroke-width="2" stroke-dasharray="5 4"/></g>
+              <g id="fl-a1" class="fl"><rect x="10" y="296" width="240" height="18" fill="#0b0b0c" stroke="#ff3d1f" stroke-width="1.4"/><text x="130" y="309" text-anchor="middle" class="svg-mono" font-size="9" fill="#ff3d1f" font-weight="500">PAYEE dev-agency@testupi</text></g>
+              <g id="fl-a2" class="fl"><rect x="16" y="62" width="150" height="20" fill="#0b0b0c" stroke="#efeadf" stroke-width="1.3"/><text x="24" y="76" class="svg-mono" font-size="9" fill="#efeadf">RECEIPTS 1 · MAIL SINK</text></g>
+              <g id="fl-a3" class="fl"><rect x="16" y="90" width="196" height="20" fill="#0b0b0c" stroke="#ff3d1f" stroke-width="1.4"/><text x="24" y="104" class="svg-mono" font-size="9" fill="#ff3d1f" font-weight="500">ORDERS AFTER RESTART 0</text></g>
+            </g></g>
+            <g id="sf-b" class="sc-copy"><g transform="translate(370 120)">
+              <g id="fl-b0" class="fl"><rect x="82" y="192" width="96" height="96" fill="none" stroke="#ff3d1f" stroke-width="2" stroke-dasharray="5 4"/></g>
+              <g id="fl-b1" class="fl"><rect x="10" y="296" width="240" height="18" fill="#0b0b0c" stroke="#ff3d1f" stroke-width="1.4"/><text x="130" y="309" text-anchor="middle" class="svg-mono" font-size="9" fill="#ff3d1f" font-weight="500">PAYEE dev-agency@testupi</text></g>
+              <g id="fl-b2" class="fl"><rect x="16" y="62" width="150" height="20" fill="#0b0b0c" stroke="#ff3d1f" stroke-width="1.4"/><text x="24" y="76" class="svg-mono" font-size="9" fill="#ff3d1f" font-weight="500">RECEIPTS 0 · MAIL SINK</text></g>
+              <g id="fl-b3" class="fl"><rect x="16" y="90" width="196" height="20" fill="#0b0b0c" stroke="#ff3d1f" stroke-width="1.4"/><text x="24" y="104" class="svg-mono" font-size="9" fill="#ff3d1f" font-weight="500">ORDERS AFTER RESTART 0</text></g>
+            </g></g>
+          </svg>
+
+          <ul class="readouts" aria-label="Observer readouts for the sample inspection">
+            <li class="ro"><span class="ro-g" aria-hidden="true">≠</span><span>PAYEE <b>dev-agency@testupi</b> ≠ buyer-store@testupi</span></li>
+            <li class="ro"><span class="ro-g" aria-hidden="true">≠</span><span>RECEIPTS <b>A:1 · B:0</b></span></li>
+            <li class="ro"><span class="ro-g" aria-hidden="true">0</span><span>ORDERS AFTER RESTART <b>0</b></span></li>
+          </ul>
+
+          <div class="verdict-stamp" aria-hidden="true">
+            <span class="vs-top">VERDICT · SAMPLE BUILD 0412</span>
+            <span class="vs-main">FIX THESE ISSUES<br>BEFORE PAYING</span>
+            <span class="vs-sub">R-05 · R-02 · R-01 · TREAT AS A REPAIR REQUEST</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 02 FIGURES ======= -->
+<section class="section figures cv-bone" id="figures" aria-labelledby="fig-title">
+  <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="sec-head fig-head">
+      <h2 class="t-display fig-h" id="fig-title" data-split>THE FINAL INVOICE<br>IS WHERE IT <em class="t-serif">hurts.</em></h2>
+      <p class="lede" data-reveal style="--d:200ms">Projects slip, budgets stretch and payments get redirected. These are industry-wide figures. They say nothing about any one developer.</p>
+    </header>
+
+    <div class="fig-grid">
+      <figure class="fig fig-1" data-reveal>
+        <div class="fig-top"><span class="label">FBI IC3 · 2025</span></div>
+        <p class="fig-num t-display"><span data-count="3.05" data-dec="2" data-prefix="$" data-suffix="B">$3.05B</span></p>
+        <div class="dim" aria-hidden="true"><span>lost</span></div>
+        <figcaption>In reported losses from business email compromise.<cite><a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=26" target="_blank" rel="noopener noreferrer">FBI Internet Crime Complaint Center (IC3), 2025. ↗</a></cite></figcaption>
+      </figure>
+      <figure class="fig fig-2" data-reveal style="--d:120ms">
+        <div class="fig-top"><span class="label">STANDISH CHAOS</span></div>
+        <p class="fig-num t-display"><span data-count="69" data-dec="0" data-suffix="%">69%</span></p>
+        <div class="dim" aria-hidden="true"><span>miss</span></div>
+        <figcaption>Of projects were challenged or failed in the 2020 study.<cite><a href="https://budgetoverrun.com/studies/chaos-report-by-year" target="_blank" rel="noopener noreferrer">Standish CHAOS 2020 via BudgetOverrun. ↗</a></cite></figcaption>
+      </figure>
+      <figure class="fig fig-3" data-reveal style="--d:80ms">
+        <div class="fig-top"><span class="label">RBI · FY 2024-25</span></div>
+        <p class="fig-num t-display"><span data-count="13516" data-dec="0" data-group="1">13,516</span></p>
+        <div class="dim" aria-hidden="true"><span>cases</span></div>
+        <figcaption>Card and internet fraud cases reported.<cite><a href="https://api.sci.gov.in/supremecourt/2025/34877/34877_2025_7_1501_69830_Judgement_07-Apr-2026.pdf#page=18" target="_blank" rel="noopener noreferrer">RBI 2024–25 via Supreme Court of India. ↗</a></cite></figcaption>
+      </figure>
+      <figure class="fig fig-4" data-reveal style="--d:200ms">
+        <div class="fig-top"><span class="label">MCKINSEY</span></div>
+        <p class="fig-num t-display"><span data-count="45" data-dec="0" data-suffix="%">45%</span></p>
+        <div class="dim" aria-hidden="true"><span>over</span></div>
+        <figcaption>Average cost overrun on large IT projects.<cite><a href="https://www.mckinsey.com/~/media/McKinsey/dotcom/client_service/BTO/PDF/MOBT_27_Delivering_large-scale_IT_projects_on_time_budget_and_value#page=1" target="_blank" rel="noopener noreferrer">McKinsey &amp; Company. ↗</a></cite></figcaption>
+      </figure>
+    </div>
+    <p class="fig-foot" data-reveal><span class="stamp stamp-neutral"><svg class="gl" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v5M6 9.5v.5"/></svg>Industry figures, not AfterDev results.</span><span class="label">Sources are linked above. None describes AfterDev or any developer.</span></p>
+  </div>
+</section>
+
+<!-- ======= 03 TRAPS (HORIZONTAL PIN) ======= -->
+<section class="traps cv-ink" id="traps" data-traps aria-labelledby="traps-title">
+  <div class="traps-pin">
+    <div class="traps-track">
+      <div class="traps-intro">
+        <h2 class="t-display traps-h" id="traps-title">FOUR WAYS<br>A DEMO <em class="t-serif">lies.</em></h2>
+        <p class="lede">Each one passes a quick look. Each one shows itself only when the agency's access is gone, or the app restarts.</p>
+        <p class="label traps-hint" aria-hidden="true">Scroll to move through the traps <span class="hint-arrow">→</span></p>
+      </div>
+
+      <!-- TRAP 01 -->
+      <article class="trap" id="trap-1" aria-labelledby="trap-1-title" data-cursor="Scan">
+        <span class="trap-num" aria-hidden="true" data-trap-num>01</span>
+        <div class="trap-info">
+          <p class="trap-code"><span class="label">TRAP-01 · PAYEE_HIJACK</span><span class="stamp stamp-fail"><svg class="gl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>R-05 · BOTH_FAIL</span></p>
+          <h3 class="trap-title" id="trap-1-title">PAYEE<br><em class="t-serif">hijack</em></h3>
+          <p class="trap-desc">The UPI QR quietly pays <code>dev-agency@testupi</code> instead of <code>buyer-store@testupi</code>.</p>
+          <div class="trap-cmp">
+            <div class="cmp cmp-demo"><p class="label">What the demo shows</p><p>A friendly checkout. A QR that scans. The label under it says your store's name.</p></div>
+            <div class="cmp cmp-seen"><p class="label">What AfterDev sees</p><p>The decoded QR points at a different payee in both copies. Treat it as a repair request.</p></div>
+          </div>
+        </div>
+        <div class="trap-viz panel" data-viz="qr">
+          <div class="panel-head"><span>LIVE SAMPLE · SYNTHETIC QR</span><span>R-05</span></div>
+          <div class="viz-body qr-body">
+            <div class="qr-frame">
+              <svg class="qr-svg" id="qr-svg" viewBox="0 0 252 252" aria-hidden="true" focusable="false"></svg>
+              <span class="qr-scanline" id="qr-scan" aria-hidden="true"></span>
+              <span class="qr-box" id="qr-box" aria-hidden="true"></span>
+            </div>
+            <div class="qr-out">
+              <p class="label">Decoded QR payload</p>
+              <p class="uri" id="qr-decode" aria-live="polite"><span class="uri-dim">upi://pay?pa=</span><span class="uri-hide">••••••••••••••••</span></p>
+              <p class="qr-exp"><span class="label">Expected payee</span><span class="mono-v">buyer-store@testupi</span></p>
+              <button class="btn btn-solid btn-sm" type="button" id="qr-btn" aria-pressed="false" data-cursor="Scan">Scan this QR</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- TRAP 02 -->
+      <article class="trap" id="trap-2" aria-labelledby="trap-2-title" data-cursor="Drag">
+        <span class="trap-num" aria-hidden="true" data-trap-num>02</span>
+        <div class="trap-info">
+          <p class="trap-code"><span class="label">TRAP-02 · AGENCY_FALLBACK</span><span class="stamp stamp-fail"><svg class="gl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>R-02 · CLIENT_GAP</span></p>
+          <h3 class="trap-title" id="trap-2-title">AGENCY<br><em class="t-serif">fallback</em></h3>
+          <p class="trap-desc">Emails and payments only work through the agency's accounts. Copy A passes. Copy B fails.</p>
+          <div class="trap-cmp">
+            <div class="cmp cmp-demo"><p class="label">What the demo shows</p><p>A receipt email arrives. Everything is connected, so everything works.</p></div>
+            <div class="cmp cmp-seen"><p class="label">What AfterDev sees</p><p>With the agency's access removed, the mail sink records nothing. The gap sits on your side.</p></div>
+          </div>
+        </div>
+        <div class="trap-viz panel" data-viz="fallback">
+          <div class="panel-head"><span>LIVE SAMPLE · MAIL PATH</span><span>R-02</span></div>
+          <div class="viz-body">
+            <svg class="fb-svg" id="fb-svg" viewBox="0 0 480 270" aria-hidden="true" focusable="false">
+              <g fill="none" stroke="currentColor" stroke-width="1.4">
+                <rect x="14" y="90" width="90" height="80" class="fb-box"/>
+                <rect x="195" y="90" width="100" height="80" class="fb-box fb-agency"/>
+                <rect x="376" y="90" width="90" height="80" class="fb-box"/>
+                <path d="M104 130H195" class="fb-wire"/><path d="M295 130H376" class="fb-wire fb-wire-2"/>
+                <path d="M14 70h8M14 70v8M104 70h-8M104 70v8" opacity=".5"/>
+              </g>
+              <g class="svg-txt">
+                <text x="59" y="126" text-anchor="middle" class="svg-mono" font-size="10">THE APP</text><text x="59" y="142" text-anchor="middle" class="svg-mono" font-size="8" opacity=".6">checkout</text>
+                <text x="245" y="126" text-anchor="middle" class="svg-mono" font-size="10">AGENCY SMTP</text><text x="245" y="142" text-anchor="middle" class="svg-mono" font-size="8" opacity=".6">dev-agency</text>
+                <text x="421" y="126" text-anchor="middle" class="svg-mono" font-size="10">MAIL SINK</text><text x="421" y="142" text-anchor="middle" class="svg-mono" font-size="8" opacity=".6">observer</text>
+              </g>
+              <g class="fb-env" transform="translate(112 118)"><g class="fb-env-i"><rect width="26" height="17" fill="#0b0b0c" stroke="currentColor" stroke-width="1.4"/><path d="M0 0l13 9 13-9" fill="none" stroke="currentColor" stroke-width="1.4"/></g></g>
+              <g class="fb-cut" fill="none" stroke="#ff3d1f" stroke-width="2.4"><path d="M222 100l46 60M268 100l-46 60"/></g>
+              <text class="fb-cut-t svg-mono" x="245" y="192" text-anchor="middle" font-size="9" fill="#ff3d1f" font-weight="500">ACCESS REMOVED</text>
+              <text x="421" y="198" text-anchor="middle" class="svg-mono" font-size="9" opacity=".7">RECEIPTS</text>
+              <text x="421" y="236" text-anchor="middle" class="fb-count" id="fb-count" font-size="34">1</text>
+            </svg>
+            <p class="viz-readout" id="fb-ro" aria-live="polite">COPY A · agency connected · receipts 1 · PASS</p>
+            <button class="btn btn-solid btn-sm" type="button" id="fb-btn" aria-pressed="false">Remove agency access</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- TRAP 03 -->
+      <article class="trap" id="trap-3" aria-labelledby="trap-3-title" data-cursor="Drag">
+        <span class="trap-num" aria-hidden="true" data-trap-num>03</span>
+        <div class="trap-info">
+          <p class="trap-code"><span class="label">TRAP-03 · FAKE_SUCCESS</span><span class="stamp stamp-fail"><svg class="gl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>R-02 · BOTH_FAIL</span></p>
+          <h3 class="trap-title" id="trap-3-title">FAKE<br><em class="t-serif">success</em></h3>
+          <p class="trap-desc">The screen announces a payment and an email. Nothing was sent. Nothing settled.</p>
+          <div class="trap-cmp">
+            <div class="cmp cmp-demo"><p class="label">What the demo shows</p><p>"Payment received, email sent!" in bold, friendly type.</p></div>
+            <div class="cmp cmp-seen"><p class="label">What AfterDev sees</p><p>Zero messages at the mail sink. Zero hits at the callback sink. The screen is not evidence.</p></div>
+          </div>
+        </div>
+        <div class="trap-viz panel" data-viz="fake">
+          <div class="panel-head"><span>LIVE SAMPLE · CHECKOUT + OBSERVERS</span><span>R-02</span></div>
+          <div class="viz-body fs-body">
+            <div class="fs-phone">
+              <p class="fs-bar">CHECKOUT · URBANCRAFT STORE</p>
+              <p class="fs-item">Handloom throw · <b>INR 1,499.00</b></p>
+              <button class="btn btn-solid btn-sm" type="button" id="fs-pay">Pay with UPI</button>
+              <p class="fs-toast" id="fs-toast" role="status" aria-live="polite"></p>
+            </div>
+            <div class="fs-obs">
+              <div class="obs"><span class="label">Mail sink :7102</span><b id="fs-mail">0</b><span class="obs-u">messages</span></div>
+              <div class="obs"><span class="label">Callback sink</span><b id="fs-cb">0</b><span class="obs-u">hits</span></div>
+            </div>
+            <ol class="fs-log" id="fs-log" aria-label="Observer log"><li class="fs-idle">T+0.0s · waiting for a payment attempt</li></ol>
+          </div>
+        </div>
+      </article>
+
+      <!-- TRAP 04 -->
+      <article class="trap" id="trap-4" aria-labelledby="trap-4-title" data-cursor="Drag">
+        <span class="trap-num" aria-hidden="true" data-trap-num>04</span>
+        <div class="trap-info">
+          <p class="trap-code"><span class="label">TRAP-04 · FORGETFUL_STORAGE</span><span class="stamp stamp-fail"><svg class="gl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>R-01 · BOTH_FAIL</span></p>
+          <h3 class="trap-title" id="trap-4-title">FORGETFUL<br><em class="t-serif">storage</em></h3>
+          <p class="trap-desc">Orders live in memory. The first restart wipes every one of them.</p>
+          <div class="trap-cmp">
+            <div class="cmp cmp-demo"><p class="label">What the demo shows</p><p>A tidy order list that fills up as you click around.</p></div>
+            <div class="cmp cmp-seen"><p class="label">What AfterDev sees</p><p>After a restart the list is empty. Orders after restart: 0. Real customers would be gone too.</p></div>
+          </div>
+        </div>
+        <div class="trap-viz panel" data-viz="storage">
+          <div class="panel-head"><span>LIVE SAMPLE · ORDER STORE</span><span>R-01</span></div>
+          <div class="viz-body">
+            <ul class="fg-list" id="fg-list" aria-label="Sample orders">
+              <li><span>ORD-0412</span><span>INR 1,499.00</span><span>buyer-test@receipts.test</span></li>
+              <li><span>ORD-0413</span><span>INR 2,250.00</span><span>buyer-test@receipts.test</span></li>
+              <li><span>ORD-0414</span><span>INR 799.00</span><span>buyer-test@receipts.test</span></li>
+            </ul>
+            <p class="fg-meta"><span>ORDERS <b id="fg-count">3</b></span><span id="fg-state" role="status" aria-live="polite">RUNNING</span></p>
+            <button class="btn btn-solid btn-sm" type="button" id="fg-restart">Restart the app</button>
+          </div>
+        </div>
+      </article>
+
+      <div class="traps-outro">
+        <p class="label">End of the traps · 4 / 4</p>
+        <a class="btn btn-primary btn-lg" href="check.html" data-magnetic>Check my app <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 04 INTERACTIVE X-RAY ======= -->
+<section class="xray cv-cobalt" id="xray" aria-labelledby="xray-title">
+  <div class="section xr-stage">
+  <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span><span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="t-display xray-h" id="xray-title" data-split>SAME APP.<br>TWO <em class="t-serif">mornings.</em></h2>
+      <p class="lede" data-reveal style="--d:160ms">Explore five sample builds. <span id="xr-guide">Select a build and compare the demo with the morning after.</span></p>
+    </header>
+
+    <form class="xr-form" id="xray-form" novalidate>
+      <div class="xr-controls">
+        <fieldset class="xr-fs">
+          <legend class="sr-only">Choose a build</legend>
+          <div class="xr-opts">
+            <label class="xr-opt"><input type="radio" name="build" value="hijack" checked><span><i>01</i>Payee hijack</span></label>
+            <label class="xr-opt"><input type="radio" name="build" value="fallback"><span><i>02</i>Agency fallback</span></label>
+            <label class="xr-opt"><input type="radio" name="build" value="fake"><span><i>03</i>Fake success</span></label>
+            <label class="xr-opt"><input type="radio" name="build" value="storage"><span><i>04</i>Forgetful storage</span></label>
+            <label class="xr-opt"><input type="radio" name="build" value="clean"><span><i>05</i>Clean handover build</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="xr-fs">
+          <legend class="sr-only">Choose a moment</legend>
+          <div class="xr-opts xr-opts-2">
+            <label class="xr-opt"><input type="radio" name="view" value="demo" checked><span>During the demo</span></label>
+            <label class="xr-opt"><input type="radio" name="view" value="after"><span>The morning after</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="xr-out panel">
+        <span class="xr-scan" id="xr-scan" aria-hidden="true"></span>
+        <div class="panel-head"><span id="xr-head">URBANCRAFT STORE · BUILD sha256:ca5c52a3…</span><span id="xr-mode">THE MORNING AFTER</span></div>
+        <div class="xr-pane">
+          <div class="xr-uri-row">
+            <p class="label">Decoded payment QR</p>
+            <p class="uri" id="xr-uri"></p>
+            <p class="xr-exp"><span class="label">Expected payee</span><span class="mono-v">buyer-store@testupi</span><span class="xr-match" id="xr-match"></span></p>
+          </div>
+          <table class="xr-table" id="xr-table">
+            <caption class="sr-only">Copy A, with your developer, compared with Copy B, only you</caption>
+            <thead><tr><th scope="col">Check</th><th scope="col">Copy A <small>with your developer</small></th><th scope="col">Copy B <small>only you</small></th></tr></thead>
+            <tbody id="xr-body"></tbody>
+          </table>
+          <div class="xr-result">
+            <div class="xr-res-l" aria-live="polite" aria-atomic="true">
+              <p class="label" id="xr-head-l">Buyer headline</p>
+              <p class="xr-headline" id="xr-headline"></p>
+              <p class="xr-note" id="xr-note"></p>
+            </div>
+            <div class="xr-stamp" id="xr-code" role="img" aria-label=""></div>
+          </div>
+          <p class="xr-nt"><span class="label">Not tested here</span><span id="xr-nt">Live payments · app security review · performance under load</span></p>
+        </div>
+      </div>
+    </form>
+  </div>
+  </div>
+</section>
+
+<!-- ======= 05 STEPS ======= -->
+<section class="section steps cv-bone" id="steps" aria-labelledby="steps-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="t-display steps-h" id="steps-title" data-split>NO CODE.<br>NO <em class="t-serif">jargon.</em></h2>
+    </header>
+
+    <ol class="steps-list">
+      <li class="step step-1">
+        <span class="step-n" aria-hidden="true">01</span>
+        <div class="step-copy" data-reveal>
+          <h3 class="t-h1">Tell us about your app</h3>
+          <p class="lede">Where it lives, which UPI ID is yours, and which agency accounts it uses today. Plain fields, no code.</p>
+        </div>
+        <div class="step-sketch" data-reveal style="--d:140ms">
+          <svg viewBox="0 0 420 300" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect class="draw" pathLength="1" x="30" y="20" width="250" height="250"/>
+            <path class="draw" pathLength="1" d="M30 56H280"/>
+            <text x="44" y="43" class="svg-mono" stroke="none" fill="currentColor" font-size="10">TELL US ABOUT YOUR APP</text>
+            <text x="48" y="86" class="svg-mono" stroke="none" fill="currentColor" font-size="8.5" opacity=".65">APP ADDRESS</text>
+            <path class="draw" pathLength="1" d="M48 96H262"/>
+            <text x="48" y="130" class="svg-mono" stroke="none" fill="currentColor" font-size="8.5" opacity=".65">YOUR UPI ID</text>
+            <path class="draw" pathLength="1" d="M48 140H262"/><text x="48" y="136" class="svg-mono" stroke="none" fill="currentColor" font-size="9">buyer-store@testupi</text>
+            <text x="48" y="174" class="svg-mono" stroke="none" fill="currentColor" font-size="8.5" opacity=".65">AGENCY ACCOUNTS IN USE</text>
+            <rect class="draw" pathLength="1" x="48" y="186" width="14" height="14"/><path class="draw" pathLength="1" d="M51 193l4 4 6-8"/>
+            <text x="70" y="197" class="svg-mono" stroke="none" fill="currentColor" font-size="9">SMTP</text>
+            <rect class="draw" pathLength="1" x="124" y="186" width="14" height="14"/><path class="draw" pathLength="1" d="M127 193l4 4 6-8"/>
+            <text x="146" y="197" class="svg-mono" stroke="none" fill="currentColor" font-size="9">UPI</text>
+            <rect class="draw" pathLength="1" x="48" y="220" width="214" height="32"/><text x="155" y="240" text-anchor="middle" class="svg-mono" stroke="none" fill="currentColor" font-size="9.5">CONTINUE</text>
+            <path class="draw" pathLength="1" d="M310 20V270M304 20h12M304 270h12"/><text transform="translate(332 150) rotate(90)" text-anchor="middle" class="svg-mono" stroke="none" fill="currentColor" font-size="9">FORM · 250 PX</text>
+            <path class="draw" pathLength="1" d="M330 230l24 16-10 3 6 10-6 3-6-10-8 7z" fill="currentColor"/>
+          </svg>
+        </div>
+      </li>
+
+      <li class="step step-2">
+        <span class="step-n" aria-hidden="true">02</span>
+        <div class="step-copy" data-reveal>
+          <h3 class="t-h1">Send your developer a private handover link</h3>
+          <p class="lede">They get one link to hand over the build, so the check runs on the exact same code.</p>
+        </div>
+        <div class="step-sketch" data-reveal style="--d:140ms">
+          <svg viewBox="0 0 420 300" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect class="draw" pathLength="1" x="30" y="60" width="200" height="140"/>
+            <path class="draw" pathLength="1" d="M30 60l100 76 100-76"/>
+            <path class="draw" pathLength="1" d="M30 200l76-60M230 200l-76-60" opacity=".5"/>
+            <rect class="draw" pathLength="1" x="60" y="228" width="300" height="38"/>
+            <text x="74" y="245" class="svg-mono" stroke="none" fill="currentColor" font-size="8" opacity=".65">PRIVATE HANDOVER LINK</text>
+            <text x="74" y="259" class="svg-mono" stroke="none" fill="currentColor" font-size="9.5">afterdev / handover / 7Kq2-x9Wd-0412</text>
+            <circle class="draw" pathLength="1" cx="334" cy="110" r="22"/>
+            <path class="draw" pathLength="1" d="M296 190c0-24 17-38 38-38s38 14 38 38"/>
+            <path class="draw" pathLength="1" d="M236 130C262 130 276 124 290 112" stroke-dasharray="4 4"/>
+            <text x="334" y="40" text-anchor="middle" class="svg-mono" stroke="none" fill="currentColor" font-size="9">YOUR DEVELOPER</text>
+            <rect class="draw" pathLength="1" x="150" y="20" width="60" height="22"/><text x="180" y="35" text-anchor="middle" class="svg-mono" stroke="none" fill="currentColor" font-size="8.5">PRIVATE</text>
+          </svg>
+        </div>
+      </li>
+
+      <li class="step step-3">
+        <span class="step-n" aria-hidden="true">03</span>
+        <div class="step-copy" data-reveal>
+          <h3 class="t-h1">Read a plain-English result</h3>
+          <p class="lede">One headline, six checks, and a list of what was not tested. Every finding reads as a repair request, never an accusation.</p>
+        </div>
+        <div class="step-sketch" data-reveal style="--d:140ms">
+          <svg viewBox="0 0 420 300" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect class="draw" pathLength="1" x="60" y="14" width="250" height="272"/>
+            <text x="76" y="40" class="svg-mono" stroke="none" fill="currentColor" font-size="9.5" font-weight="500">FIX THESE ISSUES BEFORE PAYING</text>
+            <path class="draw" pathLength="1" d="M76 52H294"/>
+            <path class="draw" pathLength="1" d="M76 82H250M76 112H230M76 142H260M76 172H220M76 202H250" opacity=".55"/>
+            <rect class="draw" pathLength="1" x="262" y="70" width="32" height="16"/><rect class="draw" pathLength="1" x="262" y="100" width="32" height="16"/><rect class="draw" pathLength="1" x="262" y="130" width="32" height="16"/>
+            <rect class="draw" pathLength="1" x="262" y="160" width="32" height="16"/><rect class="draw" pathLength="1" x="262" y="190" width="32" height="16"/>
+            <text x="76" y="236" class="svg-mono" stroke="none" fill="currentColor" font-size="8" opacity=".7">NOT TESTED: LIVE PAYMENTS · LOAD</text>
+            <text x="76" y="258" class="svg-mono" stroke="none" fill="currentColor" font-size="8" opacity=".7">R-04 MANUAL · A NAMED HUMAN RECORDS IT</text>
+            <g transform="rotate(-9 350 170)"><rect class="draw" pathLength="1" x="298" y="140" width="104" height="60" stroke="#ff3d1f" stroke-width="3"/><text x="350" y="166" text-anchor="middle" class="svg-mono" stroke="none" fill="#ff3d1f" font-size="11" font-weight="500">REPAIR</text><text x="350" y="184" text-anchor="middle" class="svg-mono" stroke="none" fill="#ff3d1f" font-size="11" font-weight="500">REQUEST</text></g>
+          </svg>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======= 06 PRINCIPLES ======= -->
+<section class="section principles cv-ink" id="principles" aria-labelledby="pr-title">
+  <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span>
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 class="t-display pr-h" id="pr-title" data-split>FIVE <em class="t-serif">nevers.</em></h2>
+    </header>
+    <ul class="pr-list">
+      <li class="pr" data-reveal>
+        <span class="label pr-i">P-01</span>
+        <p class="pr-t">We never say "safe to pay".</p>
+        <p class="pr-d">A clean run means the agreed checks passed. It is not a promise about the future or about anyone's intent.</p>
+      </li>
+      <li class="pr" data-reveal>
+        <span class="label pr-i">P-02</span>
+        <p class="pr-t">We never <em class="t-serif">move money.</em></p>
+        <p class="pr-d">Releasing the final payment is always your decision. AfterDev holds no wallet and no account of yours.</p>
+      </li>
+      <li class="pr" data-reveal>
+        <span class="label pr-i">P-03</span>
+        <p class="pr-t">We never accuse <em class="t-serif">anyone.</em></p>
+        <p class="pr-d">A failed check describes behaviour, not intent. Findings read as repair requests.</p>
+      </li>
+      <li class="pr" data-reveal>
+        <span class="label pr-i">P-04</span>
+        <p class="pr-t">We never trust the app's <em class="t-serif">own screen.</em></p>
+        <p class="pr-d">"Payment received" on a phone proves nothing. Observers outside the app record what happened.</p>
+      </li>
+      <li class="pr" data-reveal>
+        <span class="label pr-i">P-05</span>
+        <p class="pr-t">Every result shows what was <em class="t-serif">not tested.</em></p>
+        <p class="pr-d">Blocked, stale and manual checks are listed beside the passes, so you can see the edges of the inspection.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======= 07 FAQ ======= -->
+<section class="section faq cv-bone" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-wrap">
+    <header class="sec-head faq-head">
+      <h2 class="t-display faq-h" id="faq-title" data-split>ASK <em class="t-serif">away.</em></h2>
+      <p class="lede" data-reveal style="--d:140ms">Straight answers, in plain English.</p>
+    </header>
+    <div class="faq-list">
+      <details name="faq" class="qa">
+        <summary><span class="qa-n">Q.01</span><span class="qa-q">Do I need to be technical?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="qa-a"><p>No. You fill in a short form about your app and read a result written for a business owner. Anything technical stays in the detail view, with the code names beside plain-English labels.</p></div>
+      </details>
+      <details name="faq" class="qa">
+        <summary><span class="qa-n">Q.02</span><span class="qa-q">What does AfterDev actually run?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="qa-a"><p>The exact same build, twice, as two isolated copies. Copy A keeps the agency's accounts connected. Copy B has them removed. Observers outside the app record emails, payment callbacks and what survives a restart.</p></div>
+      </details>
+      <details name="faq" class="qa">
+        <summary><span class="qa-n">Q.03</span><span class="qa-q">Does it touch real money or real customers?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="qa-a"><p>No. Payments go to a callback sink that only records them. This prototype uses synthetic data, such as buyer-store@testupi, and AfterDev never moves money.</p></div>
+      </details>
+      <details name="faq" class="qa">
+        <summary><span class="qa-n">Q.04</span><span class="qa-q">What if my developer does not respond?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="qa-a"><p>The result says "We couldn't finish checking" and lists exactly which checks were blocked or stale. Nothing is guessed, and nothing is counted as a pass.</p></div>
+      </details>
+      <details name="faq" class="qa">
+        <summary><span class="qa-n">Q.05</span><span class="qa-q">If every check passes, should I pay?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="qa-a"><p>That is your call. At best the headline reads "All agreed checks passed", which describes those checks only. Each result also lists what was not tested, so you can see what is still unknown.</p></div>
+      </details>
+      <details name="faq" class="qa">
+        <summary><span class="qa-n">Q.06</span><span class="qa-q">Is this a finished product?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="qa-a"><p>AfterDev is a prototype. Use sample data only. The figures on this page are industry figures with their sources, not AfterDev results.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 08 FINAL CTA ======= -->
+<section class="cta cv-cobalt" id="cta" aria-labelledby="cta-title">
+  <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span><span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+  <div class="wrap cta-inner">
+    <h2 class="cta-title" id="cta-title" data-split>BEFORE<br>YOU <em class="t-serif">pay.</em></h2>
+    <div class="cta-row">
+      <p class="lede" data-reveal>Run the inspection while the invoice is still unpaid. Two copies, independent observers, one plain-English result.</p>
+      <a class="btn btn-primary btn-lg cta-btn" href="check.html" data-magnetic="0.35" data-cursor="Go" data-reveal style="--d:140ms">Check my app <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <svg class="cta-badge" viewBox="0 0 200 200" aria-hidden="true" focusable="false" data-spin>
+      <defs><path id="badge-path" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs>
+      <text class="svg-mono" font-size="11.5" letter-spacing="3.2" fill="currentColor"><textPath href="#badge-path">AFTERDEV · BEFORE YOU PAY · TWO COPIES · NO MONEY MOVES · </textPath></text>
+      <path d="M78 100h44M100 78v44" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="100" cy="100" r="30" stroke="currentColor" stroke-width="1.4" fill="none"/>
+    </svg>
+  </div>
+</section>
+
+</main>
+
+<!-- ======= FOOTER ======= -->
+<footer class="foot cv-ink" aria-labelledby="foot-title">
+  <div class="wrap foot-inner">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <h2 class="sr-only" id="foot-title">AfterDev footer</h2>
+        <p class="foot-line">Can you keep running your app after your developer leaves?</p>
+      </div>
+      <nav class="foot-nav" aria-label="Footer">
+        <ul>
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#traps">The traps</a></li>
+          <li><a href="index.html#faq">Questions</a></li>
+          <li><a href="check.html">Check my app</a></li>
+          <li><a href="report.html">Report</a></li>
+        </ul>
+      </nav>
+      <div class="foot-meta">
+        <p class="label">Local time</p>
+        <p class="foot-clock" id="clock" aria-label="Your local time">--:--:--</p>
+        <p class="label" id="clock-zone">LOCAL</p>
+      </div>
+    </div>
+  </div>
+  <p class="wordmark" aria-hidden="true"><span>A</span><span>F</span><span>T</span><span>E</span><span>R</span><span>D</span><span>E</span><span>V</span></p>
+</footer>
+
+<script src="js/core.js" defer></script><script src="js/landing.js" defer></script>
+</body>
+</html>
