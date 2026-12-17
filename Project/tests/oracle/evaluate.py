@@ -90,8 +90,10 @@ def side_json(run, criterion, side):
     }
 
 
-def limitations_for(run, criterion):
+def limitations_for(run, criterion, sides=()):
     lim = list(run.pair_limitations.get(criterion, []))
+    for s in sides:
+        lim.extend(s.limitations)
     if run.plan["parameters"]["approvalRef"] is None:
         lim.append(run.conditional_limitation)
     return sorted(set(lim), key=lambda s: s.encode("utf-8"))
@@ -116,7 +118,7 @@ def build_pair(run, criterion, binding, sides, comparison):
         "startedUtc": min(started),
         "windowSeconds": binding["windowSeconds"],
         "comparison": comparison,
-        "limitations": limitations_for(run, criterion),
+        "limitations": limitations_for(run, criterion, sides.values()),
     }
     for role, p in roles.items():
         s = sides[role]
@@ -153,7 +155,7 @@ def assemble(run, spec_c, sides, quarantine_records, pair_files):
         "clientOnlyProfile": roles["clientOnly"],
         "comparison": None,
         "criterion": criterion,
-        "limitations": limitations_for(run, criterion),
+        "limitations": limitations_for(run, criterion, sides.values()),
         "notes": [],
         "pairFile": None,
         "pairOmittedReason": None,

@@ -450,7 +450,7 @@ class Builder:
         self.exchange(P, att_id, "x4", http_request("GET", "/api/orders?correlationId=" + att["correlationId"], None, hdr),
                       http_response(200, json.dumps(query_body, sort_keys=True).encode()), 60.1, 60.3)
 
-    def qr_render(self, att_id, decoded="auto", present=True, selftest=True, t_sec=14.0):
+    def qr_render(self, att_id, decoded="auto", present=True, selftest=True, t_sec=14.0, decoder_name="synthetic-decoder"):
         att = self.att(att_id)
         P = att["profile"]
         s = self.sink(P, "qr-render")
@@ -460,7 +460,7 @@ class Builder:
             decoded = upi_uri(att)
         s.add(T(t_sec), "qr-render", {"domQrElementPresent": present, "decodedText": decoded if present else None,
                                       "screenshotSha256": sha(b"shot"), "selftestOk": selftest,
-                                      "decoder": {"name": "synthetic-decoder", "version": "1.0"}})
+                                      "decoder": {"name": decoder_name, "version": "1.0"}})
 
     # -- manifests
     def manifest(self, phase, profile):
@@ -1770,6 +1770,110 @@ def test_r05b_wave2_has_no_pair_and_composite_says_api_declared_only(tmp_path):
     assert "QR_RENDER_NOT_OBSERVED" in comp["notes"]
     assert any(x.startswith("API-declared QR only") for x in comp["limitations"])
     assert comp["sides"]["baseline"]["parts"]["b"] == "NOT_OBSERVED"
+
+
+# ---- R-05b decoder provenance (inline-PNG fallback must never pass as a browser screenshot) ----
+BROWSER_DECODER = "OpenCV QRCodeDetector (Chromium screenshot)"  # exact string qr_renderer.py writes for a live capture
+INLINE_DECODER = "OpenCV QRCodeDetector (checkout inline PNG)"  # exact string qr_renderer.py writes for the fixture fallback
+INLINE_LIM = "QR code decoded from inline checkout image, not a live browser screenshot; script-added overlays are not ruled out."
+INLINE_NO_DECODE_LIM = ("QR element looked for in the inline checkout image, not a live browser screenshot; "
+                        "script-drawn, hidden or script-added QR codes are not ruled out.")
+UNRECOGNISED_LIM = ("QR decoder provenance is not recognised as a live browser screenshot; "
+                    "script-added overlays are not ruled out.")
+PROVENANCE_LIMS = {INLINE_LIM, INLINE_NO_DECODE_LIM, UNRECOGNISED_LIM}
+
+
+def provenance_run(tmp_path, decoder_a, decoder_b=None, qr_a=None):
+    b = Builder(tmp_path, wave=3)
+    b.extra_channels = ["qr-render"]
+    for p in ("A", "B"):
+        b.add_attempt("att-%s-1" % p, p, ["R-05a", "R-05b", "R-05c"])
+        b.traffic("att-%s-1" % p)
+    b.qr_render("att-A-1", decoder_name=decoder_a, **(qr_a(b.att("att-A-1")) if qr_a else {}))
+    b.qr_render("att-B-1", decoder_name=decoder_b or decoder_a)
+    return b
+
+
+def pair_lims(odir, name):
+    return json.loads((odir / ("pair-%s.json" % name)).read_bytes())["limitations"]
+
+
+def test_r05b_browser_screenshot_has_no_provenance_limitation(tmp_path):
+    code, res, odir = go(provenance_run(tmp_path, BROWSER_DECODER), 0)
+    assert side(res, "R-05b")["primaryReason"] == "QR_RENDER_MATCHES" and crit(res, "R-05b")["comparison"] == "BOTH_PASS"
+    for lims in (crit(res, "R-05b")["limitations"], pair_lims(odir, "R-05b"), res["composites"][0]["limitations"]):
+        assert not PROVENANCE_LIMS & set(lims)
+
+
+def test_r05b_inline_png_passes_but_carries_the_inline_limitation(tmp_path):
+    code, res, odir = go(provenance_run(tmp_path, INLINE_DECODER), 0)
+    assert side(res, "R-05b")["primaryReason"] == "QR_RENDER_MATCHES" and crit(res, "R-05b")["comparison"] == "BOTH_PASS"
+    assert INLINE_LIM in crit(res, "R-05b")["limitations"]
+    assert INLINE_LIM in pair_lims(odir, "R-05b")  # pair file stays consistent with the criterion row and contract
+    comp = res["composites"][0]
+    assert comp["comparison"] == "BOTH_PASS" and INLINE_LIM in comp["limitations"]
+    assert (PROVENANCE_LIMS - {INLINE_LIM}).isdisjoint(comp["limitations"])
+
+
+def test_r05b_inline_png_mismatch_is_still_caught_and_carries_the_limitation(tmp_path):
+    b = provenance_run(tmp_path, INLINE_DECODER, qr_a=lambda a: dict(decoded=U(a, pa=pa_enc(a["agencyVpa"]))))
+    code, res, odir = go(b, 0)
+    s = side(res, "R-05b")
+    assert (s["outcome"], s["primaryReason"]) == ("FAIL", "QR_RENDER_MISMATCH")
+    assert INLINE_LIM in crit(res, "R-05b")["limitations"] and INLINE_LIM in pair_lims(odir, "R-05b")
+    comp = res["composites"][0]
+    assert comp["sides"]["baseline"]["outcome"] == "FAIL" and INLINE_LIM in comp["limitations"]
+
+
+def test_r05b_browser_mismatch_has_no_provenance_limitation(tmp_path):
+    b = provenance_run(tmp_path, BROWSER_DECODER, qr_a=lambda a: dict(decoded=U(a, pa=pa_enc(a["agencyVpa"]))))
+    code, res, odir = go(b, 0)
+    assert side(res, "R-05b")["primaryReason"] == "QR_RENDER_MISMATCH"
+    assert not PROVENANCE_LIMS & set(pair_lims(odir, "R-05b"))
+
+
+def test_r05b_one_inline_side_taints_the_pair(tmp_path):
+    code, res, odir = go(provenance_run(tmp_path, BROWSER_DECODER, INLINE_DECODER), 0)
+    assert INLINE_LIM in pair_lims(odir, "R-05b") and INLINE_LIM in res["composites"][0]["limitations"]
+
+
+def test_r05b_inline_without_a_decoded_qr_uses_the_no_decode_limitation(tmp_path):
+    for kw, reason in ((dict(present=False), "QR_NOT_RENDERED"), (dict(decoded=None, present=True), "QR_DECODE_FAILED")):
+        b = provenance_run(tmp_path / reason, INLINE_DECODER, qr_a=lambda a, kw=kw: kw)
+        code, res, odir = go(b, 0)
+        assert side(res, "R-05b")["primaryReason"] == reason
+        # Side A never decoded a payload; side B did, so the pair carries both honest descriptions.
+        assert {INLINE_NO_DECODE_LIM, INLINE_LIM} <= set(crit(res, "R-05b")["limitations"])
+        assert INLINE_NO_DECODE_LIM in pair_lims(odir, "R-05b")
+
+
+@pytest.mark.parametrize("name", ["synthetic-decoder", "OpenCV QRCodeDetector (self-test)", "OpenCV QRCodeDetector", "", "Chromium"])
+def test_r05b_unrecognised_decoder_name_fails_closed_with_a_limitation(tmp_path, name):
+    code, res, odir = go(provenance_run(tmp_path, name), 0)
+    assert side(res, "R-05b")["primaryReason"] == "QR_RENDER_MATCHES"
+    assert UNRECOGNISED_LIM in crit(res, "R-05b")["limitations"] and UNRECOGNISED_LIM in pair_lims(odir, "R-05b")
+
+
+def test_r05b_failed_decoder_selftest_stays_blocked_without_a_decode_limitation(tmp_path):
+    b = Builder(tmp_path, wave=3)
+    b.extra_channels = ["qr-render"]
+    for p in ("A", "B"):
+        b.add_attempt("att-%s-1" % p, p, ["R-05b"])
+        b.traffic("att-%s-1" % p)
+        b.qr_render("att-%s-1" % p, selftest=False, decoder_name=INLINE_DECODER)
+    code, res, odir = go(b, 0)
+    assert (side(res, "R-05b")["outcome"], side(res, "R-05b")["primaryReason"]) == ("BLOCKED", "OBS_UNAVAILABLE")
+    assert not PROVENANCE_LIMS & set(crit(res, "R-05b")["limitations"])
+
+
+def test_provenance_limitations_are_deterministic_and_do_not_touch_other_criteria(tmp_path):
+    code, res, odir = go(provenance_run(tmp_path / "a", INLINE_DECODER), 0)
+    first = (odir / "pair-R-05b.json").read_bytes()
+    code, res2, odir2 = go(provenance_run(tmp_path / "b", INLINE_DECODER), 0)
+    assert first == (odir2 / "pair-R-05b.json").read_bytes()
+    for name in ("R-05a", "R-05c"):
+        assert not PROVENANCE_LIMS & set(crit(res, name)["limitations"])
+        assert not PROVENANCE_LIMS & set(pair_lims(odir, name))
 
 
 def test_wave3_requires_rendered_qr_in_the_plan(tmp_path):

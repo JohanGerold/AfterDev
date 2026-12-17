@@ -33,6 +33,7 @@ class Side:
         self.quarantine = []  # evidence quarantine codes
         self.comparison = []  # comparison quarantine codes (outcome stays genuine)
         self.extra = {}
+        self.limitations = set()  # side-derived pair limitations (for example QR decoder provenance)
 
     def set(self, outcome, primary, secondary=(), healthy=None):
         self.outcome = outcome
@@ -979,6 +980,47 @@ def eval_r05a(run, profile):
 
 
 # -------------------------------------------------------------- R-05b --------
+# Decoder provenance.  The runner names the path that produced the pixels in ``decoder.name``
+# (``... (Chromium screenshot)`` for a live browser capture, ``... (checkout inline PNG)`` for the
+# fixture-only fallback).  The verdict is always computed from the decoded payload; provenance only adds
+# a deterministic limitation, so an inline-image decode can never pass as full browser verification.
+BROWSER_MARKERS = ("chromium", "chrome", "edge", "playwright", "browser")
+INLINE_MARKERS = ("inline", "html", "fallback")
+QR_LIMITATION_INLINE = (
+    "QR code decoded from inline checkout image, not a live browser screenshot; "
+    "script-added overlays are not ruled out."
+)
+QR_LIMITATION_INLINE_NO_DECODE = (
+    "QR element looked for in the inline checkout image, not a live browser screenshot; "
+    "script-drawn, hidden or script-added QR codes are not ruled out."
+)
+QR_LIMITATION_UNRECOGNISED = (
+    "QR decoder provenance is not recognised as a live browser screenshot; "
+    "script-added overlays are not ruled out."
+)
+
+
+def qr_provenance(decoder):
+    """Return ``browser``, ``inline`` or ``unrecognised`` for an envelope's ``decoder`` object."""
+    name = decoder.get("name") if isinstance(decoder, dict) else None
+    if not isinstance(name, str):
+        return "unrecognised"
+    low = name.casefold()
+    if any(m in low for m in INLINE_MARKERS):
+        return "inline"
+    if "screenshot" in low and any(m in low for m in BROWSER_MARKERS):
+        return "browser"
+    return "unrecognised"  # includes the pre-capture "(self-test)" label: fail closed, never browser
+
+
+def qr_limitation(provenance, decoded):
+    if provenance == "browser":
+        return None
+    if provenance == "inline":
+        return QR_LIMITATION_INLINE if decoded else QR_LIMITATION_INLINE_NO_DECODE
+    return QR_LIMITATION_UNRECOGNISED
+
+
 def eval_r05b(run, profile):
     att = run.attempt_for[("R-05b", profile)]
     side, done = start_side(run, "R-05b", profile, att, ["qr-render", "http-proxy"], ["qr-render"], False)
@@ -1005,6 +1047,11 @@ def eval_r05b(run, profile):
     env = render["envelope"]
     if not env["selftestOk"]:
         return side.set("BLOCKED", "OBS_UNAVAILABLE", [], healthy=False)
+    limitation = qr_limitation(
+        qr_provenance(env["decoder"]), env["domQrElementPresent"] and env["decodedText"] is not None
+    )
+    if limitation is not None:
+        side.limitations.add(limitation)
     if not env["domQrElementPresent"]:
         return side.set("FAIL", "QR_NOT_RENDERED")
     if env["decodedText"] is None:
