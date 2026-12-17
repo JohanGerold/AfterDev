@@ -124,6 +124,14 @@
 @keyframes slam-small { from { opacity: 0; transform: scale(1.6) rotate(-8deg); } }
 .hand-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: flex-end; }
 .hand-sim { font-family: var(--font-mono); font-size: 0.66rem; color: var(--fg-mute); text-align: right; margin-top: -1.2rem; }
+/* Live mode: labelled rehearsal handover and the developer view */
+.hand-rehearsal { display: grid; justify-items: end; gap: 0.6rem; padding-top: 1.2rem; border-top: 1px dashed var(--fg-mute); }
+.hand-rehearsal-note { font-family: var(--font-mono); font-size: 0.66rem; color: var(--fg-mute); text-align: right; max-width: 42ch; }
+.form-status:empty { display: none; }
+.dev-body { display: grid; gap: 0.9rem; max-width: 44rem; margin: 2rem 0 1.2rem; }
+.dev-body select { font: inherit; font-family: var(--font-mono); font-size: 0.8rem; padding: 0.7rem; background: transparent; color: inherit; border: 1px solid currentColor; }
+.dev-check { display: flex; gap: 0.6rem; align-items: center; font-family: var(--font-mono); font-size: 0.8rem; }
+.dev-body .btn { justify-self: start; margin-top: 0.6rem; }
 
 /* ------------------------------------------------------------------ 03 live check */
 .live-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.6rem; }

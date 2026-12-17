@@ -215,7 +215,8 @@
     var manual = !!(r.manual || cat.manual);
     var pending = !!(r.pending || (manual && (!a || a.outcome == null) && (!b || b.outcome == null)));
     var comparison = r.comparison;
-    if (!pending && a && b && OUTCOMES.indexOf(a.outcome) >= 0 && OUTCOMES.indexOf(b.outcome) >= 0) comparison = deriveComparison(a, b);
+    // Live rows keep the backend's comparison: it already accounts for stale, disputed and quarantined evidence.
+    if (!r.lockComparison && !pending && a && b && OUTCOMES.indexOf(a.outcome) >= 0 && OUTCOMES.indexOf(b.outcome) >= 0) comparison = deriveComparison(a, b);
     if (pending) comparison = "PENDING";
     if (COMPARISONS.indexOf(comparison) < 0 && comparison !== "PENDING") comparison = "INCONCLUSIVE";
     return {
@@ -229,7 +230,9 @@
       comparison: comparison,
       reasonCodes: Array.isArray(r.reasonCodes) ? r.reasonCodes.slice() : [],
       explanation: r.explanation || "",
-      timing: r.timing || null
+      timing: r.timing || null,
+      status: r.status || null,
+      supporting: !!r.supporting
     };
   }
   /* Accepts a raw (live or demo) result and returns the shape the UI uses. The
@@ -525,93 +528,181 @@
   }
 
   /* ------------------------------------------------------------------ live provider */
-  var BASE = "http://127.0.0.1:8787/api/v1";
-  var TERMINAL = ["complete", "completed", "done", "finished", "failed", "cancelled", "canceled", "error", "succeeded"];
+  // Same origin: the backend serves this site, so the API lives under the same host and port.
+  var BASE = "/api/v1";
+
+  /* Scoped credentials live in this closure only: never in storage, a URL, the DOM or a log.
+     A page reload forgets them, which is intended. */
+  var session = { checkId: null, handoverId: null, buyerToken: null, capability: null, sourceKind: null };
+  function forgetSession() { session = { checkId: null, handoverId: null, buyerToken: null, capability: null, sourceKind: null }; }
 
   function apiError(kind, message, status) { var e = new Error(message); e.kind = kind; e.status = status || null; return e; }
-  function http(method, path, body) {
-    var opts = { method: method, headers: { "Accept": "application/json" } };
+  function http(method, path, body, bearer) {
+    var opts = { method: method, headers: { "Accept": "application/json" }, credentials: "same-origin", cache: "no-store", referrerPolicy: "no-referrer" };
+    if (bearer) opts.headers["Authorization"] = "Bearer " + bearer;
     if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
     var p;
-    try { p = W.fetch(BASE + path, opts); } catch (e) { return Promise.reject(apiError("unreachable", "The AfterDev backend could not be reached at 127.0.0.1:8787.")); }
+    try { p = W.fetch(BASE + path, opts); } catch (e) { return Promise.reject(apiError("unreachable", "The AfterDev backend could not be reached.")); }
     return p.then(function (res) {
-      if (!res.ok) throw apiError("http", "The backend answered with status " + res.status + ".", res.status);
+      if (!res.ok) {
+        return res.json().catch(function () { return null; }).then(function (j) {
+          // The backend's own detail is a short fixed sentence; show it only if it cannot be a credential.
+          var detail = j && typeof j.detail === "string" && j.detail.length < 160 && !looksSecret(j.detail) ? " " + j.detail + "." : "";
+          var kind = res.status === 401 || res.status === 403 ? "auth" : res.status === 409 ? "conflict" : "http";
+          throw apiError(kind, "The backend answered with status " + res.status + "." + detail, res.status);
+        });
+      }
       return res.json().catch(function () { throw apiError("parse", "The backend sent something that was not JSON."); });
-    }, function () { throw apiError("unreachable", "The AfterDev backend could not be reached at 127.0.0.1:8787."); });
+    }, function () { throw apiError("unreachable", "The AfterDev backend could not be reached."); });
   }
+  function enc(s) { return encodeURIComponent(s); }
 
-  function adaptLiveEvent(d) {
-    var stepId = d.step || d.stepId || d.phase || null;
-    var known = STEPS.some(function (s) { return s.id === stepId; });
-    var st = String(d.status || d.state || "").toLowerCase();
-    var status = st === "running" || st === "started" ? "running" : st === "done" || st === "complete" || st === "completed" ? "done" :
-      st === "unfinished" || st === "blocked" || st === "could_not_finish" ? "unfinished" : null;
-    if (known && status) return { kind: "step", step: stepId, status: status, ts: clockTs(), at: 0 };
-    var lane = String(d.lane || d.copy || "both").toUpperCase();
-    lane = lane === "A" || lane === "B" ? lane : "both";
-    var text = d.text || d.message || d.line || "";
-    if (d.digest || d.buildDigest) return { kind: "digest", digest: d.digest || d.buildDigest, ts: clockTs(), at: 0 };
-    return text ? { kind: "log", lane: lane, text: String(text), ts: d.ts ? String(d.ts).slice(11, 23) : clockTs(), at: 0 } : null;
+  /* Steps the runner reports (Project/runner/execution/orchestrator.py PROGRESS_STEPS).
+     Live mode shows these instead of the simulation's finer-grained steps. */
+  var LIVE_STEPS = [
+    { id: "health",      label: "Starting both copies and opening the website", lane: "both" },
+    { id: "order",       label: "Placing a test order and watching receipt inboxes", lane: "both" },
+    { id: "payment",     label: "Reading the payment QR and payment callback",  lane: "both" },
+    { id: "restart",     label: "Restarting both copies",                      lane: "both" },
+    { id: "client_only", label: "Checking with only your accounts",            lane: "B" },
+    { id: "evaluate",    label: "Comparing results",                           lane: "both" }
+  ];
+  var LIVE_STEP_STATE = { pending: "pending", running: "running", done: "done", could_not_finish: "unfinished" };
+  var RUN_TERMINAL = { COMPLETED: true, ABORTED: true, ERRORED: true };
+  var RUN_LIMIT_MS = 20 * 60 * 1000;
+  // Owned test storefronts the backend can run today (gap 6 adds real apps through the isolated provider).
+  var REHEARSAL_SOURCE = { app1: "fixture-upi-dev-hardcoded", app2: "fixture-healthy" };
+
+  /* ---- buyer: create the check. Only the business name is sent; the UPI ID, receipt
+     email and links stay in this browser tab until the backend agrees to store them. */
+  function handoverLink(capability) {
+    return W.location.origin + W.location.pathname + "?mode=live#handover=" + capability;
   }
-
-  function liveGetResult(runId, extra) {
-    return http("GET", "/runs/" + encodeURIComponent(runId) + "/result").then(function (raw) {
-      raw.runId = raw.runId || runId;
-      raw.provenanceTier = raw.provenanceTier || "SUMMARY ONLY";
-      return normalizeResult(raw, { runId: runId, source: "live", checkId: extra && extra.checkId });
+  function liveCreateCheck(cfg) {
+    forgetSession();
+    return http("POST", "/checks", { businessName: cfg.business || null }).then(function (chk) {
+      if (!chk || !chk.checkId || !chk.buyerToken || !chk.handoverCapability) throw apiError("parse", "The backend did not return a complete check.");
+      // chk.developerToken is dropped on purpose: the developer gets their own by opening the link.
+      session = { checkId: chk.checkId, handoverId: chk.handoverId, buyerToken: chk.buyerToken, capability: chk.handoverCapability, sourceKind: null };
+      return { checkId: chk.checkId, handoverId: chk.handoverId, link: handoverLink(chk.handoverCapability), expiresAtEpoch: chk.expiresAtEpoch || null };
+    });
+  }
+  function needSession() {
+    return session.checkId && session.buyerToken ? null :
+      apiError("session", "This tab no longer holds the check's access. Start again from step 01.");
+  }
+  function liveHandoverStatus() {
+    var e = needSession(); if (e) return Promise.reject(e);
+    return http("GET", "/checks/" + enc(session.checkId), undefined, session.buyerToken).then(function (h) {
+      if (!(h && h.handoverSubmitted)) return { submitted: false };
+      return http("GET", "/handovers/" + enc(session.handoverId), undefined, session.buyerToken).then(function (ho) {
+        var handle = ho && ho.submission && ho.submission.sourceHandle;
+        var src = (ho && ho.sources || []).filter(function (x) { return x.sourceHandle === handle; })[0];
+        session.sourceKind = src ? src.kind : null;
+        return { submitted: true, sourceHandle: handle || null, sourceKind: session.sourceKind };
+      });
     });
   }
 
+  /* ---- developer: exchange the one-use capability, then pick a registered source. */
+  var dev = { handoverId: null, token: null };
+  function devExchange(capability) {
+    dev = { handoverId: null, token: null };
+    return http("POST", "/handovers/exchange", { capability: capability }).then(function (x) {
+      if (!x || !x.developerToken || !x.handoverId) throw apiError("parse", "The backend did not return a developer session.");
+      dev = { handoverId: x.handoverId, token: x.developerToken };
+      return devLoad();
+    });
+  }
+  function devLoad() {
+    return http("GET", "/handovers/" + enc(dev.handoverId), undefined, dev.token).then(function (h) {
+      return { handoverId: h.id, submitted: !!h.submission, sources: (h.sources || []).slice(), agencyResourceNames: (h.agencyResourceNames || []).slice() };
+    });
+  }
+  function devSubmit(source, agencyResourceNames) {
+    if (!dev.token) return Promise.reject(apiError("session", "Open the handover link again to continue."));
+    return http("PUT", "/handovers/" + enc(dev.handoverId), {
+      sourceHandle: source.sourceHandle, sourceRef: source.sourceRef, recipeId: source.recipeId,
+      agencyResourceNames: (agencyResourceNames || []).slice(0, 3)
+    }, dev.token).then(function (r) { dev = { handoverId: null, token: null }; return r; });
+  }
+
+  /* ---- rehearsal (labelled in the UI): the buyer's tab plays the developer and hands over an
+     owned test storefront, using the capability it was given. */
+  function liveRehearsalHandover(target) {
+    var e = needSession(); if (e) return Promise.reject(e);
+    var resume = dev.token && dev.handoverId === session.handoverId;
+    if (!session.capability && !resume) return Promise.reject(apiError("conflict", "The handover link was already used. Ask your developer to submit, or start again."));
+    var cap = session.capability;
+    session.capability = null;
+    var want = REHEARSAL_SOURCE[target] || REHEARSAL_SOURCE.app2;
+    return (resume ? devLoad() : devExchange(cap)).then(function (h) {
+      var src = h.sources.filter(function (s) { return s.sourceHandle === want; })[0];
+      if (!src) throw apiError("http", "The backend does not offer the test storefront " + want + ".");
+      return devSubmit(src, h.agencyResourceNames).then(function () { session.sourceKind = src.kind; return { sourceHandle: src.sourceHandle, rehearsal: true }; });
+    });
+  }
+
+  function liveGetResult(runId, extra) {
+    var e = needSession(); if (e) return Promise.reject(e);
+    return http("GET", "/runs/" + enc(runId) + "/result", undefined, session.buyerToken).then(function (raw) {
+      var mapped = fromBackendResult(raw, runId);
+      mapped.synthetic = session.sourceKind === "fixture";
+      var res = normalizeResult(mapped, { runId: runId, source: "live", checkId: (extra && extra.checkId) || session.checkId, context: extra && extra.context });
+      return applyServerHeadline(res, mapped);
+    });
+  }
+
+  /* ---- buyer: start a run and poll it with the bearer header. EventSource cannot send
+     headers and the token must never go in a query string. */
   function liveRun(cfg, handlers) {
-    var cancelled = false, es = null, pollTimer = null, handle = { mode: "live", checkId: null, runId: null, cancel: function () { cancelled = true; if (es) es.close(); clearTimeout(pollTimer); } };
-    var finished = false;
-    function fail(e) { if (cancelled || finished) return; finished = true; if (es) es.close(); clearTimeout(pollTimer); if (handlers.onError) handlers.onError(e); }
-    function finish(runId, checkId) {
+    var cancelled = false, finished = false, pollTimer = null, seen = {};
+    var handle = { mode: "live", checkId: session.checkId, runId: null, cancel: function () {
       if (cancelled || finished) return;
-      finished = true; if (es) es.close(); clearTimeout(pollTimer);
-      liveGetResult(runId, { checkId: checkId }).then(function (res) { if (!cancelled && handlers.onResult) handlers.onResult(res); },
-        function (e) { finished = false; fail(e); });
+      cancelled = true; clearTimeout(pollTimer);
+      if (handle.runId && session.buyerToken) http("POST", "/runs/" + enc(handle.runId) + "/cancel", undefined, session.buyerToken).catch(function () {});
+    } };
+    function fail(e) { if (cancelled || finished) return; finished = true; clearTimeout(pollTimer); if (handlers.onError) handlers.onError(e); }
+    function emitSteps(run) {
+      (run.steps || []).forEach(function (s) {
+        var st = LIVE_STEP_STATE[s.state];
+        if (!st || seen[s.step] === st) return;
+        seen[s.step] = st;
+        if (handlers.onEvent) handlers.onEvent({ kind: "step", step: s.step, status: st, ts: clockTs(), at: 0 });
+        if (st !== "pending" && handlers.onEvent) handlers.onEvent({ kind: "log", lane: "both", text: "runner   " + s.step + " " + s.state.replace(/_/g, " "), ts: clockTs(), at: 0 });
+      });
     }
-    function poll(runId, checkId, startedAt) {
+    function poll(runId, startedAt) {
       if (cancelled || finished) return;
-      if (Date.now() - startedAt > 180000) return fail(apiError("timeout", "The run took too long. It may still be running on the backend."));
-      http("GET", "/runs/" + encodeURIComponent(runId)).then(function (run) {
-        var st = String((run && (run.state || run.status)) || "").toLowerCase();
-        if (TERMINAL.indexOf(st) >= 0) return finish(runId, checkId);
-        pollTimer = setTimeout(function () { poll(runId, checkId, startedAt); }, 1000);
+      if (Date.now() - startedAt > RUN_LIMIT_MS) return fail(apiError("timeout", "The run took longer than 20 minutes. It may still be running on the backend."));
+      http("GET", "/runs/" + enc(runId), undefined, session.buyerToken).then(function (run) {
+        if (cancelled || finished) return;
+        emitSteps(run);
+        if (!RUN_TERMINAL[run.state]) { pollTimer = setTimeout(function () { poll(runId, startedAt); }, 1500); return; }
+        if (run.state !== "COMPLETED") return fail(apiError("run", "The runner stopped with state " + run.state + "."));
+        finished = true;
+        var context = cfg.rehearsal ? { targetLabel: "Rehearsal · owned test storefront · Demo data · synthetic" } :
+          session.sourceKind === "fixture" ? { targetLabel: "Owned test storefront · Demo data · synthetic" } : null;
+        liveGetResult(runId, { checkId: run.checkId, context: context }).then(function (res) { if (!cancelled && handlers.onResult) handlers.onResult(res); },
+          function (e) {
+            finished = false;
+            fail(e && e.status === 404 ? apiError("run", "The run finished but no result was published. The independent evaluator may have rejected the evidence.") : e);
+          });
       }, fail);
     }
-    http("POST", "/checks", { target: cfg.target, scenario: cfg.scenario || null, businessName: cfg.business || null, buyerUpiId: cfg.vpa || null, receiptEmail: cfg.email || null, appUrl: cfg.appUrl || null, repoUrl: cfg.repoUrl || null })
-      .then(function (chk) {
-        if (cancelled) return null;
-        var checkId = chk.checkId || chk.id;
-        if (!checkId) throw apiError("parse", "The backend did not return a check id.");
-        handle.checkId = checkId;
-        return http("POST", "/checks/" + encodeURIComponent(checkId) + "/runs", {}).then(function (run) { return { checkId: checkId, run: run }; });
-      })
-      .then(function (x) {
-        if (!x || cancelled) return;
-        var runId = x.run.runId || x.run.id;
+    var e = needSession();
+    if (e) { setTimeout(function () { fail(e); }, 0); return handle; }
+    http("POST", "/checks/" + enc(session.checkId) + "/runs", { rehearsal: !!cfg.rehearsal }, session.buyerToken)
+      .then(function (run) {
+        var runId = run && (run.runId || run.id);
+        if (cancelled) {
+          if (runId) http("POST", "/runs/" + enc(runId) + "/cancel", undefined, session.buyerToken).catch(function () {});
+          return;
+        }
         if (!runId) throw apiError("parse", "The backend did not return a run id.");
         handle.runId = runId;
-        if (handlers.onStart) handlers.onStart({ checkId: x.checkId, runId: runId, buildDigest: null, mode: "live" });
-        var startedAt = Date.now(), gotAny = false;
-        if (W.EventSource) {
-          try {
-            es = new W.EventSource(BASE + "/runs/" + encodeURIComponent(runId) + "/events");
-            es.onmessage = function (m) {
-              gotAny = true;
-              var d; try { d = JSON.parse(m.data); } catch (e) { return; }
-              var st = String(d.state || d.status || d.type || "").toLowerCase();
-              var ev = adaptLiveEvent(d);
-              if (ev && handlers.onEvent) handlers.onEvent(ev);
-              if (TERMINAL.indexOf(st) >= 0 && !ev) finish(runId, x.checkId);
-              if (d.type === "end" || d.final === true) finish(runId, x.checkId);
-            };
-            ["done", "complete", "end", "result"].forEach(function (name) { es.addEventListener(name, function () { finish(runId, x.checkId); }); });
-            es.onerror = function () { if (es) { es.close(); es = null; } if (!finished && !cancelled) poll(runId, x.checkId, startedAt); };
-          } catch (e) { poll(runId, x.checkId, startedAt); }
-        } else poll(runId, x.checkId, startedAt);
+        if (handlers.onStart) handlers.onStart({ checkId: session.checkId, runId: runId, buildDigest: null, mode: "live" });
+        poll(runId, Date.now());
       })
       .catch(fail);
     return handle;
@@ -625,17 +716,103 @@
     handlers = handlers || {};
     return currentMode() === "live" ? liveRun(cfg, handlers) : demoRun(cfg, handlers);
   }
-  /* Result for a known run id (report page). Live asks the backend, demo reads storage only. */
+  /* Result for a known run id (report page). The browser keeps the result it was shown; a new
+     tab has no credentials, so live mode only asks the backend while this tab holds them. */
   function fetchResult(runId) {
     var cached = loadResult(runId);
     if (cached) return Promise.resolve(cached);
-    if (currentMode() === "live") return liveGetResult(runId);
+    if (currentMode() === "live" && !needSession()) return liveGetResult(runId);
     return Promise.resolve(null);
   }
-  function liveHistory(checkId) { return http("GET", "/checks/" + encodeURIComponent(checkId) + "/history"); }
+  function liveHistory(checkId) {
+    var e = needSession(); if (e) return Promise.reject(e);
+    return http("GET", "/checks/" + enc(checkId) + "/history", undefined, session.buyerToken);
+  }
+  var DECISION_KIND = { ACCEPT: "accept", DEFER: "defer", ACCEPT_WITH_EXCEPTIONS: "exceptions" };
   function postDecision(checkId, decision) {
-    if (currentMode() !== "live") return Promise.resolve({ ok: true, local: true });
-    return http("POST", "/checks/" + encodeURIComponent(checkId) + "/decisions", decision);
+    if (currentMode() !== "live" || needSession()) return Promise.resolve({ ok: true, local: true });
+    // Backend Decision model: {decision, note, runId}; extra fields are refused, so fold them into the note.
+    var parts = [];
+    if (decision.decidedBy) parts.push("Decided by " + decision.decidedBy + ".");
+    if (decision.exceptions && decision.exceptions.length) parts.push("Exceptions: " + decision.exceptions.join("; ") + ".");
+    if (decision.note) parts.push(decision.note);
+    return http("POST", "/checks/" + enc(checkId) + "/decisions", {
+      decision: DECISION_KIND[decision.decision] || "defer", note: parts.join(" ").slice(0, 2000), runId: decision.runId || null
+    }, session.buyerToken);
+  }
+  function hasSession() { return !needSession(); }
+  /* Backend result view (Project/runner/evidence/verdict_applier.py build_view) -> the shape
+     normalizeResult reads. Rows carry outcomes as strings (baselineOutcome / clientOnlyOutcome);
+     R-04 is a "human" row with humanStatus; rows with required:false are supporting
+     diagnostics and do not count toward the headline. */
+  var SERVER_LEVEL = { needs_fixing: 1, could_not_finish: 2, ready_with_notes: 3, all_passed: 4 };
+  function backendRow(r) {
+    var human = r.kind === "human";
+    // The backend's row status already applies stale, disputed, superseded and quarantined
+    // evidence (verdict_applier.status). An UNFINISHED row never reads as a pass or a fail.
+    var unfinished = r.status === "UNFINISHED";
+    var a, b;
+    if (human) {
+      var hs = r.humanStatus && r.humanStatus !== "PENDING" ? String(r.humanStatus).toUpperCase() : null;
+      if (hs && unfinished) hs = "BLOCKED";
+      a = hs ? { outcome: hs } : null; b = hs ? { outcome: hs } : null;
+    } else {
+      a = { outcome: unfinished && r.baselineOutcome !== "BLOCKED" && r.baselineOutcome != null ? "BLOCKED" : r.baselineOutcome || null };
+      b = { outcome: unfinished && r.clientOnlyOutcome !== "BLOCKED" && r.clientOnlyOutcome != null ? "BLOCKED" : r.clientOnlyOutcome || null };
+    }
+    var why = [];
+    if (r.stale) why.push("the evidence is out of date");
+    if (r.disputed) why.push("you disputed it");
+    if (r.superseded) why.push("a newer run replaced it");
+    if (r.evidenceQuarantined || r.comparisonQuarantined) why.push("its evidence was set aside");
+    var explanation = r.explanation || "";
+    if (unfinished && why.length) explanation = (explanation ? explanation + " " : "") + "Not counted as a pass or a fail because " + why.join(", ") + ".";
+    var known = !!CRITERIA[r.criterion];
+    return {
+      criterion: r.criterion,
+      label: known ? null : (r.criterion + (r.label ? " · " + r.label : "")),
+      manual: human,
+      pending: human && (!r.humanStatus || r.humanStatus === "PENDING") && !unfinished,
+      baseline: a, clientOnly: b,
+      comparison: unfinished ? "INCONCLUSIVE" : r.comparison || (human ? "PENDING" : "INCONCLUSIVE"),
+      lockComparison: true,
+      reasonCodes: Array.isArray(r.reasonCodes) ? r.reasonCodes : [],
+      explanation: explanation,
+      required: r.required !== false,
+      supporting: r.required === false,
+      status: r.status || null
+    };
+  }
+  function fromBackendResult(raw, runId) {
+    var all = (raw.rows || []).map(backendRow);
+    return {
+      runId: raw.runId || runId,
+      rows: all.filter(function (r) { return r.required; }),
+      supportingRows: all.filter(function (r) { return !r.required; }),
+      observedUtc: raw.observedUtc,
+      buildDigestShort: raw.buildDigestShort || null,
+      buildDigest: raw.buildDigest || null,
+      criterionRevision: Array.isArray(raw.criterionRevision) ? raw.criterionRevision.join(", ") : raw.criterionRevision,
+      provenanceTier: raw.provenanceTier,
+      stale: !!raw.stale,
+      incomplete: !(raw.rows || []).length,
+      limitations: Array.isArray(raw.limitations) ? raw.limitations : [],
+      headline: raw.headline || null,
+      headlineKey: raw.headlineKey || null,
+      synthetic: false
+    };
+  }
+  /* Live headline: the backend applies the full verdict map (required set, advisory rows,
+     provenance minimum, R-02-fc client-only rule), so its headlineKey is used. The local
+     derivation is the fallback when the key is missing, and a disagreement is recorded. */
+  function applyServerHeadline(res, mapped) {
+    var server = SERVER_LEVEL[mapped.headlineKey];
+    res.localHeadlineLevel = res.headlineLevel;
+    if (server) { res.headlineLevel = server; res.headline = HEADLINES[server - 1]; }
+    res.headlineMismatch = !!server && server !== res.localHeadlineLevel;
+    res.serverHeadlineKey = mapped.headlineKey || null;
+    res.supportingRows = mapped.supportingRows.map(normRow);
+    return res;
   }
 
   /* ------------------------------------------------------------------ SHA-256 hash chain */
@@ -956,7 +1133,9 @@
     mode: currentMode(),
     BASE: BASE,
     OUTCOMES: OUTCOMES, COMPARISONS: COMPARISONS, HEADLINES: HEADLINES, TIERS: TIERS,
-    CRITERIA: CRITERIA, CRITERIA_ORDER: CRITERIA_ORDER, STEPS: STEPS, TARGETS: TARGETS, SCENARIOS: SCENARIOS,
+    CRITERIA: CRITERIA, CRITERIA_ORDER: CRITERIA_ORDER, STEPS: currentMode() === "live" ? LIVE_STEPS : STEPS, TARGETS: TARGETS, SCENARIOS: SCENARIOS,
+    live: { createCheck: liveCreateCheck, handoverStatus: liveHandoverStatus, rehearsalHandover: liveRehearsalHandover,
+            developerOpen: devExchange, developerSubmit: devSubmit, forget: forgetSession, hasSession: hasSession },
     COMPARISON_TEXT: COMPARISON_TEXT, ZERO_HASH: ZERO_HASH,
     deriveComparison: deriveComparison, deriveHeadline: deriveHeadline, isConfirmedFail: isConfirmedFail,
     outcomesFor: outcomesFor,

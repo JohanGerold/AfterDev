@@ -195,26 +195,57 @@
       appUrl: fields.appurl.value.trim(),
       repoUrl: fields.repo.value.trim(),
       target: target,
-      scenario: target === "app1" ? DEFAULT_SCENARIO : null
+      scenario: target === "app1" ? DEFAULT_SCENARIO : null,
+      rehearsal: false
     };
-    makeLink();
-    resetProvides();
-    goTo(2);
+    if (!LIVE) {
+      makeLink();
+      resetProvides();
+      goTo(2);
+      return;
+    }
+    // Live: the backend creates the check and its one-use handover link now.
+    var submitter = form.querySelector('[type="submit"]');
+    if (submitter) submitter.disabled = true;
+    formStatus.textContent = "Creating your check…";
+    API.live.createCheck(state.config).then(function (chk) {
+      formStatus.textContent = "";
+      makeLink(chk.link);
+      resetProvides();
+      goTo(2);
+    }, function (err) {
+      formStatus.textContent = (err && err.kind === "unreachable")
+        ? "The AfterDev backend could not be reached. Nothing was sent. Start it on 127.0.0.1:8787 and try again."
+        : "We could not create the check. " + ((err && err.message) || "");
+    }).then(function () { if (submitter) submitter.disabled = false; });
   });
+  var formStatus = el("p", { class: "field-error form-status", role: "status", "aria-live": "polite" });
+  form.appendChild(formStatus);
 
   /* ------------------------------------------------------------ 02 handover */
   var linkNode = $("#hand-link"), copyStatus = $("#copy-status");
   var submitBtn = $("#btn-submitted");
   var provideTimers = [];
 
-  function makeLink() {
-    state.linkHex = API.util.randomHex(16);
+  // Live: the link is the real one. The one-use capability sits after "#", so browsers never
+  // send it to a server. It is shown shortened on screen and copied in full.
+  var liveLink = null;
+  function makeLink(link) {
     clear(linkNode);
+    copyStatus.textContent = "";
+    if (LIVE && link) {
+      liveLink = link;
+      var cut = link.indexOf("#");
+      var hash = link.slice(cut);
+      linkNode.appendChild(el("span", { class: "link-base", text: link.slice(0, cut) }));
+      linkNode.appendChild(el("span", { class: "link-hash", text: hash.slice(0, 16) + "…" }));
+      return;
+    }
+    state.linkHex = API.util.randomHex(16);
     linkNode.appendChild(el("span", { class: "link-base", text: "https://handover.afterdev.test/h" }));
     linkNode.appendChild(el("span", { class: "link-hash", text: "#" + state.linkHex }));
-    copyStatus.textContent = "";
   }
-  function fullLink() { return "https://handover.afterdev.test/h#" + state.linkHex; }
+  function fullLink() { return LIVE && liveLink ? liveLink : "https://handover.afterdev.test/h#" + state.linkHex; }
   $("#btn-copy").addEventListener("click", function () {
     ui.copyText(fullLink()).then(function (ok) {
       copyStatus.textContent = ok ? "Copied to clipboard" : "Copy failed. Select the link and copy it by hand.";
@@ -225,15 +256,69 @@
   function resetProvides() {
     provideTimers.forEach(clearTimeout); provideTimers = [];
     submitBtn.disabled = false;
+    if (rehearsalBtn) rehearsalBtn.disabled = false;
+    if (handStatus) handStatus.textContent = "";
     $$("[data-provide]").forEach(function (li) {
       li.classList.remove("is-received");
       var s = $("[data-provide-state]", li);
       clear(s); s.appendChild(ui.glyph("pending", 12)); s.appendChild(el("span", { text: "Waiting" }));
     });
   }
+  function receiveAll(then) {
+    var items = $$("[data-provide]");
+    var gap = AD.reduced ? 60 : 380;
+    items.forEach(function (li, i) {
+      provideTimers.push(setTimeout(function () {
+        li.classList.add("is-received");
+        var s = $("[data-provide-state]", li);
+        clear(s); s.appendChild(ui.glyph("done", 10)); s.appendChild(el("span", { text: "Received" }));
+      }, gap * (i + 1)));
+    });
+    provideTimers.push(setTimeout(then, gap * (items.length + 1.6)));
+  }
+
+  var handStatus = el("p", { class: "hand-sim", role: "status", "aria-live": "polite" });
+  var rehearsalBtn = null;
+  if (LIVE) {
+    var sim = $(".hand-sim");
+    if (sim) sim.textContent = "Press this once your developer has opened the link and submitted their release.";
+    rehearsalBtn = el("button", { class: "btn btn-line btn-sm", type: "button", text: "Rehearsal: use AfterDev's own test storefront" });
+    var side = $(".hand-actions").parentNode;
+    side.appendChild(handStatus);
+    side.appendChild(el("div", { class: "hand-rehearsal" }, [
+      rehearsalBtn,
+      el("p", { class: "hand-rehearsal-note", text: "Rehearsal only. This hands over an owned test storefront (Demo data · synthetic), not your app. Your app link and GitHub repo are not run yet." })
+    ]));
+    rehearsalBtn.addEventListener("click", function () {
+      if (rehearsalBtn.disabled) return;
+      rehearsalBtn.disabled = true; submitBtn.disabled = true;
+      handStatus.textContent = "Handing over the test storefront…";
+      API.live.rehearsalHandover(state.config.target).then(function () {
+        state.config.rehearsal = true;
+        handStatus.textContent = "Test storefront handed over.";
+        receiveAll(function () { goTo(3, startRun); });
+      }, function (err) {
+        handStatus.textContent = "The rehearsal handover did not go through. " + ((err && err.message) || "");
+        rehearsalBtn.disabled = false; submitBtn.disabled = false;
+      });
+    });
+  }
+
   submitBtn.addEventListener("click", function () {
     if (submitBtn.disabled) return;
     submitBtn.disabled = true;
+    if (LIVE) {
+      handStatus.textContent = "Asking the backend…";
+      API.live.handoverStatus().then(function (st) {
+        if (st.submitted) { handStatus.textContent = "Your developer's submission was received."; receiveAll(function () { goTo(3, startRun); }); return; }
+        handStatus.textContent = "Nothing has been submitted yet. Send the link to your developer, then press this again.";
+        submitBtn.disabled = false;
+      }, function (err) {
+        handStatus.textContent = "We could not ask the backend. " + ((err && err.message) || "");
+        submitBtn.disabled = false;
+      });
+      return;
+    }
     var items = $$("[data-provide]");
     var gap = AD.reduced ? 60 : 380;
     items.forEach(function (li, i) {
@@ -556,21 +641,24 @@
           el("div", null, [el("dt", { text: "Source" }), el("dd", { text: result.source === "live" ? "Live backend" : result.source === "import" ? "Imported file" : "In-browser run" })])
     ]);
 
+    var supporting = result.supportingRows || [];
+    // Advisory rows that failed are always shown to the buyer (verdict map); the rest stay in the technical details.
+    var advisory = supporting.filter(function (r) { return r.status === "FAILED"; });
     var plainList = el("ul", { class: "plain-list" });
-    result.rows.forEach(function (r, i) {
+    result.rows.concat(advisory).forEach(function (r, i) {
       var key = r.manual && r.pending ? "PENDING" : r.comparison;
       var p = PLAIN[key] || PLAIN.INCONCLUSIVE;
       plainList.appendChild(el("li", { class: "plain-item is-" + key.toLowerCase().replace(/_/g, "-"), "data-reveal": "", style: { "--d": (i * 60) + "ms" } }, [
         el("span", { class: "plain-word" }, [ui.glyph(PLAIN_GLYPH[key] || "blocked", 14), el("span", { text: p.word })]),
-        el("div", null, [el("h4", { text: r.label }), el("p", { text: p.text })])
+        el("div", null, [el("h4", { text: (r.supporting ? "Supporting check · " : "") + r.label }), el("p", { text: p.text })])
       ]));
     });
 
     var list = el("ol", { class: "rrows" });
-    result.rows.forEach(function (r, i) {
+    result.rows.concat(supporting).forEach(function (r, i) {
       var flagged = API.isConfirmedFail(r.baseline) || API.isConfirmedFail(r.clientOnly);
       list.appendChild(el("li", { class: "rrow" + (flagged ? " is-flagged" : ""), "data-reveal": "", style: { "--d": (i * 60) + "ms" } }, [
-        el("div", { class: "rrow-name" }, [el("h4", { text: r.label }), el("span", { class: "code", text: r.code })]),
+        el("div", { class: "rrow-name" }, [el("h4", { text: r.label }), el("span", { class: "code", text: r.code + (r.supporting ? " · supporting, not in the headline" : "") })]),
         sideCell("Copy A", r.baseline, r.manual),
         sideCell("Copy B", r.clientOnly, r.manual),
         el("div", { class: "rrow-cmp" }, [el("code", { text: r.comparison }), el("span", { text: API.COMPARISON_TEXT[r.comparison] || "" })]),
@@ -640,6 +728,88 @@
 
     root.appendChild(hero);
     root.appendChild(body);
+  }
+
+  /* ------------------------------------------------------------ developer view (live handover link) */
+  // The link carries a one-use capability after "#handover=". Read it once, take it out of the
+  // address bar and history at once, and exchange it in a POST body.
+  function developerView(capability) {
+    $$(".stage").forEach(function (s) { s.hidden = true; });
+    if (rail) rail.hidden = true;
+    var status = el("p", { class: "hand-sim", role: "status", "aria-live": "polite", text: "Opening the handover…" });
+    var body = el("div", { class: "dev-body" });
+    var section = el("section", { class: "stage stage-hand cv-ink is-active is-in-view", "aria-labelledby": "h-dev" }, [
+      el("div", { class: "wrap" }, [
+        el("p", { class: "spec" }, [el("b", { text: "[ DEV ]" }), "Developer handover"]),
+        el("h2", { class: "q", id: "h-dev", tabindex: "-1", text: "Hand over your release" }),
+        el("p", { class: "lede", text: "Pick the release AfterDev should run, and name the agency accounts it currently uses. Names only. Never a password, key or token." }),
+        el("p", { class: "hand-sim", text: "Keep this tab open until you submit. The link works once, so reloading before you submit means the buyer must send a new one." }),
+        body, status
+      ])
+    ]);
+    $("main").appendChild(section);
+    $("#h-dev").focus({ preventScroll: true });
+
+    API.live.developerOpen(capability).then(function (h) {
+      if (h.submitted) { status.textContent = "This handover was already submitted. Nothing else to do."; return; }
+      if (!h.sources.length) { status.textContent = "The backend offers no sources to run."; return; }
+      status.textContent = "";
+      var select = el("select", { id: "dev-source", class: "input" });
+      h.sources.forEach(function (s, i) {
+        var label = s.sourceHandle + " · " + s.sourceRef + (s.kind === "fixture" ? " · owned test storefront (Demo data · synthetic)" : "");
+        select.appendChild(el("option", { value: String(i), text: label }));
+      });
+      var boxes = h.agencyResourceNames.map(function (name) {
+        var box = el("input", { type: "checkbox", value: name, checked: true });
+        return { name: name, box: box, row: el("label", { class: "dev-check" }, [box, el("code", { text: " " + name })]) };
+      });
+      var send = el("button", { class: "btn btn-primary", type: "button", text: "Submit handover" });
+      send.addEventListener("click", function () {
+        send.disabled = true;
+        status.textContent = "Submitting…";
+        var chosen = h.sources[+select.value];
+        var names = boxes.filter(function (b) { return b.box.checked; }).map(function (b) { return b.name; });
+        API.live.developerSubmit(chosen, names).then(function () {
+          clear(body);
+          status.textContent = "Submitted. The buyer can start the check now. You can close this tab.";
+        }, function (err) {
+          status.textContent = "The submission did not go through. " + ((err && err.message) || "");
+          send.disabled = false;
+        });
+      });
+      body.appendChild(el("label", { class: "label", for: "dev-source", text: "Release to run" }));
+      body.appendChild(select);
+      body.appendChild(el("p", { class: "label", text: "Agency accounts this release uses (names only)" }));
+      boxes.forEach(function (b) { body.appendChild(b.row); });
+      body.appendChild(send);
+    }, function (err) {
+      status.textContent = err && err.status === 403
+        ? "This handover link was already used or has expired. Ask the buyer for a new one."
+        : "We could not open the handover. " + ((err && err.message) || "");
+    });
+  }
+
+  function takeCapability() {
+    var m = /^#handover=([A-Za-z0-9_-]{30,200})$/.exec(window.location.hash || "");
+    if (!m) return null;
+    try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+    return m[1];
+  }
+  if (LIVE) {
+    // A link pasted into an already open tab changes only the hash, without a reload.
+    window.addEventListener("hashchange", function () {
+      // This tab already holds a buyer check: the link belongs to the developer. Do not use it up here.
+      if (API.live.hasSession() && /^#handover=/.test(window.location.hash || "")) {
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+        announce.textContent = "That is the handover link for your developer. Send it to them; it was not used here.";
+        if (state.step === 2) handStatus.textContent = announce.textContent;
+        return;
+      }
+      var cap = takeCapability();
+      if (cap) { cancelRun(true); developerView(cap); }
+    });
+    var devCapability = takeCapability();
+    if (devCapability) { developerView(devCapability); devCapability = null; return; }
   }
 
   updateRail();
